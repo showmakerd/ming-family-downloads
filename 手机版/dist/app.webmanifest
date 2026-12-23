@@ -1,0 +1,23 @@
+{
+  "name": "大明世家",
+  "short_name": "大明世家",
+  "lang": "zh-CN",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f6efdf",
+  "theme_color": "#f6efdf",
+  "icons": [
+    {
+      "src": "/ming-192.png",
+      "type": "image/png",
+      "sizes": "192x192"
+    },
+    {
+      "src": "/ming-512.png",
+      "type": "image/png",
+      "sizes": "512x512"
+    }
+  ]
+}

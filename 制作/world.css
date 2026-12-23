@@ -1,0 +1,271 @@
+/* 遗传血脉特质、江南舆图、私兵风险与敌族暗谋样式 */
+.gene-tag{
+ display:inline-flex;align-items:center;gap:4px;font:600 12.5px/1.3 var(--small);
+ padding:3px 8px;border-radius:4px;letter-spacing:.05em;white-space:nowrap;
+ border:1px solid #4c8f7d;background:linear-gradient(125deg,#e4f4ee,#f5faf4);color:#1a594d;
+}
+.gene-tag.tier-2{
+ border-color:#c49238;background:linear-gradient(125deg,#fdf2d2,#f7e3ab);color:#85500e;
+ box-shadow:0 1px 4px #b8842a28;
+}
+.gene-tag.tier-3{
+ border-color:#a8332c;background:linear-gradient(125deg,#fbe1da,#f5c9be 55%,#fae6bd);color:#8f1e1a;
+ box-shadow:0 1px 6px #a8332c33,inset 0 0 0 1px #fff6df90;
+}
+.tags .gene-tag{margin:0}
+.gene-box{
+ margin:12px 0;padding:10px 14px;border-radius:6px;
+ border:1px solid #ccb17c;background:linear-gradient(135deg,#fbf5e4,#f3ebda);
+}
+.gene-box-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;font:700 16px/1.3 var(--kai);color:#214f48}
+.gene-box-head small{font:12.5px/1.4 var(--small);color:#7b6645}
+.gene-row{display:flex;align-items:flex-start;gap:9px;padding:6px 0;border-top:1px dashed #d6c39d}
+.gene-row:first-of-type{border-top:0;padding-top:2px}
+.gene-row p{margin:0;font:13.5px/1.55 var(--small);color:#5a4d3a}
+.gene-row small{display:block;font-size:12px;color:#8a6831;margin-top:2px}
+.gene-empty{font:13.5px/1.6 var(--small);color:#7a6c54;margin:2px 0}
+
+/* 姓名自定义（姓+名+随机按钮） */
+.name-row{display:grid;grid-template-columns:minmax(78px,.95fr) minmax(110px,1.5fr) auto;gap:8px;align-items:center;margin:10px 0}
+.name-row label{font:13px/1.4 var(--small);color:var(--warm);display:block}
+.name-row input{margin-top:3px;width:100%;min-width:0;font:20px/1.3 var(--kai);padding:7px 9px;color:var(--ink);background:#fffdf6;border:1px solid var(--line);border-radius:4px}
+.name-row .randBtn{align-self:end;height:42px;padding:0 12px;font:600 14px var(--small);white-space:nowrap}
+.sync-house{display:flex;align-items:center;gap:8px;margin:8px 0 4px;font:14px/1.5 var(--small);color:#3b5c52;cursor:pointer}
+.sync-house input{width:16px;height:16px;accent-color:var(--jade)}
+.new-naming{margin:12px 0 4px;padding:10px 12px;border:1px solid #d5c5a3;border-radius:6px;background:#faf4e480}
+.new-naming legend{font:700 16px var(--kai);color:#224c44;padding:0 4px}
+.new-naming small{display:block;font-size:12.5px;color:#786548;margin-top:2px}
+
+/* 顶部资源条中的私兵风险提醒 */
+.res-risk{
+ margin-left:6px;padding:3px 9px;border-radius:14px;font:600 13px/1.3 var(--small);
+ border:1px solid #c9ab74;background:#fff8e6d8;color:#6c4f24;gap:5px;white-space:nowrap;
+}
+.res-risk.warn{border-color:#c77330;background:#fdf0df;color:#9b4514}
+.res-risk.danger{border-color:#b23426;background:#fbe4dc;color:#9e2217;animation:pulse 1.5s infinite}
+
+/* 舆图主面板 */
+.wm-panel{display:flex;flex-direction:column;gap:16px}
+.wm-tabs{display:flex;gap:8px;border-bottom:1px solid #d5c3a0;padding-bottom:10px;flex-wrap:wrap}
+.wm-tabs button{padding:9px 18px;border-radius:5px;border:1px solid #cbb68f;background:#fffbf0;color:#4a4332;font:700 17px/1.3 var(--kai);gap:7px}
+.wm-tabs button.on{background:linear-gradient(135deg,#215d55,#2f7167);color:#fff7e0;border-color:#1c514a}
+.wm-tabs b{background:var(--red);color:#fff7e2;font:600 12px/1.2 var(--small);padding:2px 6px;border-radius:10px}
+
+.wm-kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.wm-kpi>div{padding:11px 13px;border-radius:6px;border:1px solid #d5c39f;background:linear-gradient(135deg,#fffdf5,#f6eedc)}
+.wm-kpi span{display:block;font:12.5px/1.3 var(--small);color:#78674b}
+.wm-kpi b{display:block;font:700 18px/1.45 var(--serif);color:#1f524a;margin:2px 0}
+.wm-kpi small{display:block;font:12px/1.35 var(--small);color:#7b6b52}
+.wm-kpi .wm-risk-caution b{color:#9a621c}
+.wm-kpi .wm-risk-warn b{color:#b94e1c}
+.wm-kpi .wm-risk-danger{border-color:#b54434;background:linear-gradient(135deg,#fff4ef,#fae3da)}
+.wm-kpi .wm-risk-danger b{color:#9f2317}
+
+/* 大明两京十三省古风 SVG 舆图 */
+.wm-wrap{border:1px solid #c6ae82;border-radius:8px;overflow:hidden;background:#efe3c6;box-shadow:inset 0 0 0 3px #fffaf0,0 4px 14px #5c44201a}
+.wm-svg{display:block;width:100%;height:auto;max-height:600px;user-select:none}
+.wm-prov{cursor:pointer;transition:fill-opacity .18s,stroke-width .16s}
+.wm-prov:hover{fill-opacity:.52}
+.wm-outside text{font:600 12.5px/1 var(--kai);fill:#7b684a;letter-spacing:.18em;opacity:.75;pointer-events:none}
+.wm-water{font:600 13.5px/1 var(--kai)!important;fill:#3b6d74!important;letter-spacing:.26em!important;opacity:.85!important;pointer-events:none}
+.wm-island{font:600 10.5px/1 var(--kai);fill:#5d4d34;pointer-events:none}
+.wm-wall-lbl{font:600 11.5px/1 var(--kai);fill:#7a3e28;letter-spacing:.22em;opacity:.85;pointer-events:none}
+.wm-title{font:700 17px/1 var(--kai);fill:#1d4a43;letter-spacing:.1em}
+.wm-subtitle{font:500 11.5px/1 var(--small);fill:#725d3e}
+.wm-seal{font:700 12px/1 var(--kai);fill:#fff3d6}
+.wm-compass{font:700 11.5px/1 var(--kai);fill:#645136}
+.wm-node{cursor:pointer}
+.wm-node:focus-visible{outline:none}
+.wm-node:focus-visible .wm-sel-ring,.wm-sel-ring{fill:none;stroke:#a83728;stroke-width:2.4;stroke-dasharray:5 3}
+.wm-node:hover circle:nth-of-type(1){filter:brightness(1.06)}
+.wm-crest{font:700 11.5px/1 var(--kai);fill:#fff8e3;pointer-events:none}
+.wm-label{font:700 11.5px/1 var(--serif);fill:#273d38;pointer-events:none}
+.wm-sub{font:600 10px/1 var(--small);fill:#5f4d34;pointer-events:none}
+.wm-gar{font:700 9.5px/1 var(--small);fill:#fff7e0;pointer-events:none}
+.wm-legend{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:9px 14px;background:#f5eedc;border-top:1px solid #d7c5a1;font:13px/1.3 var(--small);color:#65563e}
+.wm-legend span{display:inline-flex;align-items:center;gap:6px}
+.wm-legend i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.wm-legend .wm-leg-wall{width:18px;height:4px;border-radius:1px;background:repeating-linear-gradient(90deg,#6c3926 0 6px,transparent 6px 9px)}
+.wm-tip-inline{margin-left:auto;color:#836d4b}
+.wm-jump-link{font-size:12.5px;padding:0;justify-content:flex-start}
+.wm-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--red);margin-left:4px;vertical-align:middle}
+
+/* 族谱三栏子导航（宗族世系 / 世家暗谋 / 家训传宝） */
+.clan-hub-tabs{display:flex;gap:8px;margin:0 0 18px;padding-bottom:10px;border-bottom:1px solid #d6c39e;flex-wrap:wrap}
+.clan-hub-tabs button{padding:9px 18px;border-radius:5px;border:1px solid #cbb68e;background:#fffbf0;color:#4a4332;font:700 17px/1.3 var(--kai);gap:7px}
+.clan-hub-tabs button.on{background:linear-gradient(135deg,#215d55,#2f7167);color:#fff7e0;border-color:#1c514a;box-shadow:0 2px 6px #1e4b4328}
+.clan-hub-tabs b{background:var(--red);color:#fff7e2;font:600 12px/1.2 var(--small);padding:2px 6px;border-radius:10px}
+
+/* 史册大事 / 特殊事件专属样式 */
+.era-badge{display:inline-block;margin:0 0 5px;padding:3px 10px;border-radius:12px;font:700 12.5px/1.3 var(--small);letter-spacing:.08em;background:linear-gradient(120deg,#9f2e22,#c44d33);color:#fff6de;border:1px solid #e7be7c}
+.era-badge.spec{background:linear-gradient(120deg,#245b53,#3b786f);border-color:#a5cbbd}
+.popup-event.is-epic{border-color:#b68846;box-shadow:0 20px 80px #1e160d66,inset 0 0 0 4px #fff8e6,inset 0 0 0 5px #cf9f55}
+.popup-event.is-epic .dialogTitle h2{color:#9a2b20}
+
+.wm-two-col{display:grid;grid-template-columns:1.05fr 1fr;gap:16px}
+.wm-card{border:1px solid #ccb68c;border-radius:7px;padding:16px 18px;background:linear-gradient(135deg,#fffdf6,#f8f1df)}
+.wm-card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.wm-card-head h3{display:flex;align-items:center;gap:7px;font:700 20px/1.3 var(--kai);color:#204f47}
+.wm-card-head h3 small{font:500 13px/1.3 var(--small);color:#7e6b4c;margin-left:4px}
+.wm-pill{display:inline-block;padding:3px 9px;border-radius:12px;font:600 12.5px/1.3 var(--small);background:#efe7d3;color:#66553a;border:1px solid #d1be98}
+.wm-pill.is-mine,.wm-pill-safe{background:#e4f1e7;color:#1e5c4e;border-color:#93b8a6}
+.wm-pill.is-enemy,.wm-pill-danger{background:#fae5de;color:#9d2a1d;border-color:#d89c91}
+.wm-pill-caution{background:#fbf1d8;color:#8c5a18;border-color:#dcb975}
+.wm-pill-warn{background:#fde9d8;color:#a94818;border-color:#dfa272}
+
+.wm-bars{display:grid;gap:8px;margin-bottom:10px}
+.wm-bars>div span,.wm-aff span{display:flex;justify-content:space-between;font:13.5px/1.4 var(--small);color:#584c3a;margin-bottom:3px}
+.wm-bar{display:block;height:8px;border-radius:6px;background:#e6decb;overflow:hidden}
+.wm-bar b{display:block;height:100%;border-radius:inherit;transition:width .25s}
+.wm-perk{font:14px/1.6 var(--small);color:#4d4534;background:#f4ecda;border-left:3px solid var(--jade);padding:7px 11px;border-radius:0 4px 4px 0;margin:10px 0}
+.wm-active-tag{color:var(--jade);margin-left:6px}
+.wm-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.wm-actions button{font-size:14px;padding:10px 10px}
+.wm-garrison{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-top:10px;border-top:1px dashed #d3c19e;font:13.5px/1.5 var(--small);color:#5d4f3a}
+.wm-mini-btns{display:flex;gap:7px}
+.wm-mini-btns button{padding:6px 11px;font-size:13px}
+
+/* 私兵与风险度进度条 */
+.wm-risk-meter{margin-bottom:12px}
+.wm-risk-track{position:relative;height:12px;border-radius:8px;background:linear-gradient(90deg,#dce9dc 0 30%,#f5e4bc 30% 60%,#f5cab0 60% 85%,#ebb0a6 85% 100%);border:1px solid #cbb58d;overflow:visible;margin-bottom:18px}
+.wm-risk-track i{display:block;height:100%;border-radius:7px;background:linear-gradient(90deg,#2c7162,#c88b2e 55%,#b63424);transition:width .25s}
+.wm-risk-track span{position:absolute;top:14px;transform:translateX(-50%);font:11px/1 var(--small);color:#7e6b4d}
+.wm-risk-meter small{display:block;font:13px/1.5 var(--small);color:#65563e}
+.wm-army-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.wm-army-grid button{flex-direction:column;gap:2px;padding:8px 8px;font-size:14px}
+.wm-army-grid button small{font-size:12px;color:inherit;opacity:.86}
+.wm-army-grid button:last-child{grid-column:1/-1}
+.wm-army-note{font-size:13px;margin:10px 0 0}
+
+/* 敌族暗谋 */
+.wm-rival-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.wm-rival-tabs button{flex-direction:column;gap:2px;padding:10px 8px;border-radius:6px;border:1px solid #d1be98;background:#fffbf0;color:#484031}
+.wm-rival-tabs button.on{border-color:#215d55;background:linear-gradient(135deg,#e5f1e8,#f3f7ec);box-shadow:inset 0 0 0 1px #215d55}
+.wm-rival-tabs b{font:700 17px/1.3 var(--kai);color:#204f47}
+.wm-rival-tabs small{font:12px/1.3 var(--small);color:#776549}
+
+.wm-agent-bar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:10px 14px;border-radius:6px;border:1px solid #d3c09b;background:#f5eedc}
+.wm-agent-who{display:flex;align-items:center;gap:10px}
+.wm-agent-who .portrait{width:44px;height:54px}
+.wm-agent-who b{display:block;font:700 15px var(--serif);color:#204f47}
+.wm-agent-bar label{display:flex;align-items:center;gap:8px;font:13.5px var(--small);color:#5c4d38}
+.wm-agent-bar select{padding:7px 10px;border:1px solid #c4af84;border-radius:5px;background:#fffdf6;color:#224e46;font:600 14px var(--small)}
+
+.wm-rival-meta{display:flex;gap:16px;flex-wrap:wrap;padding:9px 12px;border-radius:5px;background:#f3ebda;font:14px/1.5 var(--small);color:#584a36;margin-bottom:12px}
+.wm-rival-meta b{color:#214f48}
+.wm-subhead{font:700 18px/1.4 var(--kai);color:#204f47;margin:16px 0 10px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.wm-subhead small{font:13px/1.4 var(--small);color:#7a684c}
+
+.wm-ladies{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.wm-lady{border:1px solid #d5c39f;border-radius:6px;padding:12px;background:#fffdf5;display:flex;flex-direction:column;gap:9px}
+.wm-lady.is-seduced{border-color:#b65b66;background:linear-gradient(135deg,#fff7f5,#fbf0e5)}
+.wm-lady-top{display:flex;gap:10px;align-items:center}
+.wm-lady-top .portrait{width:54px;height:66px;border-radius:50%;border:2px solid #d4bf95;background-color:#f6efdc;mask-image:none}
+.wm-lady-name{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.wm-lady-name strong{font:700 17px/1.3 var(--kai);color:#2a3a35}
+.wm-sed-pill{font:600 11.5px/1.2 var(--small);padding:2px 6px;border-radius:10px;background:#b4414e;color:#fff7e8}
+.wm-genes{display:flex;gap:5px;flex-wrap:wrap;margin-top:4px}
+.wm-lady-act{margin-top:auto}
+.wm-lady-act button{width:100%;font-size:13.5px;padding:8px 10px}
+.wm-preg-tag{display:block;text-align:center;padding:7px;border-radius:4px;background:#f7e4df;color:#9b2f27;font:600 13px var(--small)}
+
+.wm-bastards{display:grid;gap:12px}
+.wm-bastard{border:1px solid #c7b185;border-radius:6px;padding:14px;background:#fdf8ec;display:flex;flex-direction:column;gap:9px}
+.wm-bastard.is-ascended{border-color:#246858;background:linear-gradient(135deg,#e8f3ea,#f7f6e9)}
+.wm-b-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.wm-b-head strong{font:700 18px var(--kai);color:#214f47}
+.wm-b-actions{display:flex;gap:8px;flex-wrap:wrap}
+.wm-b-actions button{font-size:13.5px;padding:8px 12px}
+.wm-puppet-box{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 14px;border-radius:6px;background:#e6f2e8;border:1px solid #8cb29e;margin-bottom:10px}
+.wm-puppet-box p{margin:0;color:#1e5347}
+.wm-victory-note{padding:10px 14px;border-radius:5px;background:#e6f2e8;color:#1e5347;font-weight:600}
+.wm-empty{padding:10px 0;margin:0}
+.popup-editor .tuneNote{padding-bottom:14px}
+
+/* 地图工具栏、缩放视口、悬停卷轴提示、海贸与科举样式 */
+.wm-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 12px;background:#f4ecda;border-bottom:1px solid #d7c49f}
+.wm-lenses,.wm-cam,.wm-zoom-grp{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.wm-toolbar button{font:600 13px/1.25 var(--small);padding:5px 10px;border-radius:4px;border:1px solid #cdb890;background:#fffdf6;color:#514533}
+.wm-toolbar button.on{background:#215d55;color:#fff7e0;border-color:#1a4d46}
+.wm-zoom-grp b{font:600 12.5px var(--small);color:#655339;min-width:38px;text-align:center}
+.wm-viewport{position:relative;overflow:auto;max-height:560px;background:#e9ddb9;cursor:grab;scrollbar-width:thin;scrollbar-color:#b29a70 #e5d6b44f}
+.wm-viewport.dragging,.wm-viewport.dragging *{cursor:grabbing}
+.wm-stage{min-width:100%;transition:width .18s ease}
+.wm-viewport .wm-svg{max-height:none}
+.wm-port-lbl{font:600 10.5px/1 var(--kai);fill:#1c4d52;pointer-events:none}
+.wm-head-links{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.wm-hover-tip{position:absolute;z-index:8;pointer-events:none;background:#1f3d37ee;color:#fff7df;padding:7px 11px;border-radius:5px;border:1px solid #d4b472;box-shadow:0 4px 12px #16241f45;font:12.5px/1.45 var(--small);max-width:240px}
+.wm-hover-tip b{display:block;font:700 14px/1.3 var(--kai);color:#fbe0a0;margin-bottom:2px}
+
+/* 时局持续状态与事件隐藏标签 */
+.mod-strip{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.mod-pill{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:12px;font:600 12px/1.3 var(--small);background:#e7f2e9ee;color:#1e584b;border:1px solid #8eb5a4}
+.mod-pill.neg{background:#fbe6dfee;color:#992e21;border-color:#d89c8f}
+.choice-tag{display:inline-block;margin-right:6px;padding:1px 6px;border-radius:4px;font:700 12px/1.3 var(--small);background:#f7e4b6;color:#7e480d;border:1px solid #cfa050}
+.honor-seal{display:inline-block;margin-left:5px;padding:2px 7px;border-radius:3px;font:700 12.5px/1.25 var(--kai);background:linear-gradient(135deg,#a93124,#c64a32);color:#fff6dc;border:1px solid #eab975}
+
+/* 明代贡院科举弹窗 */
+.ex-box p{margin:10px 0}
+.ex-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;padding-bottom:8px;border-bottom:1px dashed #d3c09b}
+.ex-head b{font:700 20px var(--kai);color:#204f47}
+.ex-head span{font:13px var(--small);color:#7b6645}
+.ex-grand{margin:10px 0;padding:8px 12px;border-radius:5px;background:linear-gradient(120deg,#fdf0d0,#f7e0a8);border:1px solid #c99438;color:#7f470c;font:600 14px/1.5 var(--small)}
+.ex-q{font:700 17px/1.6 var(--serif)!important;color:#213d37!important;padding:10px 14px;background:#f7f0dc;border-left:3px solid var(--jade);border-radius:0 5px 5px 0}
+.ex-note{font:13.5px/1.5 var(--small)!important;color:#346a5d!important;background:#e8f2ea;padding:6px 10px;border-radius:4px}
+.ex-banner{text-align:center;padding:14px 12px;border-radius:6px;border:1px solid #cbb282;background:linear-gradient(135deg,#faf2dc,#f0e7cf);margin-bottom:10px}
+.ex-banner.is-pass{border-color:#7ea895;background:linear-gradient(135deg,#e6f3ea,#f4f5e4)}
+.ex-banner h3{font:700 24px/1.4 var(--kai);color:#1f5249;margin:6px 0 4px}
+.ex-banner.is-fail h3{color:#9a3426}
+.ex-banner .chop{writing-mode:horizontal-tb;margin:0 auto;padding:3px 10px}
+.ex-notes{margin:10px 0 14px;padding-left:20px;font:14px/1.7 var(--small);color:#5a4d3a}
+
+/* 远洋海贸面板 */
+.sea-panel{display:flex;flex-direction:column;gap:14px}
+.sea-banner{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;padding:13px 16px;border-radius:6px;border:1px solid #cca973;background:linear-gradient(135deg,#fdf4df,#f5e7cb)}
+.sea-banner.is-open{border-color:#7ba899;background:linear-gradient(135deg,#e6f3ec,#f4f7ec)}
+.sea-banner b{font:700 18px var(--kai);color:#204f47}
+.sea-banner p{margin:4px 0 0;font-size:13.5px}
+.sea-kpi{display:flex;gap:14px;flex-wrap:wrap;font:13.5px var(--small);color:#5d4f38}
+.sea-kpi b{font-size:17px;color:#1e564c;margin-left:3px}
+.sea-dispatch{border:1px solid #cfb98f;border-radius:7px;padding:14px 16px;background:#fffdf6;display:flex;flex-direction:column;gap:12px}
+.sea-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.sea-row label{font:13px var(--small);color:#66563c;display:block}
+.sea-row select{margin-top:4px;width:100%;padding:8px 10px;border:1px solid #c7b288;border-radius:5px;background:#fffef8;color:#224e46;font:600 14px var(--small)}
+.sea-pick-grid{display:grid;grid-template-columns:1fr 1.45fr;gap:12px}
+.sea-lbl{display:block;font:600 13px var(--small);color:#6c5a3e;margin-bottom:6px}
+.sea-pills{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.sea-pills.routes{grid-template-columns:repeat(2,minmax(0,1fr))}
+.sea-pills button{flex-direction:column;gap:2px;padding:8px 6px;border-radius:5px;border:1px solid #d1be98;background:#fbf6e8;color:#4a4132;font-size:14px}
+.sea-pills button.on{border-color:#215d55;background:#e4f1e8;color:#1b5448;box-shadow:inset 0 0 0 1px #215d55}
+.sea-pills small{font-size:11.5px;color:#766447}
+.sea-summary{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 12px;border-radius:5px;background:#f4ecda;font:13.5px/1.6 var(--small);color:#514533}
+.sea-summary small{display:block;margin-top:3px;color:#68573d}
+.sea-voyages{display:grid;gap:8px}
+.sea-v-row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;border-radius:6px;border:1px solid #9ab9aa;background:#eaf4ed}
+.sea-v-row strong{display:block;font:700 16px var(--kai);color:#1d5449}
+.sea-v-row small{font-size:13px;color:#556358}
+.sea-ship-card{justify-content:space-between;gap:8px}
+@media(max-width:740px){
+ .sea-row,.sea-pick-grid{grid-template-columns:1fr}
+ .sea-pills{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .wm-toolbar{padding:6px 8px}
+ .wm-toolbar button{font-size:12px;padding:4px 7px}
+}
+
+@media(max-width:960px){
+ .wm-kpi,.wm-rival-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .wm-two-col,.wm-ladies{grid-template-columns:1fr}
+}
+@media(max-width:740px){
+ .wm-kpi{gap:7px}
+ .wm-kpi>div{padding:8px 9px}
+ .wm-kpi b{font-size:15px}
+ .wm-card{padding:13px}
+ .wm-actions,.wm-army-grid{grid-template-columns:1fr}
+ .wm-actions button,.wm-army-grid button{font-size:13.5px}
+ .wm-legend{gap:8px;padding:8px 10px;font-size:12px}
+ .wm-tip-inline{display:none}
+ .name-row{grid-template-columns:1fr 1.35fr;gap:7px}
+ .name-row .randBtn{grid-column:1/-1;height:36px}
+ .res-risk{font-size:11.5px;padding:2px 7px}
+}

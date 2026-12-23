@@ -1,0 +1,64 @@
+/* 独立网址与手机主屏幕入口共用 */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{padding-bottom:max(18px,env(safe-area-inset-bottom))}
+header{padding-top:env(safe-area-inset-top)}
+.wrap{max-width:calc(100% - 2 * max(env(safe-area-inset-left),env(safe-area-inset-right)))}
+.actText small{font-size:clamp(13px,1vw,16px);letter-spacing:.025em}
+.record p,.subpage p,.dialogBody p{font-size:16px}
+button{user-select:none;-webkit-user-select:none}
+dialog{max-height:calc(94dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+.action .art{object-fit:contain}
+@media(max-width:1120px){
+ .actText small{font-size:12px}
+ .action{gap:5px}
+ .action .art{width:31%}
+ .recent .record{padding-bottom:12px}
+ .recent .record p{font-size:14px}
+}
+@media(max-width:740px){
+ .tools .round{width:38px}
+ .tools{gap:8px}
+ .actText strong{font-size:16px}
+ .actText small{font-size:clamp(12px,3.15vw,14px);letter-spacing:0}
+ .profileTop .identity{font-size:12px}
+ .meter{font-size:14px}
+ .tip,.tags span,.target small,.time,.dialogBody .tabs button{font-size:13px}
+ .res{font-size:14px}
+ .controls{height:46px}
+ .schedule{height:clamp(344px,41svh,378px)}
+ .dialogBody p,.subpage p,.hint{font-size:16px}
+ .dialogBody .meters .meter,.candidateStats,.dialogBody p.muted{font-size:13px}
+ .section-heading h2{font-size:21px}
+ #toast{top:calc(54px + env(safe-area-inset-top))}
+}
+@media(max-width:380px){
+ .res{font-size:13px}
+ .action .art{width:28%}
+ .action{gap:4px;padding-inline:4px}
+ .profileTop .identity{gap:1px}
+ .profile{grid-template-columns:43% 57%}
+ .profile .meters{padding-left:8px}
+ .tip{font-size:12px}
+}
+@media(max-width:350px){
+ .actText strong{font-size:15px}
+ .actText small{letter-spacing:-.035em}
+ .action .art{width:23%}
+ .tools{gap:6px}
+ .tools .round{width:35px}
+ .profileTop .identity{font-size:12px}
+ .res{font-size:12px}
+ .schedule{padding-inline:11px}
+ .dialogBody .tabs button{font-size:12px}
+}
+@media(max-height:735px) and (max-width:740px){
+ :root{--heroH:123px;--navH:94px}
+ .top{grid-template-rows:50px 44px}
+ .resources,.inner .resources{padding-top:5px;margin-top:7px}
+ .house-name,.inner .house-name{font-size:29px}
+ .profile{height:156px}
+ .profileBtn .portrait{height:85px;width:68px}
+ .schedule{height:316px}
+ .activities{gap:6px}
+ .controls{height:42px}
+}

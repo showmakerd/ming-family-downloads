@@ -1,0 +1,125 @@
+/* 难度、资质与游戏内修改器 */
+.levelChip{margin-left:14px;padding:6px 8px 6px 11px;border-radius:5px;font:600 14px/1.15 var(--small);color:#21584c;border:1px solid #8d9f86;background:linear-gradient(#fbf7e9d9,#edeedae0);gap:3px;letter-spacing:.06em;white-space:nowrap;box-shadow:inset 0 0 0 2px #fff9e79e}
+.levelChip:hover{background:#fcf9ec}
+.timeUnits.dailyUnits{grid-template-columns:1fr 4fr;align-items:center}
+.dailyUnits span{font:14px/1.3 var(--small);text-align:center;color:#776141}
+.levelList{margin:10px 0 0;padding:0;border:0;min-width:0}
+.levelList legend,.aptTitle{font:bold 18px/1.4 var(--kai);width:100%;padding:0;margin:10px 0 7px;display:flex;align-items:center;justify-content:space-between;color:#224c44}
+.levelList legend span,.aptTitle span{font:13px/1.4 var(--small);color:var(--warm);margin-left:auto}
+.levelList label{display:block;cursor:pointer;margin:0 0 8px;position:relative}
+.levelList label:last-child{margin-bottom:0}
+.levelList input{position:absolute;opacity:0;width:100%;height:100%;inset:0;margin:0;cursor:pointer;z-index:1}
+.levelList label>span{display:grid;align-items:center;grid-template-columns:64px minmax(0,1fr);padding:10px 29px 10px 12px;position:relative;background:#fff9ea80;border:1px solid #d5c8a8;border-radius:6px;gap:1px 12px;font:14px/1.5 var(--small)}
+.levelList label b{font:700 21px/1.45 var(--kai);letter-spacing:.08em;grid-row:1/4;color:var(--ink);border-right:1px solid #cab68d}
+.levelList .levelCost{font-weight:600}
+.levelList small{font-size:13px;color:#635946}
+.levelList strong{font-size:13px;color:#a33b27}
+.levelList i{position:absolute;right:11px;width:17px;height:17px;border-radius:50%;border:1px solid #bcad8d;display:grid;place-items:center;color:transparent}
+.levelList input:checked+span{border-color:var(--jade);background:linear-gradient(115deg,#e0ecdd,#f1f4e9);box-shadow:inset 0 0 0 .5px var(--jade)}
+.levelList input:checked+span b{color:var(--jade)}
+.levelList input:checked+span i{background:var(--jade);color:#fff9dd;border-color:var(--jade)}
+.levelList input:focus-visible+span{outline:2px solid #b1753c;outline-offset:2px}
+.levelNote{padding:9px 12px;font:14px/1.6 var(--small);color:#775325;background:#e9d5a948;border-left:3px solid var(--gold);margin-top:14px}
+.aptTitle:after{content:"";height:1px;background:var(--line);flex:1;order:1;margin:0 11px}
+.aptTitle span{order:2;display:flex;gap:14px}
+.aptGrid,.tuneGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 11px}
+.aptGrid>div{padding:8px 11px 7px;border:1px solid #daceaf;border-radius:5px;background:linear-gradient(120deg,#fff9eb94,#e8e3cb4d);--h:#346d60}
+.aptGrid>div:nth-child(2){--h:#a44e3b}
+.aptGrid>div:nth-child(3){--h:#946521}
+.aptGrid>div:nth-child(4){--h:#815276}
+.aptGrid>div div,.aptGrid small{display:flex;gap:6px;align-items:center;color:var(--h)}
+.aptGrid b{color:#354139;font-size:16px}
+.aptGrid strong{margin-left:auto;font:700 17px/1 Georgia,serif}
+.aptGrid small{font:12px/1.3 var(--small);color:#645744;justify-content:space-between}
+.aptGrid small span{color:var(--h)}
+.aptScale{margin:5px 0 7px;display:block;height:5px;background:#e5dcc9;border-radius:3px;position:relative;overflow:hidden}
+.aptScale i{display:block;height:100%;background:var(--h)}
+.aptScale:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(20% - 2px),#fbf5e5 calc(20% - 2px) 20%)}
+.tunePair{display:flex;align-items:center;gap:21px}
+.popup-editor{width:min(544px,94vw)}
+.popup-editor .dialogTitle{margin-bottom:12px}
+.popup-editor .dialogBody,.popup-reviewEdit .dialogBody{padding-bottom:14px}
+.pickKin{display:flex;gap:13px;margin:11px 0;align-items:center;padding:6px 10px;background:linear-gradient(96deg,#e4eadb,#eae4cc6b);border-radius:6px;border:1px solid #d7ccac}
+.pickKin .portrait{width:48px;height:56px;flex:none;margin:0}
+.pickKin div{flex:1;min-width:0}
+.pickKin small{font:13px var(--small);color:#67634f}
+.pickKin select{width:100%;display:block;border:0;background:transparent;padding:2px 0;color:var(--jade);font:700 16px/1.5 var(--small);cursor:pointer}
+.tuneGrid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.tuneGrid label{font:14px/1.5 var(--small);color:var(--warm);min-width:0}
+.tuneGrid input,.tuneGrid select{appearance:auto;width:100%;min-width:0;display:block;margin-top:3px;background:#fffcf3;border:1px solid #c9b998;border-radius:5px;height:37px;padding:3px 8px;font:600 16px/1.4 var(--small);color:#2b4c44;font-variant-numeric:tabular-nums}
+.tuneGrid .altered{background:#e6f1e6;border-color:#39796d}
+.tuneGrid :focus{outline:2px solid #39796d;outline-offset:0}
+.aptTitle .plainLink,.undoEntry{font-size:14px}
+.tuneFoot{position:sticky;bottom:0;padding:9px 0 5px;background:linear-gradient(0deg,#faf5e7 88%,transparent);z-index:2}
+.tuneFoot .buttons{margin:0}
+#tuneError:not(:empty){font:14px/1.5 var(--small);color:#9f2919;padding:4px 0 7px}
+.tuneChange{display:grid;align-items:center;grid-template-columns:auto 1fr 16px auto;gap:9px;border-bottom:1px solid var(--line);padding:6px 0;font:15px/1.5 var(--small);font-variant-numeric:tabular-nums}
+.tuneChange s{text-decoration:none;text-align:right;color:var(--faint)}
+.tuneChange b{color:var(--jade);min-width:3.6em;text-align:right}
+.popup-reviewEdit h4{margin:12px 0 4px;color:var(--jade)}
+.popup-save .tunePair{gap:9px;margin-top:11px}
+.undoEntry{margin:6px 0}
+@media(max-width:900px){
+ .top .tools{gap:5px}
+ .top .tools .round{width:33px;height:33px}
+}
+@media(max-width:740px){
+ .levelChip{margin-left:9px;font-size:13px;padding:6px 5px 6px 8px;gap:1px}
+ .top .tools .round{width:36px;height:36px}
+ .top .tools{gap:7px}
+ .profile .meter.fraction b{font-size:12px}
+ .levelList label>span{grid-template-columns:52px minmax(0,1fr);padding:9px 27px 9px 10px;gap:1px 9px;font-size:13px}
+ .levelList label b{font-size:19px}
+ .levelList label small{font-size:12px}
+ .levelList i{right:7px;width:16px;height:16px}
+ .levelList legend,.aptTitle{font-size:17px}
+ .levelList legend span,.aptTitle span,.dailyUnits span,.levelNote{font-size:13px}
+ .aptGrid{gap:7px}
+ .aptGrid>div{padding:7px}
+ .aptGrid b{font-size:15px}
+ .aptGrid strong{font-size:16px}
+ .aptGrid small{font-size:12px}
+ .tuneGrid{gap:6px 8px}
+ .tuneGrid label{font-size:13px}
+ .tuneGrid input,.tuneGrid select{padding:3px 6px;height:36px}
+ .tuneChange{gap:6px;font-size:13px}
+ .tuneGrid.assets label:has([data-tune=treasury]){grid-column:1/-1}
+ .tuneGrid.assets input[type=number]{appearance:textfield;-moz-appearance:textfield}
+ .tuneGrid.assets input::-webkit-inner-spin-button{display:none}
+ .popup-editor .aptTitle .plainLink{font-size:13px}
+ .popup-editor .pickKin{gap:9px;padding:5px 8px}
+ .popup-editor .pickKin .portrait{width:43px;height:50px}
+}
+@media(max-width:385px){
+ .popup-person .detailTop{gap:9px}
+ .popup-person .detailTop .portrait{width:70px}
+ .popup-person .detailTop h3{font-size:20px}
+ .popup-person .detailTop p{font-size:13px;margin:5px 0}
+ .top .tools{gap:5px}
+ .top .tools .round{width:32px;height:32px}
+ .top .brand{font-size:29px}
+ .profile .meter.fraction .forecast{font-size:11px}
+ .levelList label>span{grid-template-columns:43px minmax(0,1fr);gap:1px 7px;padding:8px 24px 8px 7px}
+ .levelList label b{font-size:17px}
+ .levelList label small{font-size:11px}
+ .levelList i{right:5px}
+ .aptGrid small{font-size:11px;gap:1px}
+ .tuneChange{font-size:12px;gap:4px}
+ .tuneGrid.assets input{font-size:16px;padding:2px}
+ .tuneGrid label{font-size:12px}
+ .tuneGrid select{padding-inline:2px}
+ .aptTitle span{gap:8px}
+ .levelList legend span,.aptTitle span,.dailyUnits span{font-size:12px}
+}
+@media(max-width:350px){
+ .top .brand{font-size:27px}
+ .top .tools{gap:4px}
+ .top .tools .round{width:31px;height:31px}
+ .levelChip{margin-left:6px;font-size:12px}
+ .levelList label small{letter-spacing:-.03em}
+ .aptGrid>div{padding-inline:5px}
+ .aptGrid small{font-size:10.5px}
+ .popup-editor .dialogBody{padding-inline:14px}
+ .tuneChange{font-size:11px}
+ .profile .meter.fraction{gap:3px}
+}

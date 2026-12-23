@@ -1,17 +1,34 @@
-# 大明世家
+# 大明世家 · 江南家族养成录
 
-从弘治元年的应天府起家，习文、练武、经营产业，在家谱中见证数代人的故事。
+从弘治元年的应天府起家，习文、练武、经营田庄与远洋海贸，经略大明两京十三省，在圆形谱系树中见证血脉遗传升阶与数代兴衰。
 
-## 下载离线版
+## 最新版（v2.0）离线下载
 
-[下载手机版](https://github.com/showmakerd/ming-family-downloads/releases/download/v1.0.0/Ming-Family-Mobile.html) ｜ [下载电脑版](https://github.com/showmakerd/ming-family-downloads/releases/download/v1.0.0/Ming-Family-Desktop.html)
+- **[下载最新电脑版（大明世家.html）](https://github.com/showmakerd/ming-family-downloads/raw/main/%E5%A4%A7%E6%98%8E%E4%B8%96%E5%AE%B6.html)**
+- **[下载最新手机版（大明世家手机版.html）](https://github.com/showmakerd/ming-family-downloads/raw/main/%E5%A4%A7%E6%98%8E%E4%B8%96%E5%AE%B6%E6%89%8B%E6%9C%BA%E7%89%88.html)**
+- **[查看完整更新与修改说明（优化与更新说明.md）](./优化与更新说明.md)**
 
-下载对应的 HTML 文件，用浏览器打开即可游玩。手机请使用支持本地 HTML 和 JavaScript 的浏览器。部分系统的文件预览无法运行游戏。
+下载对应的 HTML 文件，用浏览器打开即可离线游玩。手机请使用支持本地 HTML 和 JavaScript 的浏览器（部分系统自带文件预览无法运行脚本）。
 
-进度保存在当前浏览器。更新文件、更换浏览器或设备前，请先在游戏的「存档与重开」里导出备份，再到新版本导入。
+> 进度保存在当前浏览器本地。更新文件、更换浏览器或设备前，请先在游戏右上角「存档与重开」里导出 JSON 备份，再到新版本导入（旧版存档支持自动迁移）。
 
-## 完整配套文件
+## v2.0 主要新增内容
 
-[下载完整配套包](https://github.com/showmakerd/ming-family-downloads/releases/download/v1.0.0/Ming-Family-Complete-v1.0.0.zip) 包含两个离线 HTML、Windows 局域网扫码工具、手机版网页、制作源码、原画、绘图说明、预览图和测试脚本。解压后请阅读使用说明。
+1. **遗传血脉特质与升阶**：新增天资、武骨、容颜、体魄、商脉五系三阶可遗传血脉，亲代可遗传给子代，连续多代反复遗传或双亲同脉联姻有概率触发血脉升阶（如 `早慧 → 奇才 → 绝世天才`）。
+2. **大明两京十三省精细舆图 + 私兵与风险度**：按明代万历版图重绘 15 省镇交互地图（含紫禁城、明孝陵、西湖宝塔、黄鹤楼、明长城九边、六大水系支流与海贸航路），支持三图层切换、缩放拖拽与悬停卷轴浮窗；可招募操练私兵夺地驻防，私兵逾制会推高朝廷猜忌风险并触发锦衣暗访/诏狱风波。
+3. **宗族三栏枢纽与世家暗谋**：在「族谱」中整合 `宗族世系｜世家暗谋｜家训传宝`，可派遣成年族人勾引五大敌对世家女眷/公子、暗结珠胎、暗中造势并推私生子上位掌控敌族，亦可随时认祖归宗纳入族谱。
+4. **自由改名改姓与圆形头像族谱树**：支持开局及局内自定义单姓/复姓与名字（保留一键随机重掷与同步变更家族堂号）；族谱树升级为简洁的圆形头像徽章，点击头像直达人物详情。
+5. **非公式化明代大事件与特殊奇遇**：新增 12 个明代历史大事件（弘治均田、正德南巡、宁王宸濠之乱、嘉靖大礼议、戚家军抗倭、隆庆开关、张居正改革、万历援朝、东林党争、魏忠贤阉祸、崇祯烽烟等）及多幕奇遇链、延迟伏笔因果、线索破案、属性/血脉/家人专属隐藏选项与跨季时局状态。
+6. **明代贡院科举与远洋海贸**：文试支持进入贡院选风范、答经义策论角逐案首/解元/状元/三元及第；产业新增远洋海贸，涵盖严海禁私贩→隆庆开关领引、造沙船/福船/广船、关联丝茶瓷产业配货、私兵护航远航琉球/长崎/吕宋/满剌加。
 
-请使用上面的下载链接，GitHub 自动生成的源码压缩包仅含仓库说明。
+## 仓库目录说明
+
+- `大明世家.html` / `大明世家手机版.html`：最新单文件离线版
+- `优化与更新说明.md`：全部代码修改与玩法设计详细说明文档
+- `制作/`：全部游戏源代码（`engine.js`、`world.js`、`events.js`、`exam.js`、`sea.js`、`pedigree.js`、`app.js` 等）、样式、素材原画、构建与校验脚本
+- `手机版/dist/`：独立手机网页静态发布目录
+- `手机扫码玩.exe`：Windows 局域网扫码游玩工具
+
+## 历史版本（v1.0.0 Release）
+
+- [v1.0.0 手机版](https://github.com/showmakerd/ming-family-downloads/releases/download/v1.0.0/Ming-Family-Mobile.html) ｜ [v1.0.0 电脑版](https://github.com/showmakerd/ming-family-downloads/releases/download/v1.0.0/Ming-Family-Desktop.html) ｜ [v1.0.0 完整配套包](https://github.com/showmakerd/ming-family-downloads/releases/download/v1.0.0/Ming-Family-Complete-v1.0.0.zip)

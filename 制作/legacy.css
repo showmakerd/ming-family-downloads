@@ -1,0 +1,199 @@
+/* 族谱的家训与传家宝 */
+.lg-panel {
+  --lg-edge:#d6c4a4;
+  --lg-text:#65553d;
+  --lg-gold:#885827;
+  margin:19px 0 24px;
+  color:var(--ink);
+  min-width:0;
+}
+.lg-tabs {
+  display:flex;
+  align-items:stretch;
+  gap:1.5rem;
+  border-bottom:1px solid var(--lg-edge);
+}
+.lg-tabs button {
+  min-height:44px;
+  border-bottom:3px solid transparent;
+  color:var(--lg-text);
+  font:700 1.3rem/1.4 var(--kai);
+  letter-spacing:.035em;
+}
+.lg-tabs button[aria-pressed="true"] {
+  border-color:var(--jade);
+  color:var(--jade);
+}
+.lg-tabs b,.lg-item button {
+  background:var(--red);
+  color:#fff9eb;
+  padding:4px 8px;
+  border-radius:4px;
+  font:500 14px/1.4 var(--small);
+  letter-spacing:0;
+}
+.lg-panel .lg-explain {
+  margin:13px 0;
+  font-size:16px;
+  line-height:1.68;
+  color:#4d4b38;
+}
+.lg-explain>span {white-space:nowrap}
+.lg-foot {
+  margin-top:11px;
+  font:14px/1.7 var(--small);
+  color:var(--lg-text);
+}
+.lg-paths,.lg-items {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:13px;
+}
+.lg-path,.lg-item {
+  background:linear-gradient(130deg,#fffdf6ee,#faf1deac);
+  border-radius:6px;
+  border:1px solid var(--lg-edge);
+  box-shadow:inset 0 0 0 3px #fffdf650;
+  padding:14px 16px;
+  color:var(--ink);
+  min-width:0;
+}
+.lg-path {
+  display:flex;
+  flex-direction:column;
+  gap:11px;
+  align-items:stretch;
+  text-align:left;
+}
+.lg-path:disabled {opacity:1;filter:none;cursor:default}
+.lg-path-top,.lg-path-base,.lg-note {
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+.lg-path strong,.lg-item strong {
+  margin-bottom:3px;
+  font:700 19px/1.25 var(--kai);
+  display:block;
+  color:#363e30;
+}
+.lg-path span,.lg-item span,.lg-item small,.lg-item>b,.lg-note {
+  font:14px/1.5 var(--small);
+  color:var(--lg-text);
+}
+.lg-art {
+  display:block;
+  background-image:var(--activities);
+  background-repeat:no-repeat;
+  background-size:300% 200%;
+  width:28%;
+  max-width:63px;
+  flex-shrink:0;
+  aspect-ratio:1;
+  mix-blend-mode:multiply;
+}
+.lg-progress {
+  height:5px;
+  overflow:hidden;
+  border-radius:10px;
+  background:#b79a662e;
+}
+.lg-progress i {
+  height:100%;
+  display:block;
+  background:#ab8345;
+  border-radius:inherit;
+}
+.lg-path-base {justify-content:space-between;gap:4px}
+.lg-path-base b {color:var(--jade);font-weight:600}
+.lg-path:disabled:not(.lg-chosen) .lg-path-base b {color:#786b51;font-weight:400}
+.lg-path.lg-chosen,.lg-item.lg-owned,.lg-note {
+  background:linear-gradient(135deg,#e6f0e6dd,#f5f6e8cd);
+  border-color:#87a899;
+}
+.lg-chosen .lg-progress i {background:var(--jade2)}
+.lg-chosen strong,.lg-chosen .lg-path-top span,.lg-owned>b,.lg-note b {color:var(--jade)}
+.lg-chosen .lg-path-base b:before,.lg-owned>b:before {
+  content:"";
+  display:inline-block;
+  vertical-align:.25em;
+  margin-right:7px;
+  height:6px;
+  width:6px;
+  background:var(--jade);
+  transform:rotate(45deg);
+}
+.lg-items {grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.lg-item {
+  display:grid;
+  align-items:center;
+  grid-template-columns:48px 1fr auto;
+  gap:10px;
+  padding:12px;
+}
+.lg-treasure {color:#897d68;width:100%;max-width:50px}
+.lg-treasure .gilt {fill:#d4c8ab55}
+.lg-earned .lg-treasure,.lg-owned .lg-treasure {color:#87501e}
+.lg-earned .gilt,.lg-owned .gilt {fill:#f6d38b}
+.lg-earned {border-color:#be8850;background:linear-gradient(120deg,#fff8e5,#f9ebd4)}
+.lg-item>div {min-width:0}
+.lg-item strong {display:inline-block;margin:0 7px 0 0}
+.lg-item small {display:block;margin-top:3px}
+.lg-item span {color:var(--lg-gold);white-space:nowrap}
+.lg-item button {min-height:40px;min-width:52px}
+.lg-item>b {white-space:nowrap}
+.lg-note {
+  justify-content:space-between;
+  flex-wrap:wrap;
+  margin:12px 0;
+  padding:10px 14px;
+  border:1px solid #b6cbb9;
+  border-radius:5px;
+  gap:6px;
+}
+@media (hover:hover){
+  .lg-path:not(:disabled):hover {border-color:var(--jade2);box-shadow:0 3px 7px #254a3820}
+  .lg-item button:hover {filter:brightness(1.08)}
+  .lg-tabs button:hover {color:var(--jade)}
+}
+@media (max-width:1090px){
+  .lg-items {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:890px){
+  .lg-paths {grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .lg-path {padding:10px 13px;gap:8px}
+  .lg-art {width:50px}
+}
+@media (max-width:740px){
+  .lg-panel {margin:14px 0 20px}
+  .lg-tabs {gap:14px}
+  .lg-tabs button {font-size:18px;letter-spacing:0;gap:5px}
+  .lg-tabs b {font-size:13px;padding:3px 5px}
+  .lg-items {grid-template-columns:minmax(0,1fr);gap:7px}
+  .lg-item {padding:11px 9px;gap:9px;grid-template-columns:42px 1fr auto}
+  .lg-paths {gap:8px}
+  .lg-path {padding:9px 10px}
+  .lg-path-top {gap:7px}
+  .lg-art {width:27%;max-width:48px}
+  .lg-path strong {font-size:17px}
+  .lg-path-base span,.lg-path-base b {font-size:13px;white-space:nowrap}
+  .lg-chosen .lg-path-base b:before {display:none}
+  .lg-panel .lg-explain {margin:10px 0}
+}
+@media (max-width:395px){
+  .lg-path {padding:9px 7px}
+  .lg-path-top {gap:5px}
+  .lg-paths {gap:6px}
+  .lg-path-base span,.lg-path-base b {font-size:12px}
+  .lg-tabs button {font-size:17px}
+}
+@media (max-width:355px){
+  .lg-tabs {gap:8px}
+  .lg-tabs button {font-size:16px}
+  .lg-item {gap:5px;grid-template-columns:32px 1fr auto}
+  .lg-item strong {font-size:17px}
+  .lg-item small {font-size:13px}
+  .lg-path-top {display:block}
+  .lg-path-top .lg-art {float:right;width:26px}
+  .lg-path-base {display:grid;gap:1px}
+}

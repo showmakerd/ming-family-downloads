@@ -1,0 +1,123 @@
+/* 时序签，帝系谱与内帑账本 */
+.schedule.paper{gap:clamp(8px,1.25svh,15px)}
+.timeUnits{display:grid;grid-template-columns:repeat(5,1fr);border:1px solid #cdbb95;background:#f1ead8a8;border-radius:6px;padding:3px;flex-shrink:0}
+.timeUnits button{border-radius:4px;position:relative;min-height:32px;font:600 clamp(14px,1.05vw,17px)/1.15 var(--small);color:#756245}
+.timeUnits button+button:not(.selected):before{position:absolute;content:"";left:-1px;width:1px;height:48%;background:#d8c8a9}
+.timeUnits .selected{color:#fff6da;background:linear-gradient(#37766a,#23584e);box-shadow:0 1px 4px #2a4c412b,inset 0 0 0 1px #1741374d}
+.timeUnits .selected+button:before{display:none}
+.season .place{display:inline-flex;align-items:center;gap:4px}
+.season .place em{width:1px;height:.95em;background:#b8a687}
+.res{white-space:nowrap}
+.edicts .choice small{display:block;line-height:1.6;color:#685c48;margin-top:4px}
+.dialogBody .outfits label:first-child{grid-column:1/-1}
+.dialogBody .outfits label:first-child input+span{display:flex;align-items:center;justify-content:center;gap:9px}
+.dialogBody .outfits label:first-child .portrait{width:37px;margin:0}
+.dialogBody .outfits label:first-child small{font-size:14px}
+.dialogBody .meters .meter{min-width:0}
+.role.longRole{font-size:13px;height:85px}
+.profile .meter .forecast:not(:empty){width:auto;min-width:1.65em;flex-shrink:0}
+.profile .meter .track{min-width:0}
+.meter.fraction b,.meter.fraction .forecast{width:auto;font-size:13px;white-space:nowrap}
+.meter.fraction .track{min-width:10px}
+.actText{min-width:0}
+.schedule .action .actText small{white-space:normal;line-height:1.26;text-wrap:balance}
+.schedule .actText strong{line-height:1.28}
+.kinLines{border-block:1px solid #d6c5a6;padding:7px 0}
+.kinLines>div{display:flex;gap:14px;align-items:baseline}
+.kinLines b{font-size:14px;flex-shrink:0;color:#766142}
+.kinLines button{padding:7px 12px 7px 0;font-size:14px}
+.court,.treasury{padding:20px 24px;background:linear-gradient(118deg,#fffdf2e6,#f7efdbd9),var(--hills) center/cover;border:1px solid #c9ab73;box-shadow:inset 0 0 0 4px #fffbef,inset 0 0 0 5px #d8bd8670;border-radius:7px;margin:0 0 22px}
+.court p.muted,.treasury small{font:14px/1.65 var(--small);color:#765f43}
+.audience,.kinRow,.throne,.throne>div,.edictHeader{display:flex;align-items:center;gap:14px}
+.audience,.throne,.edictHeader{justify-content:space-between}
+.courtLabel{font:600 14px/1.6 var(--small);color:#9d6034;letter-spacing:.12em}
+.audience h3,.treasury h3{font:700 29px/1.5 var(--kai);color:#7b2e20}
+.imperialPortrait,.kinRow .portrait{flex:none;mix-blend-mode:multiply}
+.imperialPortrait .portrait{width:91px}
+.kinRow{padding:11px 0;border-bottom:1px solid var(--line)}
+.kinRow .portrait{width:65px}
+.kinRow p{font-size:14px;line-height:1.55;margin:4px 0}
+.kinRow h3{font-size:17px}
+.throne{border-block:1px solid #ceb887;padding:10px 0;flex-wrap:wrap;gap:8px;color:#69361f;font-weight:600}
+.throne>div{gap:8px}
+.courtLedger,.edicts{display:grid;gap:12px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.courtLedger{color:#f4ddb1;background:#205448;border-radius:5px;padding:14px;text-align:center;font-size:14px}
+.courtLedger b{display:block;color:#fffbe7;font:600 21px/1.5 var(--serif)}
+.edictHeader{margin:16px 0 9px}
+.edicts{grid-template-columns:repeat(3,minmax(0,1fr))}
+.edicts .choice{margin:0;display:block;padding:12px;border-color:#b6a67a}
+.edicts b{font:600 16px/1.4 var(--serif);color:var(--jade)}
+.treasury .estimate{display:grid;grid-template-columns:1fr 1fr;gap:2px 28px;margin-top:8px}
+.treasury .line{gap:5px;flex-wrap:wrap}
+.treasury .line b{color:var(--jade)}
+.account.royalAccount{grid-template-columns:repeat(6,1fr)}
+.outfits .portrait+small{font-size:13px}
+.outfits label{min-width:0}
+.outfits label span{height:100%}
+.outfits label span.portrait{height:auto}
+@media(min-width:741px) and (max-width:1130px){
+ .schedule .action .actText small{font-size:11px}
+ .schedule .action .art{width:29%}
+ .schedule .action{padding-inline:5px}
+ .meter.fraction b,.meter.fraction .forecast{font-size:12px}
+}
+@media(max-width:740px){
+ .season,.inner .season{font-size:clamp(12px,3.4vw,15px);gap:4px}
+ .season .place{background:#fff9e9b0;box-shadow:0 0 8px 4px #fff9e98a;border-radius:8px;padding-right:4px}
+ .intro .resources .res{flex:none}
+ .intro .resources.slim .res .gem{display:none}
+ .intro .resources.slim .res strong{font-size:14px}
+ .dialogBody .outfits .portrait{width:64%;max-width:72px}
+ .outfits label input+span{padding:4px 1px}
+ .dialogBody .meters .meter b{min-width:auto}
+ .dialogBody .meters .meter .track{min-width:0}
+ .schedule.paper{height:clamp(368px,45svh,420px);gap:9px}
+ .timeUnits button{min-height:32px;font-size:14px}
+ .schedule .action .actText small{font-size:clamp(11px,3vw,13px)}
+ .schedule .action .art{width:29%;flex-shrink:0}
+ .schedule .tip{font-size:12px;gap:2px}
+ .role.longRole{font-size:11px;height:71px;letter-spacing:.04em}
+ .profile .meter.fraction b,.profile .meter.fraction .forecast{font-size:12px;width:auto;min-width:0}
+ .profile .meter.fraction{gap:3px}
+ .profile .meter label{flex-shrink:0}
+ .court,.treasury{padding:14px}
+ .audience,.kinRow{gap:8px}
+ .kinRow .portrait{width:46px}
+ .kinRow h3{font-size:15px}
+ .kinRow .light,.kinRow .solid{padding:7px 10px;flex-shrink:0;font-size:14px}
+ .kinRow p,.court p.muted,.treasury small{font-size:13px}
+ .imperialPortrait .portrait{width:62px}
+ .courtLabel{font-size:11px;letter-spacing:.04em}
+ .audience h3,.treasury h3{font-size:20px}
+ .audience span,.audience .plainLink,.edictHeader .plainLink,.treasury .plainLink{font-size:13px}
+ .throne>div{width:100%}
+ .throne button{flex:1;padding:9px 6px;min-height:40px;font-size:15px}
+ .courtLedger{grid-template-columns:1fr 1fr;gap:10px;font-size:13px;padding:10px 3px}
+ .courtLedger b{font-size:17px}
+ .edicts,.treasury .estimate{grid-template-columns:1fr;gap:8px}
+ .treasury .line{font-size:14px;padding-block:4px}
+ .edicts .choice{padding:9px}
+ .account.royalAccount{grid-template-columns:repeat(3,1fr)}
+ .account.royalAccount strong{font-size:15px}
+ .outfits .portrait+small{font-size:11px}
+ .schedule.paper .runState{font-size:12px;gap:3px}
+}
+@media(max-width:360px){
+ .schedule.paper .section-heading h2{font-size:17px}
+ .schedule.paper .section-heading{gap:4px}
+ .schedule .tip{font-size:11px}
+ .schedule .action .art{width:24%}
+ .profileTop .profileInfo .identity{font-size:10.5px}
+ .timeUnits button{font-size:13px}
+ .season .place,.inner .season .place{display:none}
+ .intro .resources:has(.longAmount) .res strong{font-size:13px}
+ .intro .resources:has(.longAmount) .res{font-size:11px}
+ .intro .resources:has(.longAmount) .res .gem{display:none}
+ .audience{flex-wrap:wrap}
+ .imperialPortrait .portrait{width:50px}
+ .audience .plainLink{font-size:12px}
+ .audience h3{font-size:17px}
+}
+@media(max-height:735px) and (max-width:740px){
+ .schedule.paper{height:344px;gap:7px}
+}
