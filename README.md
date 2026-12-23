@@ -10,4 +10,8 @@
 
 进度保存在当前浏览器。更新文件、更换浏览器或设备前，请先在游戏的「存档与重开」里导出备份，再到新版本导入。
 
-本仓库只分发游戏成品。请下载上面的 HTML 附件，GitHub 自动生成的源代码压缩包仅含说明文件。
+## 完整配套文件
+
+[下载完整配套包](https://github.com/showmakerd/ming-family-downloads/releases/download/v1.0.0/Ming-Family-Complete-v1.0.0.zip) 包含两个离线 HTML、Windows 局域网扫码工具、手机版网页、制作源码、原画、绘图说明、预览图和测试脚本。解压后请阅读使用说明。
+
+请使用上面的下载链接，GitHub 自动生成的源码压缩包仅含仓库说明。
