@@ -206,11 +206,12 @@ globalThis.World = (Ming => {
     return 30+maxRankOf(g,1)*50+maxRankOf(g,0)*25;
   }
 
+  const expedition=g=>typeof Campaign!=='undefined'?Campaign.guard(g):0;
   const escorts=g=>(g.sea?.voyages||[]).reduce((n,v)=>n+v.escort,0);
   function freeSoldiers(g){
     const w=init(g);
     const stationed=w.regions.reduce((s,r)=>s+(r.garrison||0),0);
-    return Math.max(0,w.soldiers-stationed-escorts(g));
+    return Math.max(0,w.soldiers-stationed-escorts(g)-expedition(g));
   }
 
   function upkeep(g){
@@ -446,7 +447,7 @@ globalThis.World = (Ming => {
     const w=init(g),parts=[];
     if(payload.soldiers){
       const old=w.soldiers;
-      w.soldiers=clamp(w.soldiers+payload.soldiers,0,2000);
+      w.soldiers=clamp(w.soldiers+payload.soldiers,expedition(g),2000);
       rebalanceGarrisons(g);
       parts.push('私兵 '+sign(w.soldiers-old)+' 人');
     }
@@ -505,8 +506,9 @@ globalThis.World = (Ming => {
   function rebalanceGarrisons(g){
     const w=init(g);
     let total=w.regions.reduce((s,r)=>s+r.garrison,0);
-    if(typeof Sea!=='undefined'&&escorts(g)>w.soldiers)Sea.limitEscorts(g,w.soldiers);
-    let over=total+escorts(g)-w.soldiers;
+    const remaining=Math.max(0,w.soldiers-expedition(g));
+    if(typeof Sea!=='undefined'&&escorts(g)>remaining)Sea.limitEscorts(g,remaining);
+    let over=total+escorts(g)-remaining;
     if(over<=0)return;
     for(const reg of w.regions){
       if(!over)break;
@@ -657,12 +659,12 @@ globalThis.World = (Ming => {
 
   // ===== 世家暗谋：勾引与私生子上位 =====
   function pickAgent(g,agentId){
-    const adults=alive(g).filter(p=>age(g,p)>=18);
+    const adults=alive(g).filter(p=>age(g,p)>=18&&!(typeof Council!=='undefined'&&Council.away(g,p.id)));
     if(!adults.length)return null;
     const exact=adults.find(p=>p.id===agentId);
     if(exact)return exact;
     const cur=Ming.current(g);
-    if(cur&&age(g,cur)>=18)return cur;
+    if(adults.includes(cur))return cur;
     return adults.find(p=>p.id===g.head)||adults[0];
   }
 
@@ -1173,7 +1175,7 @@ globalThis.World = (Ming => {
 
     const summary=`<div class="wm-kpi">
       <div><span>掌控省镇</span><b>${ctrlCount} / ${REGIONS.length} 省镇</b><small>每季地盘贡银 +${income(g)} 两</small></div>
-      <div><span>家族私兵</span><b>${w.soldiers} / ${cap} 人</b><small>机动 ${free} · 护航 ${escorts(g)} · 操练 ${w.training} · 军饷 −${upkeep(g)} 两/季</small></div>
+      <div><span>家族私兵</span><b>${w.soldiers} / ${cap} 人</b><small>机动 ${free} · 护航 ${escorts(g)} · 辽东随军 ${expedition(g)} · 操练 ${w.training} · 军饷 −${upkeep(g)} 两/季</small></div>
       <div class="wm-risk-${risk.cls}"><span>朝廷风险度</span><b>${w.risk} / 100 · ${risk.label}</b><small>${g.court?'皇室禁军无猜忌':'每季变化 '+sign(rd)+' · 容忍 '+safe+' 人'}</small></div>
       <div><span>大明声势</span><b>${puppets(g).length} 傀儡 / ${w.rivals.filter(r=>r.status==='annexed').length} 吞并</b><small>${btn('clanSub:intrigue','前往「族谱·世家往来」 →','plainLink wm-jump-link')}</small></div>
     </div>`;

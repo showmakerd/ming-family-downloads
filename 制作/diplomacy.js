@@ -222,6 +222,12 @@ globalThis.Diplomacy=(M=>{
     r.attacked=g.t+1;
     update(g,r.id,'本族在'+World.regionName(r.region)+(force?'动兵威慑':'抢占商路')+'，'+r.title+'拟加固守备。',force?-15:-6);
   }
+  function relief(g){
+    const r=house(g,'r4');
+    if(!active(r)||bond(g,r.id).ally<=stamp(g))return;
+    r.fame+=4;
+    update(g,r.id,'辽东官军驰援，'+r.title+'稳住守备，家声 +4。',6,2);
+  }
   function breach(g,r){
     const z=bond(g,r.id),trade=z.trade;
     z.trade=z.ally=z.peace=0;
@@ -523,7 +529,7 @@ globalThis.Diplomacy=(M=>{
     if(t.state==='broken'&&![0,50].includes(t.received))return false;
     return !t.reply||ref(t.reply.who)&&typeof t.reply.text==='string'&&pos(t.reply.day);
   }
-  return {init,valid,sync,active,house,bond,member,defs,truce,afterSeason,contest,refusal,handle,reason,
+  return {relief,init,valid,sync,active,house,bond,member,defs,truce,afterSeason,contest,refusal,handle,reason,
     services,student,odds,penalty,ongoing,canTea,when,nextStop,settle,pending,pull,validEvent,answer,auto,resume,sail,dock};
 })(typeof module!=='undefined'?require('./engine.js'):Ming);
 if(typeof module!=='undefined')module.exports=globalThis.Diplomacy;

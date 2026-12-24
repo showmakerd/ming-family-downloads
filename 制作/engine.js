@@ -327,6 +327,7 @@ const Ming = (() => {
     if(typeof Sea!=='undefined')Sea.init(g);
     if(typeof Houses!=='undefined')Houses.init(g);
     if(typeof Diplomacy!=='undefined')Diplomacy.init(g);
+    if(typeof Council!=='undefined')Council.init(g);
     return g;
   }
   // 以谱中父母、婚配的实际连线认亲。再婚后，过去的婚配仍可追溯。
@@ -414,6 +415,7 @@ const Ming = (() => {
     delete q.retired;delete q.formerChief;
     c.history.push({id:q.id,since:stamp(g),reason});
     if(g.reign==null)g.reign=date(g)[2]+1;
+    if(!silent&&typeof Council!=='undefined')Council.sync(g);
     if(!silent)log(g,'仕途',q.name+'登基',(h&&h.death==null?h.name+'退居太上皇。':'')+reason+'，'+(age(g,q)<18?'年幼，由内阁辅政至十八岁。':'即日起执掌朝政。'));
   }
   function royal(g,cmd,id){
@@ -421,6 +423,7 @@ const Ming = (() => {
     const c=g.court,p=byId(g,id);
     if(!p||!successors(g).includes(p))return false;
     if(cmd==='heir'){
+      if(typeof Council!=='undefined'&&(Council.away(g,id)||Council.occupied(g,id)))return false;
       c.heir=id;
       log(g,'仕途','册立皇储',ruler(g).name+'立'+p.name+'为储君。');
     }else if(cmd==='abdicate'&&c.heir===id&&age(g,p)>=18&&age(g,ruler(g))>=18){
@@ -440,8 +443,9 @@ const Ming = (() => {
   function budget(g){
     const c=g.court;
     if(!c)return null;
-    const taxes=1150000+c.trust*5000+c.works*65000+Math.min(200,g.assessedFame??g.fame)*500;
-    const publicCost=1260000+c.works*24000;
+    const change=typeof Council!=='undefined'&&g.council?Council.rates(g):{tax:0,upkeep:0};
+    const taxes=change.tax+1150000+c.trust*5000+c.works*65000+Math.min(200,g.assessedFame??g.fame)*500;
+    const publicCost=change.upkeep+1260000+c.works*24000;
     const grant=Math.round(taxes*.02),palace=Math.round(grant*.6);
     return {taxes,publicCost,grant,palace,surplus:taxes-publicCost-grant};
   }
@@ -457,7 +461,8 @@ const Ming = (() => {
     if(i===0)c.works++;
     if(i===1){c.trust=clamp(c.trust+10);g.fame+=6;}
     if(i===2)c.trust-=5;
-    log(g,'仕途',d.name,'国库 '+sign(-d.cost)+' 两。'+d.desc);
+    if(typeof Council!=='undefined')Council.edict(g,i);
+    else log(g,'仕途',d.name,'国库 '+sign(-d.cost)+' 两。'+d.desc);
     return true;
   }
   function migrate(g){
@@ -484,7 +489,10 @@ const Ming = (() => {
     if(typeof World!=='undefined')World.migrate(g);
     if(typeof Houses!=='undefined')Houses.init(g);
     if(typeof Diplomacy!=='undefined')Diplomacy.init(g);
-    if(g.calendar===2)return g;
+    if(g.calendar===2){
+      if(typeof Council!=='undefined')Council.init(g);
+      return g;
+    }
     Object.assign(g,{calendar:2,unit:isReal(g)?1:90,day:0,dust:0,renown:0,court:null});
     for(const p of g.people){
       p.face=p.face==null?(p.id*11+g.seed)%9:p.face+1;
@@ -508,6 +516,7 @@ const Ming = (() => {
     }
     const chiefs=alive(g).filter(p=>p.rank[0]===6);
     for(const p of chiefs.slice(0,-1)){p.rank[0]=5;p.formerChief=true;}
+    if(typeof Council!=='undefined')Council.init(g);
     return g;
   }
   function validCalendar(g){
@@ -592,8 +601,10 @@ const Ming = (() => {
     const q=byId(g,id),h=byId(g,g.head);
     if(!q||q.id===g.head||q.death!=null||(!forced&&(!q.kin||age(g,q)<18||q.gen<=h.gen||g.end||g.event)))return false;
     // 家主辞世时，其他在世族人仍要完成玩家为其安排的跨季日程。
+    if(!forced&&typeof Council!=='undefined'&&Council.away(g,id))return false;
     if(!forced||current(g).death!=null)g.focus=id;
     g.transfers++;g.head=id;
+    if(typeof Council!=='undefined')Council.sync(g);
     if(!forced&&typeof Diplomacy!=='undefined')Diplomacy.resume(g);
     log(g,'宗族',q.name+'继任家主','第'+chinese(q.gen)+'代执掌门户，家银、产业与家声悉数承继。');
     return true;
@@ -814,9 +825,10 @@ const Ming = (() => {
       unique.add(i);
     }
     const e=g.event;
-    if(g.inbox&&(!e||!byId(g,g.inbox.actor)||!Array.isArray(g.inbox.queue)||g.inbox.queue.length>g.people.length+7||
-      !g.inbox.queue.every(t=>['sea','risk','office','hooks','letter','petition','diplomacy'].includes(t)||typeof t==='string'&&/^gift:\d+$/.test(t)&&byId(g,Number(t.slice(5))))))return false;
+    if(g.inbox&&(!e||!byId(g,g.inbox.actor)||!Array.isArray(g.inbox.queue)||g.inbox.queue.length>g.people.length+8||
+      !g.inbox.queue.every(t=>['sea','risk','office','hooks','letter','petition','diplomacy','council'].includes(t)||typeof t==='string'&&/^gift:\d+$/.test(t)&&byId(g,Number(t.slice(5))))))return false;
     if(!e)return true;
+    if(e.dispatch&&(typeof Council==='undefined'||!Council.validEvent(g,e)))return false;
     if(e.envoy&&(typeof Diplomacy==='undefined'||!Diplomacy.validEvent(g,e)))return false;
     if(g.end||!byId(g,e.id)||typeof e.title!=='string'||typeof e.story!=='string'||!Array.isArray(e.opts)||e.opts.length<2||e.opts.length>4||e.kind&&!['奇遇','宗族','仕途','大事'].includes(e.kind))return false;
     // 强制抉择必须至少有一项可支付，否则读档后会困在不能关闭的弹窗里。
@@ -843,7 +855,7 @@ const Ming = (() => {
     });
   }
   function nextRank(g,p,r) {
-    if(p.id===g.court?.ruler||p.retired||p.formerChief)return null;
+    if(p.id===g.court?.ruler||p.retired||p.formerChief||typeof Council!=='undefined'&&Council.away(g,p.id))return null;
     const lv=p.rank[r],row=offices[r][lv];
     if(!row)return null;
     const [exam,name,mainReq,friendReq,repReq,base,salary,rep]=row;
@@ -922,6 +934,7 @@ const Ming = (() => {
     if(skill>=0&&skill<4)a.special=skill;
     a.once=key==='office'||key==='love'&&a.act!=='bond';
     if(typeof Houses!=='undefined')Houses.adapt(g,p,a);
+    if(typeof Council!=='undefined'&&Council.away(g,p.id))a.why='正在辽东领军，请安排其他族人';
     const missing=a.cost*(a.once?90:Math.min(days,90))-(g.money*90+g.dust);
     if(missing>0)a.why='家银不足，还差 '+round(missing/90)+' 两';
     return a;
@@ -1066,6 +1079,10 @@ const Ming = (() => {
     while(box.queue.length&&!g.event){
       const type=box.queue.shift();
       if(type.startsWith('gift:'))g.event=keepsake(g,byId(g,Number(type.slice(5))));
+      if(type==='council'&&typeof Council!=='undefined'){
+        g.event=Council.pull(g);
+        if(g.event&&Council.pending(g))box.queue.unshift(type);
+      }
       if(type==='diplomacy'&&typeof Diplomacy!=='undefined'){
         g.event=Diplomacy.pull(g);
         if(g.event&&Diplomacy.pending(g))box.queue.unshift(type);
@@ -1099,11 +1116,13 @@ const Ming = (() => {
       const truth=ev.opts.find(o=>o.odds===100);
       msg=(c===truth?'断案得当。':'判断有误。')+'真相是'+(truth?.label||'线索所指之人')+' '+msg;
     }
+    if(ok&&ev.dispatch)Council.answer(g,ev,i);
     if(ok&&ev.envoy)Diplomacy.answer(g,ev,i);
     if(ok&&c.petition!=null&&typeof Houses!=='undefined')Houses.reply(g,p,c.petition);
     if(ok&&c.houseVote!=null&&typeof Houses!=='undefined')Houses.decide(g,c.houseVote);
     if(ok&&c.state){
       const court=g.court,old=court.trust;
+      if(typeof Council!=='undefined')Council.post(g,c.state[0]);
       court.treasury+=c.state[0];court.trust=clamp(old+c.state[1]);
       msg+=(msg?'，':'')+'国库 '+sign(c.state[0]/10000)+' 万两，民心 '+sign(court.trust-old);
     }
@@ -1165,8 +1184,11 @@ const Ming = (() => {
     if(!ev.kind||ev.kind==='奇遇')g.recentEvents=[ev.title,...(g.recentEvents||[])].slice(0,4);
     if(ev.histId){(g.seenHist||=[]);if(!g.seenHist.includes(ev.histId))g.seenHist.push(ev.histId);}
     if(ev.specId){g.seenSpec=[ev.specId,...(g.seenSpec||[]).filter(x=>x!==ev.specId)].slice(0,6);}
-    log(g,ev.kind||'奇遇',ev.title,p.name+'选择「'+c.label+'」。'+(msg||'风平浪静。'));
-    g.result=msg || '一切如常。';g.event=null;
+    const report=p.name+'选择「'+c.label+'」。'+(msg||'风平浪静。');
+    if(ok&&c.state&&typeof Council!=='undefined')Council.note(g,ev.title,report);
+    else if(!ev.dispatch)log(g,ev.kind||'奇遇',ev.title,report);
+    g.result=msg || (ev.dispatch?c.label:'一切如常。');g.event=null;
+    if(typeof Council!=='undefined'&&(g.court||g.council?.guide))Council.sync(g);
     // 支持即时多幕续集剧情（例如开古匣第二幕、夜拍加价续幕）
     if(ok&&c.followup&&typeof SpecialEvents!=='undefined'){
       const nextEv=SpecialEvents.followup(g,p,c.followup);
@@ -1174,12 +1196,23 @@ const Ming = (() => {
     }
     deliver(g);
     if(typeof Diplomacy!=='undefined')Diplomacy.resume(g);
+    if(typeof Council!=='undefined')Council.resume(g);
     if(g.event)return true;
     if(g.resume&&!isReal(g)){
       const task=g.resume;delete g.resume;
       run(g,task);
     }
     return true;
+  }
+  function recordDeath(g,p,reason=''){
+    if(p.death!=null)return;
+    const a=age(g,p);
+    const partner=spouse(g,p);
+    p.death=g.t;
+    if(partner){mod(partner,[0,0,0,-14]);partner.familyAt=Math.max(partner.familyAt||0,stamp(g)+360);}
+    for(const q of children(g,p))if(q.death==null)mod(q,[0,0,0,-8]);
+    if(p.sex)g.expect=g.expect.filter(e=>!e.parents.includes(p.id));
+    log(g,'宗族',p.name+(reason||(p.id===g.court?.ruler?'驾崩':'辞世')),'享年'+a+'岁，生前'+title(g,p)+'，事迹收入族谱。'+(partner?partner.name+'守丧一年。':''));
   }
   function ageAll(g) {
     for(const p of alive(g)){
@@ -1202,12 +1235,7 @@ const Ming = (() => {
         }
       }
       if(stat(p,2)<=0||a>=p.life){
-        const partner=spouse(g,p);
-        p.death=g.t;
-        if(partner){mod(partner,[0,0,0,-14]);partner.familyAt=Math.max(partner.familyAt||0,stamp(g)+360);}
-        for(const q of children(g,p))if(q.death==null)mod(q,[0,0,0,-8]);
-        if(p.sex)g.expect=g.expect.filter(e=>!e.parents.includes(p.id));
-        log(g,'宗族',p.name+(p.id===g.court?.ruler?'驾崩':'辞世'),'享年'+a+'岁，生前'+title(g,p)+'，事迹收入族谱。'+(partner?partner.name+'守丧一年。':''));
+        recordDeath(g,p);
       }
     }
     inheritCrown(g);
@@ -1325,6 +1353,7 @@ const Ming = (() => {
             else for(const q of alive(g)){
               if(q!==p&&q.rank[0]===6){q.rank[0]=5;q.formerChief=true;log(g,'仕途',q.name+'致仕','首辅一职交由'+p.name+'接任。');}
             }
+            if(typeof Council!=='undefined')Council.sync(g);
           }
         }else{
           g.fame-=a.rep;p.fails[option]++;
@@ -1344,6 +1373,7 @@ const Ming = (() => {
       if(typeof Diplomacy!=='undefined')until=Diplomacy.nextStop(g,until);
       const trading=birthday(p)+16*360-stamp(g);
       if(trading>0)until=Math.min(until,trading);
+      if(typeof Council!=='undefined')until=Council.nextStop(g,until);
       const ledger=balance(g),fisc=budget(g);
       if(!task.once){
         if(!p.base||p.base.t!==g.t)p.base={t:g.t,s:p.s.slice(),apt:p.apt.slice()};
@@ -1353,6 +1383,7 @@ const Ming = (() => {
       if(typeof Houses!=='undefined')Houses.record(g,p,key,until);
       p.activeDays=(p.activeDays||0)+until;
       addRate(g,'money','dust',(ledger.net-(task.once?0:a.cost))*until);
+      if(fisc&&typeof Council!=='undefined')Council.accrue(g,fisc,until);
       if(fisc)addRate(g.court,'treasury','remainder',fisc.surplus*until);
       const delta=prev.map((v,i)=>round(stat(p,i)-v));
       const changes=delta.map((v,i)=>v?attrs[i]+' '+sign(v):'').filter(Boolean);
@@ -1382,10 +1413,11 @@ const Ming = (() => {
       }
       if(typeof Sea!=='undefined')Sea.arrive(g);
       if(typeof Diplomacy!=='undefined')Diplomacy.settle(g);
+      if(typeof Council!=='undefined')Council.settle(g,seasonEnd);
       settle(g);
       if(!g.end&&win&&!g.endless)g.end=win;
       if(seasonEnd&&typeof Legacy!=='undefined')Legacy.afterTurn(g);
-      if(!g.end&&!win){
+      if(!g.end&&(!win||g.endless)){
         // 保存待判定的类型和人物，轮到展示时才掷骰、登记冷却、消费伏笔。
         const queue=newborns.map(id=>'gift:'+id);
         if(seasonEnd)queue.push('sea','risk');
@@ -1394,6 +1426,7 @@ const Ming = (() => {
         if(g.housebook?.pledge&&!g.housebook.pledge.reply&&g.t>=g.housebook.pledge.due)queue.push('letter');
         if(seasonEnd&&typeof Houses!=='undefined')queue.push('petition');
         if(typeof Diplomacy!=='undefined'&&Diplomacy.pending(g))queue.push('diplomacy');
+        if(typeof Council!=='undefined'&&Council.pending(g))queue.push('council');
         if(queue.length){
           g.inbox={actor:p.id,queue};
           deliver(g);
@@ -1430,6 +1463,7 @@ const Ming = (() => {
   }
   function autoChoice(g){
     const options=g.event.opts;
+    if(g.event.dispatch)return resolve(g,0);
     if(g.event.envoy)return Diplomacy.auto(g);
     const p=byId(g,g.event.id);
     const scores=options.map(c=>{
@@ -1519,6 +1553,6 @@ const Ming = (() => {
     offices,businesses,passive,keys,chinese,date,log,byId,alive,current,age,spouse,children,
     title,income,create,price,yieldOf,balance,deal,succession,proposal,familyPlan,nextRank,plan,advance,resolve,bot,sign,
     traditions,pendingOffice,openOffice,eventExtra,support,validExtras,units,stamp,cash,stat,round,estimate,
-    wed,relation,spouses,successors,ruler,royal,budget,edicts,decree,migrate,validCalendar,familyStatus};
+    recordDeath,wed,relation,spouses,successors,ruler,royal,budget,edicts,decree,migrate,validCalendar,familyStatus};
 })();
 if(typeof module!=='undefined')module.exports=Ming;

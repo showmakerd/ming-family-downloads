@@ -1,0 +1,99 @@
+/* 江山与家业 · 官署名帖与朱批 */
+.pc-wrap,.pc-plan,.popup-pc{--pc-jade:#1a5046;--pc-brass:#b39359;--pc-line:#d4be94;--pc-rust:#923728;color:#493929;overflow-wrap:anywhere}
+.pc-wrap,.pc-plan{container-type:inline-size}
+.pc-wrap{max-width:980px;margin:0 auto 22px;scroll-margin:14px;border-bottom:1px solid #b79a63;padding-bottom:18px}
+.pc-wrap small,.pc-plan small,.pc-wrap p,.pc-plan p,.pc-wrap summary,.pc-plan summary,.pc-line,.pc-status,.pc-options label,.pc-hint{font:14px/1.6 var(--small);color:#684e34;overflow-wrap:anywhere}
+.pc-wrap p,.pc-plan p{margin:8px 0}
+.pc-wrap small,.pc-plan small{display:block}
+.pc-wrap button,.pc-plan button,.popup-pc button{overflow-wrap:anywhere;white-space:normal;min-width:0}
+.pc-row,.pc-line,.pc-banner,.pc-status,.pc-steps{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.pc-banner{position:relative;border:1px solid #163a34;padding:19px 26px;color:#ffecca;border-radius:8px;background:linear-gradient(106deg,#0c3834fc,#15483ded 43%,#30584896),var(--hills) center 55%/cover;box-shadow:inset 0 0 0 4px #19483e,inset 0 0 0 5px #d8bf8199}
+.pc-banner b{display:block;font:700 30px/1.5 var(--serif);letter-spacing:4px}
+.pc-banner small{color:#efd6a5;letter-spacing:1px}
+.pc-stamp{border:1px solid #f2d59a;border-radius:5px;padding:11px 15px;background:#993e2d;color:#fff6dc;box-shadow:inset 0 0 0 2px #a94a35,inset 0 0 0 3px #e3c68480;font:700 17px var(--serif);flex:none}
+.pc-nav,.pc-ministries,.pc-numbers,.pc-pair,.pc-options,.pc-votes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.pc-nav{grid-template-columns:repeat(var(--count),minmax(0,1fr));padding:4px;border:1px solid #cbb78c;border-radius:8px;background:#efe4cda1;gap:4px;margin-bottom:2px}
+.pc-nav button{min-height:42px;font:700 17px var(--serif);padding:5px 0;color:#715333;border-radius:5px}
+.pc-nav button.is-on,.pc-ministries button.is-on{color:#fff4d5;background:linear-gradient(135deg,#27695c,#174c43);border-color:#174c43;box-shadow:0 2px 5px #18372e25}
+.pc-status{color:#295347;padding:6px 0 10px;border-bottom:1px solid var(--pc-line)}
+.pc-status .plainLink{color:var(--pc-rust);font-weight:700;flex:none}
+.pc-row{margin:14px 0 6px}
+.pc-row h3,.pc-note>b{color:var(--pc-jade);font:700 20px/1.4 var(--serif);margin:0}
+.pc-row>span{font:14px var(--small);color:var(--pc-rust)}
+.pc-line,.pc-candidate{padding:10px 0;border-bottom:1px dashed var(--pc-line)}
+.pc-line strong{text-align:right;color:var(--pc-jade)}
+.pc-numbers{grid-template-columns:repeat(4,minmax(0,1fr));gap:0;padding:12px 0;border-block:1px solid var(--pc-line);text-align:center;background:#fff8e580}
+.pc-numbers>div+div{border-left:1px solid var(--pc-line)}
+.pc-numbers b{font:700 22px/1.5 var(--serif);color:var(--pc-jade)}
+.pc-numbers small{font-size:13px}
+.pc-ministries{grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.pc-ministries button,.pc-policy,.pc-option,.pc-options select{height:auto;background:#fffbef;color:#4e3a26;border:1px solid var(--pc-line);border-radius:7px;padding:12px;min-width:0}
+.pc-ministries button{display:block;text-align:center}
+.pc-ministries b,.pc-ministries span,.pc-policy span{display:block}
+.pc-ministries b{font:700 19px/1.5 var(--serif)}
+.pc-ministries span{font:15px/1.7 var(--small)}
+.pc-ministries .is-on small{color:#ffe4ac}
+.pc-options select{display:block;width:100%;margin-top:5px;padding:10px 7px;font:16px var(--small)}
+.pc-policy,.pc-option{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:5px;padding:14px 16px;background:linear-gradient(122deg,#fffef7,#f9eed6)}
+.pc-policy b,.pc-option>b{font:700 18px/1.5 var(--serif);color:var(--pc-jade)}
+.pc-policy span{font:600 15px/1.5 var(--small);color:var(--pc-rust)}
+.pc-policy em{display:block;opacity:1;width:auto;height:auto;background:transparent;margin-top:auto;padding-top:7px;font:700 15px var(--serif);color:var(--pc-jade)}
+.pc-policy:disabled{opacity:1;background:#efe6d2bd;border-style:dashed}
+.pc-policy:disabled em{color:#75583e}
+.pc-policy:not(:disabled):hover,.pc-ministries button:hover{border-color:var(--pc-jade)}
+.pc-note,.pc-hint{margin:12px 0;border-left:3px solid var(--pc-brass);background:#fff6de;padding:12px 14px;border-radius:0 6px 6px 0}
+.pc-hint{border-color:var(--pc-jade);background:#e6ebdb}
+.pc-detail{border-block:1px solid var(--pc-line);margin:10px 0}
+.pc-wrap summary{color:var(--pc-jade);padding:10px 0;cursor:pointer;font-weight:bold}
+.pc-candidate{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:10px;align-items:center}
+.pc-candidate .portrait{width:54px;margin:0}
+.pc-avatar{padding:0}
+.pc-steps{background:#f2e5c7b0;padding:12px;border:1px solid var(--pc-line);font:700 16px var(--serif);color:var(--pc-jade);margin-top:12px}
+.pc-steps i{color:var(--pc-brass)}
+.pc-votes>div{padding:8px;background:#eee4cc99;border-radius:5px}
+.pc-votes i{color:var(--pc-jade);font:600 14px var(--small)}
+.pc-votes .pc-no{color:var(--pc-rust)}
+.pc-option .pc-votes{grid-template-columns:1fr}
+.pc-option details{width:100%}
+.pc-option button{margin-top:auto}
+.pc-progress{height:8px;border-radius:5px;background:#decda6;margin:14px 0;overflow:hidden}
+.pc-progress i{display:block;height:100%;background:#236050}
+.pc-timeline{list-style:none;border-left:1px solid var(--pc-brass);margin-left:8px;padding:0 0 0 20px}
+.pc-timeline li{position:relative;padding:4px 0 12px}
+.pc-timeline li:before{position:absolute;content:"";left:-25px;top:11px;background:var(--pc-rust);border:2px solid #f7eacd;border-radius:50%;width:10px;height:10px}
+.pc-timeline li b{font:700 17px/1.5 var(--serif);color:var(--pc-jade)}
+.pc-timeline li p{margin:0}
+.pc-wrap .block,.pc-plan .block,.popup-pc .block,.popup-end .pc-next{margin-top:10px}
+@container(max-width:700px){
+ .pc-ministries{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .pc-ministries button{padding:7px 3px}
+ .pc-ministries b{font-size:17px}
+ .pc-ministries span,.pc-ministries small{font-size:13px}
+ .pc-banner{padding:14px}
+ .pc-banner b{font-size:23px;letter-spacing:1px}
+ .pc-banner small,.pc-status,.pc-status button,.pc-numbers small{font-size:12px}
+ .pc-stamp{font-size:14px;padding:10px}
+ .pc-nav button,.pc-steps{font-size:15px}
+ .pc-numbers b{font-size:19px}
+ .pc-steps,.pc-row,.pc-status{gap:3px}
+ .pc-pair,.pc-options{gap:8px}
+ .pc-policy,.pc-option{padding:10px}
+ .pc-policy b,.pc-option>b{font-size:16px}
+ .pc-policy small,.pc-policy span,.pc-policy em{font-size:13px}
+ .pc-ministries{gap:5px}
+ .pc-ministries button{min-width:0}
+ .pc-options{grid-template-columns:1fr}
+ .pc-candidate{grid-template-columns:40px minmax(0,1fr) auto;gap:7px}
+ .pc-candidate .portrait{width:40px}
+ .pc-candidate button{padding:7px 5px}
+ .pc-candidate .pc-avatar{padding:0}
+}
+@container(max-width:350px){
+ .pc-banner b{font-size:19px}
+ .pc-steps,.pc-nav button{font-size:13px}
+ .pc-steps{padding:9px 5px}
+ .pc-stamp{font-size:13px;padding:8px}
+ .pc-pair,.pc-votes{grid-template-columns:1fr}
+ .pc-numbers small{font-size:11px}
+ .pc-status{flex-wrap:wrap}
+}

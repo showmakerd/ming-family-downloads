@@ -20,7 +20,7 @@ globalThis.Houses=(M=>{
   const book=g=>g.housebook;
   const room=(g,i)=>book(g)?.rooms[i];
   const post=(g,p)=>book(g)?.rooms.findIndex(r=>r?.lead===p.id)??-1;
-  const remote=(g,p)=>!!g.sea?.voyages.some(v=>v.officer===p?.id&&v.officer);
+  const remote=(g,p)=>typeof Council!=='undefined'&&Council.away(g,p?.id)||!!g.sea?.voyages.some(v=>v.officer===p?.id&&v.officer);
   function initPerson(g,p){
     if(p.mind||!p.id)return;
     const seed=(Math.imul(p.id,2654435761)^Math.imul(p.born+991,7919)^p.name.charCodeAt(1)^Math.imul(p.face||1,373))>>>0;
@@ -109,7 +109,7 @@ globalThis.Houses=(M=>{
   }
   function available(g,p,i){
     return p&&p.death==null&&age(g,p)>=18&&p.s[2]>=20&&post(g,p)<0&&!remote(g,p)&&
-      !book(g).rooms.some((r,j)=>j!==i&&r?.founder===p.id);
+      !(typeof Council!=='undefined'&&Council.occupied(g,p.id))&&!book(g).rooms.some((r,j)=>j!==i&&r?.founder===p.id);
   }
   function issue(g,r,line){
     r.lines.unshift({t:g.t,line});r.lines=r.lines.slice(0,8);

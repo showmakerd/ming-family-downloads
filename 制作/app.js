@@ -32,7 +32,7 @@ function get(slot){
   let data;
   try {
     data=localStorage.getItem(prefix+slot);if(data==null)return null;
-    const obj=JSON.parse(data),old=obj?.calendar!==2||!obj?.diplomacy;
+    const obj=JSON.parse(data),old=obj?.calendar!==2||!obj?.diplomacy||!obj?.council;
     if(valid(obj)){
       if(slot==='auto'&&old){
         try{if(!localStorage.getItem(prefix+'previous'))localStorage.setItem(prefix+'previous',data);}catch{}
@@ -295,10 +295,11 @@ function render(reset=false){
  root.innerHTML=navigation()+banner()+(tab==='home'?home(p):page(p))+(saving?'':'<div class="warning">浏览器未能保存进度，请使用右上角存档导出。</div>');
  pedigree.attach();
  attachWorld();
+ if(tab==='office')Palace.attach(game,render);
  if(reset)window.scrollTo({top:0,behavior:'instant'});
  if(game.end)endDialog();else if(game.event)eventDialog();
 }
-function initExtensions(g){Legacy.init(g);Seasons.init(g);World.init(g);Sea.init(g);World.syncKin(g);Houses.init(g);Diplomacy.init(g);}
+function initExtensions(g){Legacy.init(g);Seasons.init(g);World.init(g);Sea.init(g);World.syncKin(g);Houses.init(g);Diplomacy.init(g);Council.init(g);}
 function persist(reset=false){initExtensions(game);save();render(reset);}
 function changeTab(next,reset=true){
  if(autoplay)stopAuto(false);
@@ -313,7 +314,7 @@ function member(p,detail=false){
  <div class="row"><div class="face">${portrait(p)}</div><div class="flex"><h3>${p.name} <span class="mark">${relation(p)}</span></h3>${identity(p)}</div></div>
  ${detail?`<p>${parent?(p.adopt?'养亲':'双亲')+' · '+parent:sp?'配偶 · '+sp.name:p.branch?'旁支入继':p.mate?'曾婚配 · '+M.byId(game,p.mate).name:'自立门户'}${parent&&sp?'<br>配偶 · '+sp.name:''}</p>`:''}
  <small class="kin-mind">${Houses.traits[p.mind.kind].name} · ${p.death==null?'心愿 '+Houses.interests[p.mind.wish]+' · 信任 '+p.mind.trust:'生前心愿已入谱'}</small>
- <div class="row buttons">${btn('details:'+p.id,'人物详情','light')+ (alive?btn('focus:'+p.id,active?'继续安排':'亲自安排','solid'):'')}</div></article>`;
+ <div class="row buttons">${btn('details:'+p.id,'人物详情','light')+ (alive?btn('focus:'+p.id,Council.away(game,p.id)?'出征中':active?'继续安排':'亲自安排','solid',Council.away(game,p.id)?'disabled':''):'')}</div></article>`;
 }
 const pedigree=Pedigree.create({
  M,btn,icon,portrait,member,dialog,close:closeDialog,change:reset=>{clanSub='tree';changeTab('clan',reset);},persist,toast
@@ -337,19 +338,19 @@ function imperial(){
  return `<section class="court">
  <div class="audience">${btn('details:'+h.id,portrait(h),'imperialPortrait','aria-label="皇帝人物详情"')}<div class="flex">
  <div class="courtLabel">承平帝系　·　第${M.chinese(c.history.length)}任</div>
- <h3>皇帝　${h.name}</h3><span>${age} 岁　·　${age<18?'内阁辅政':years?'在位 '+years+' 年':'新君即位'}</span>
+ <h3>皇帝　${h.name}</h3><span>${age} 岁　·　${g.council.regent?Council.authority(g):years?'在位 '+years+' 年':'新君即位'}</span>
  </div>${btn('lineage','历代帝系'+right,'plainLink')}</div>
  <div class="throne"><span>${heir?'皇储　'+heir.name+' · '+M.age(g,heir)+' 岁':first?'未立储 · 顺位首选 '+first.name:'尚无继嗣 · 可先养育子女'}</span>
  <div>${btn('heirs',heir?'改立皇储':'册立皇储','light',!first?'disabled':'')}${heir?btn('retire:'+heir.id,'禅让皇位','redBtn',age<18||M.age(g,heir)<18?'disabled':''):''}</div></div>
- <p class="muted">家主与皇帝分别传承。禅让须双方成年。皇帝驾崩时由皇储即位，未立储则依次从子女、后裔和旁支中择嗣，幼主由内阁辅政。</p>
+ <p class="muted">家主与皇帝分别传承。禅让须双方成年。皇帝驾崩时由皇储即位，未立储则依次从子女、后裔和旁支中择嗣，幼主由摄政者代行政务，年满十八还政。</p>
  <div class="courtLedger"><div>国库存银<b>${short(c.treasury)} 两</b></div><div>预计岁入<b>${short(budget.taxes*4)} 两</b></div><div>民心<b>${c.trust} / 100</b></div><div>水利<b>${c.works} / 12</b></div></div>
- <div class="edictHeader"><strong>${c.decree===g.t?'本季已颁诏':'朝政 · 每季一诏'}</strong>${btn('tab:shop','查看国库明细'+right,'plainLink')}</div>
- <div class="edicts">${M.edicts.map((d,i)=>btn('edict:'+i,`<b>${d.name}　${compactSign(-d.cost)} 两</b><small>${d.desc}</small>`,'choice',c.decree===g.t||c.treasury<d.cost||i===0&&c.works>=12||i===2&&c.trust<5?'disabled':'')).join('')}</div>
+ <div class="edictHeader"><strong>${c.decree===g.t?'本季重大决策已用':'朝政 · 每季一议'}</strong>${btn('tab:shop','查看国库明细'+right,'plainLink')}</div>
+ <div class="edicts">${M.edicts.map((d,i)=>btn('edict:'+i,`<b>${d.name}　${compactSign(-d.cost)} 两</b><small>${d.desc}${c.decree===g.t?' 本季已决。':c.treasury<d.cost?' 库银不足。':i===0&&c.works>=12?' 水利已满。':i===2&&c.trust<5?' 民心不足。':''}</small>`,'choice',c.decree===g.t||c.treasury<d.cost||i===0&&c.works>=12||i===2&&c.trust<5?'disabled':'')).join('')}</div>
  </section>`;
 }
 function heirs(){
  const g=game,h=M.ruler(g),list=M.successors(g);
- dialog('册立皇储',`<p>以下为宗室继承顺位，亲属称谓以${h.name}为准。收养子女与亲生子女均可承统。册立后，君主在位期间可改立或禅让。</p>${list.map((p,i)=>`<div class="kinRow">${portrait(p)}<div class="flex"><h3>${i+1}. ${p.name} · ${M.relation(g,p,h)}</h3><small>${M.age(g,p)} 岁　智慧 ${p.s[0]}　武力 ${p.s[1]}</small></div>${btn('appoint:'+p.id,g.court.heir===p.id?'已立储':'册立','solid',g.court.heir===p.id?'disabled':'')}</div>`).join('')}`,'heirs');
+ dialog('册立皇储',`<p>以下为宗室继承顺位，亲属称谓以${h.name}为准。收养子女与亲生子女均可承统。册立后，君主在位期间可改立或禅让。</p>${list.map((p,i)=>`<div class="kinRow">${portrait(p)}<div class="flex"><h3>${i+1}. ${p.name} · ${M.relation(g,p,h)}</h3><small>${M.age(g,p)} 岁　智慧 ${p.s[0]}　武力 ${p.s[1]}</small></div>${btn('appoint:'+p.id,g.court.heir===p.id?'已立储':Council.occupied(g,p.id)||Council.away(g,p.id)?'任职中':'册立','solid',g.court.heir===p.id||Council.occupied(g,p.id)||Council.away(g,p.id)?'disabled':'')}</div>`).join('')}`,'heirs');
 }
 function lineage(){
  const g=game,history=g.court.history;
@@ -396,7 +397,7 @@ function office(p){
  <div class="requirements">${targets}</div>
  <div class="row spread"><p>${step.ready?M.specials[r]+'加成 '+M.tier(p,r)*2+' 个百分点，心情和健康也影响成功率。':'尚需提升'+step.lack.map(x=>x[0]).join('、')+'。'}</p>
  ${step.ready?(r===0&&lv<3?btn('exam:open','进入贡院应试'+right,'redBtn'):btn('try:'+r,(r===0&&lv<3?'参加':'')+step.exam+right,'redBtn')):btn('prepare:'+r,'前往准备'+right,'solid')}</div></div>`:`<div class="hint">${icon('flag')} ${p.id===g.court?.ruler?'在位期间可处理朝政、册立皇储。':p.retired||p.formerChief?'已卸任，可继续安排日常起居。':p.name+'已达成「'+routeNames[r]+'」，可以培养晚辈。'}</div>`;
- return `${imperial()}<div class="row spread pad"><div class="row">${icon('office',31)}<h3>${p.name} · ${M.title(g,p)}</h3> ${btn('select','切换族人'+right,'plainLink')}</div>
+ return `${Palace.panel(g,{btn,portrait,imperial})}<div class="row spread pad"><div class="row">${icon('office',31)}<h3>${p.name} · ${M.title(g,p)}</h3> ${btn('select','切换族人'+right,'plainLink')}</div>
  <div class="tabs">${routeNames.map((n,i)=>btn('route:'+i,n,i===r?'on':'')).join('')}</div></div>
  <div class="steps">${route.map((a,i)=>`<div class="step ${i<lv?'done':i===lv?'now':''}"><span>${i<lv?icon('check'):M.chinese(i+1)}</span><b>${a[1]}</b></div>`).join('')}</div>${action}
  <h3 class="divider">世交人脉</h3><div class="bonds">${[2,4].map(level=>{
@@ -466,7 +467,7 @@ function genePanel(p){
 function details(p){
  const years=M.age(game,p),h=M.byId(game,game.head);
  const alive=p.death==null,support=alive&&M.support(game,p);
- const canPass=alive && p.kin && p.gen>h.gen && years>=18;
+ const canPass=alive && !Council.away(game,p.id) && p.kin && p.gen>h.gen && years>=18;
  const familyLine=kinLines(p);
  const honorTags=(p.honors||[]).map(x=>`<span class="honor-seal">${x}</span>`).join('');
  dialog('人物详情',`<div class="detailTop">${portrait(p)}<div><h3>${p.name} · ${relation(p)}${p.bastard?' <span class="mark">暗脉私生</span>':''}${honorTags}</h3>${identity(p)}<p>第${M.chinese(p.gen)}代　${p.sex?'女':'男'}　${p.id===game.court?.ruler?'御用从内帑支出':p.retired?'退位尊养':'季俸 '+M.income(game,p)+' 两'}</p></div></div>${meters(p)}
@@ -476,7 +477,7 @@ function details(p){
  ${familyLine}${p.foreignKin?`<p class="muted">另一位生亲 · ${p.foreignKin.house} · ${p.foreignKin.sex?'生母':'生父'} ${p.foreignKin.name}</p>`:''}${household(p)}
  ${alive?`<h4>日常志向</h4><div class="tabs">${Object.entries(M.passive).map(([k,n])=>btn('pref:'+p.id+':'+k,n,p.pref==k?'on':'')).join('')}</div>
  <p class="muted">未受安排时，${['自行读书，成人每年智慧 +1，未成年每两季 +1。','自行练武，成人每年武力 +1，未成年每两季 +1。','成年后每季营生赚银，进账随智慧与人缘提高。','每季恢复 5 点健康与 6 点心情。'][p.pref]}</p>
-  <div class="row buttons">${canPass?btn('pass:'+p.id,'交接家业','light'):''}${btn('focus:'+p.id,'亲自安排','solid')}</div>`:`<p>于${when(game,p.death,0)}辞世，享年 ${years} 岁。</p>`}`,'person');
+  <div class="row buttons">${canPass?btn('pass:'+p.id,'交接家业','light'):''}${btn('focus:'+p.id,Council.away(game,p.id)?'出征中':'亲自安排','solid',Council.away(game,p.id)?'disabled':'')}</div>`:`<p>于${when(game,p.death,0)}辞世，享年 ${years} 岁。</p>`}`,'person');
 }
 function marriage(){
  const p=person();
@@ -565,9 +566,9 @@ function eventDialog(){
  const career=e.kind==='仕途',kin=e.kind==='宗族',epic=e.kind==='大事',crisis=e.opts.some(c=>c.world)&&!epic,p=M.byId(game,e.id);
  const artIndex=e.envoy?2:career?(e.route===1?1:0):crisis?1:epic?(e.histId?0:2):e.opts[0].state?0:/茶庄|丝|贩|古玩/.test(e.title)?2:-1;
  const pic=artIndex>=0?scene(artIndex,true):kin?portrait(M.byId(game,e.opts[0].child)||p):scene((game.t+3)%4);
- const heading=e.envoy?(e.title.startsWith('一纸茶约')?'一纸茶约':'世家来信'):e.opts[0].petition!=null?'家中来信':e.opts[0].houseVote!=null?'分房经营 · 家书':career?'仕途抉择':crisis?'朝廷风波':e.histId?'大明史册大事':epic?'江湖奇缘 · 特殊事件':kin?'家中喜讯':e.opts[0].state?'御前议事':'途中奇遇';
+ const heading=e.dispatch?(e.dispatch==='adult'?'家业传承':e.dispatch==='supply'?'辽东军报':'御前急报'):e.envoy?(e.title.startsWith('一纸茶约')?'一纸茶约':'世家来信'):e.opts[0].petition!=null?'家中来信':e.opts[0].houseVote!=null?'分房经营 · 家书':career?'仕途抉择':crisis?'朝廷风波':e.histId?'大明史册大事':epic?'江湖奇缘 · 特殊事件':kin?'家中喜讯':e.opts[0].state?'御前议事':'途中奇遇';
  const eraBadge=e.era?`<span class="era-badge ${e.histId?'':'spec'}">${e.era}</span>`:'';
- dialog(heading,`<div class="eventHead ${e.envoy?'env-message':kin?'birthScene':''}">${e.envoy?'':pic}<div>${eraBadge}<small>${when(game)} · ${p.name}</small><h2>${e.envoy?e.title.replace(/^一纸茶约 · /,''):e.title}</h2></div></div><p>${e.story}</p>${game.resume?'<p class="muted">选择后将继续「'+game.resume.label+'」，余 '+game.resume.left+' 天。</p>':''}
+ dialog(heading,`<div class="eventHead ${e.envoy||e.dispatch?'env-message':kin?'birthScene':''}">${e.envoy||e.dispatch?'':pic}<div>${eraBadge}<small>${when(game)} · ${p.name}</small><h2>${e.envoy?e.title.replace(/^一纸茶约 · /,''):e.title}</h2></div></div><p>${e.story}</p>${game.resume?'<p class="muted">选择后将继续「'+game.resume.label+'」，余 '+game.resume.left+' 天。</p>':''}
  <div class="choices">${e.opts.map((c,i)=>{
  if(e.specId?.startsWith('mystery_'))return btn('event:'+i,'<strong>'+c.label+'</strong>','choice');
   const info=[planDetail({inc:c.attr,cost:-c.money,rep:c.fame}),c.child?M.byId(game,c.child).name+M.attrs[c.course]+' +6':'',M.eventExtra(game,c)].filter(Boolean).join('，');
@@ -581,6 +582,7 @@ function endDialog(){
  const tale=win?e.route?e.name+'威望日隆，百官奉表，受禅登基。新朝将以「承平」为元。':e.name+'入阁为首辅，执掌朝纲。昔日寒窗，终成一代名相。':'变卖全部产业后，家中仍有 '+(-M.cash(game))+' 两欠款。'+game.house+'氏家业至此破产。';
  dialog(win?'功业已成 · 通关':'本局结束',`${win?scene(0,true):''}<div class="ending"><span class="chop">${win?'荣显':'终卷'}</span><h1>${title}</h1><div>${when(game,e.t,e.day)}　·　历时 ${Math.floor(M.stamp(game)/360)} 年 ${M.stamp(game)%360} 天</div></div>
  <p>${tale}</p><p class="muted">传承 ${Math.max(...game.people.map(p=>p.gen))} 代　·　族人 ${family().length} 位　·　家声 ${game.fame}</p>
+ ${win?btn('pc:inherit','安排传承 · 查看家业与人选','solid block pc-next'):''}
  <div class="row buttons">${btn('save','存档管理','light')}${win?btn('endless','继续无尽模式','redBtn'):btn('new','再起家业','redBtn')}</div>`,'end',true);
 }
 function autoDialog(){
@@ -610,7 +612,7 @@ function tick(){
  }catch(e){stopAuto();console.error(e);toast('托管已中止，当前进度已保留。');}
 }
 function help(){
- dialog('玩法说明 · v2.2',`<div class="help">
+ dialog('玩法说明 · v2.3',`<div class="help">
  <h3>心愿与谈心</h3><p>点击人物头像可查看性情、心愿、记忆和信任。日程上的「愿」标出当下心愿。累计安排 30 天，季末兑现。长期违愿可能收到家书。点击「围炉谈心」可缓和关系。</p>
  <h3>分房经营</h3><p>在「族谱 → 分房经营」选一名成年族人授印。每房拨银 40 两，满一季结账。先开商号可求稳，镖局能为海船派将，书院能栽培晚辈。三房独立记账，分红在季末另结，不计入日常预估。遇到周转困难可调回房银。</p>
  <h3>一门三房</h3><p>经营一季后，任一房都能签下闽地粮约。两季后由家主裁决，交接家业后再推进一天或以上，继任者会收到家书。三房齐开且回信入谱即可达成可选目标，不影响拜相或称帝通关。</p>
@@ -621,6 +623,8 @@ function help(){
  <h3>四时绘卷</h3><p>轻点庭院右侧的节令牌，春日接诗、端午击鼓、中秋猜谜、冬日算灯钱。每季可额外参加一次。初次集齐四件纪念物，可得 40 两与 8 点家声。</p>
  <h3>遗传血脉与升阶</h3><p>族人与良配皆有机会携带天资、武骨、容颜、体魄、商脉五系遗传血脉（一至三阶）。亲生子女可继承双亲血脉；连续多代反复遗传，或双亲同脉联姻时，有概率触发「血脉升阶」（如早慧→奇才→绝世天才）。</p>
  <h3>大明舆图与私兵风险</h3><p>点「舆图」查看《大明两京十三省舆图》（涵盖顺天、应天、苏州、浙江、山东、河南、山西、陕西、湖广、江西、福建、广东、四川、辽东、云南 15 个明代核心省镇与长城九边）。点击任意省镇版图可商脉经略、私兵震慑或驻军。私兵超过官阶容忍度会推高「朝廷风险度」，达 60/85 易触发锦衣暗访与诏狱风波。</p>
+ <h3>江山与家业</h3><p>拜相或称帝后，可直接继续无尽，也可安排传承。由「仕途」进入内阁、六部和军报。首辅拟票后须查看批复，结案后在季末考核。皇帝任免、出兵、颁诏与拟票共用每季一次的重大决策。军报、财政与成年提醒独立处理。</p>
+ <p>皇位交接在「朝政」，首辅交印在「内阁」，家主交接在「安排传承」。培养晚辈只标记目标，不会自动取代在任家主。</p>
  <h3>世家风云</h3><p>族谱 → 世家往来。打开名帖可拜访，积攒好感后通商、议亲、结盟。有约期间不得争地，毁约会降低好感与信誉。敌意另计，影响暗谋警戒。在「世家动向」看各府消息，原有勾引、暗脉、摄政和夺位保留在「世家暗谋」。</p>
  <h3>一纸茶约</h3><p>买入茶庄或经营清溪商号满一季，继续安排日程，等待姑苏来信。签约付 30 两，45 天后要决定是否补货。到姑苏名帖查交期和收支，家主换代后留意回信。托管会代答来信，想亲自选请暂停托管。</p>
  <h3>大明史册大事与特殊奇缘</h3><p>随年号推进，将陆续触发弘治均田、正德南巡、宁王宸濠之乱、嘉靖大礼议、戚家军抗倭、隆庆开关、张居正改革、万历援朝、东林党争、魏忠贤阉祸、崇祯烽烟等 12 大历史事件，以及血脉异象升阶、郑和宝船遗图、永乐大典秘卷、红夷番商、敌族刺客反间计等 12 大特殊奇缘，提供三选一深度抉择。</p>
@@ -653,7 +657,7 @@ function valid(g){
   if(g.end&&(!['win','loss'].includes(g.end.type)||!int(g.end.t)||g.end.t<0||!dayOK(g.end.day)))return false;
   if(!Sea.valid(g)||!M.validExtras(g)||g.people.some(p=>p.outfit!=null&&(!int(p.outfit)||p.outfit<0||p.outfit>8)))return false;
   M.migrate(g);
-  return M.validCalendar(g)&&Houses.valid(g)&&Diplomacy.valid(g);
+  return M.validCalendar(g)&&Houses.valid(g)&&Diplomacy.valid(g)&&Council.valid(g);
  }catch{return false;}
 }
 // 只在核对时向副本写入允许调整的字段。游戏的时间、血缘和官位始终由引擎管理。
@@ -709,10 +713,10 @@ function fieldList(){
   add('fame','家声',game.fame,0,9999999,(g,v)=>{g.fame=v;g.renown=0;delete g.assessedFame;});
   M.businesses.forEach((x,i)=>add('shop'+i,x.name+'（'+x.unit+'）',game.property[i],0,20,(g,v)=>{g.property[i]=v;}));
   const w=World.init(game);
-  add('soldiers','私兵人数',w.soldiers,0,2000,(g,v)=>{World.init(g).soldiers=v;World.rebalanceGarrisons(g);});
+  add('soldiers','私兵人数',w.soldiers,Campaign.guard(game),2000,(g,v)=>{World.init(g).soldiers=v;World.rebalanceGarrisons(g);});
   add('risk','朝廷风险度',w.risk,0,100,(g,v)=>{World.init(g).risk=v;});
   if(game.court){
-   add('treasury','国库（两）',game.court.treasury,0,999999999999,(g,v)=>{g.court.treasury=v;g.court.remainder=0;});
+   add('treasury','国库（两）',game.court.treasury,0,999999999999,(g,v)=>Council.edit(g,v));
    add('trust','民心',game.court.trust,0,100,(g,v)=>{g.court.trust=v;});
    add('works','水利',game.court.works,0,12,(g,v)=>{g.court.works=v;});
   }
@@ -801,6 +805,7 @@ function reviewEdit(){
   if(!sets.has(f.target))sets.set(f.target,[]);
   sets.get(f.target).push(`<div class="tuneChange"><span>${f.name}</span><s>${pretty(f.base)}</s>${icon('arrow',14)}<b>${pretty(f.value)}</b></div>`);
  }
+ Council.sync(g);
  g.editRef=Date.now()+'-'+(game.seed>>>0);
  if(!valid(g))return editError('这次改动未通过存档检查，请重新调整。');
  bench.ready=g;
@@ -979,6 +984,7 @@ document.addEventListener('click',e=>{
  }
  if(k!=='sound')note(660,.012,.18);
  switch(k){
+ case 'pc':Palace.click(game,parts,{btn,portrait,dialog,confirmDialog,closeDialog,persist,render,toast,meters});break;
  case 'effects':
   dialog('时局',game.mods.map(m=>`<div class="effect-card"><b>${m.name} · 余 ${m.until-game.t} 季</b><p>${m.desc||''}</p></div>`).join(''),'effects');break;
  case 'tree':
@@ -1041,6 +1047,7 @@ document.addEventListener('click',e=>{
      confirmDialog('两姓婚书',p.name+'与'+r.title+l.name+'自愿结亲，婚后同入'+game.house+'氏族谱。双方好感 +12、信誉 +5。',el.dataset.act+':yes','落印成婚','close');break;
    }
    const msg=Diplomacy.handle(game,v,w,x,parts[4],x==='yes');
+   Campaign.sync(game);
    closeDialog();persist();toast(msg,3000);break;
  }
  case 'world':{
@@ -1103,7 +1110,7 @@ document.addEventListener('click',e=>{
  case 'pref':{
    const p=M.byId(game,n);p.pref=+w;save();details(p);render();break;
  }
- case 'focus':game.focus=n;chosen=game.route?'train':'study';closeDialog();tab='home';persist(true);break;
+ case 'focus':if(Council.away(game,n)){toast('主将出征，归队后再安排。');break;}game.focus=n;chosen=game.route?'train':'study';closeDialog();tab='home';persist(true);break;
  case 'pass':confirmDialog('交接家业','确定把家主之位传给'+M.byId(game,n).name+'？家业交出后只可再传给下一代。原家主仍能接受安排，在位皇帝也不会因此退位。','inherit:'+n,'交接家业','details:'+n);break;
  case 'inherit':if(M.succession(game,n)){closeDialog();tab='home';persist(true);toast(person().name+'已接掌家业。');}break;
  case 'buy':case 'sell':if(M.deal(game,n,k==='sell')){persist();toast(game.logs[0].headline+'，'+game.logs[0].body);}break;
@@ -1144,7 +1151,7 @@ document.addEventListener('click',e=>{
   }
   break;
  }
- case 'endless':game.end=null;game.endless=true;Diplomacy.resume(game);closeDialog();persist();toast('已进入无尽模式，可继续培养后代。');break;
+ case 'endless':Council.continueGame(game);closeDialog();persist();toast('已进入无尽模式，可继续培养后代。');break;
  case 'auto':autoDialog();break;
  case 'option':autoPrefs[v]=v==='mode'?w:+w;autoDialog();break;
  case 'begin':if(M.isReal(game))break;closeDialog();autoplay={...autoPrefs,left:autoPrefs.length*90||-1};tick();break;

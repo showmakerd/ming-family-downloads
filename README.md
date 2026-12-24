@@ -2,16 +2,31 @@
 
 从弘治元年的应天府起家，习文、练武、经营田庄与远洋海贸，经略大明两京十三省，在圆形谱系树中见证血脉遗传升阶与数代兴衰。
 
-## 最新版（v2.2 · 世家风云）离线下载
+## 最新版（v2.3 · 江山与家业）离线下载
 
 - **[下载最新电脑版（大明世家.html）](https://github.com/showmakerd/ming-family-downloads/raw/main/%E5%A4%A7%E6%98%8E%E4%B8%96%E5%AE%B6.html)**
 - **[下载最新手机版（大明世家手机版.html）](https://github.com/showmakerd/ming-family-downloads/raw/main/%E5%A4%A7%E6%98%8E%E4%B8%96%E5%AE%B6%E6%89%8B%E6%9C%BA%E7%89%88.html)**
-- **[下载 v2.2 完整配套包（含双端、源文件、素材和工具）](https://github.com/showmakerd/ming-family-downloads/releases/download/v2.2.0/Ming-Family-Complete-v2.2.0.zip)**
+- **[下载 v2.3 完整配套包（含双端、源文件、素材和工具）](https://github.com/showmakerd/ming-family-downloads/releases/download/v2.3.0/Ming-Family-Complete-v2.3.0.zip)**
 - **[查看完整更新与修改说明（优化与更新说明.md）](./优化与更新说明.md)**
 
 单文件版无需安装，也不需要扫码。下载对应的 HTML 文件，用浏览器打开即可离线游玩。手机请使用支持本地 HTML 和 JavaScript 的浏览器（部分系统自带文件预览无法运行脚本）。
 
 > 进度保存在当前浏览器本地。更新文件、更换浏览器或设备前，请先在游戏右上角「存档与重开」里导出 JSON 备份，再到新版本导入（旧版存档支持自动迁移）。
+
+## v2.3 · 江山与家业
+
+**通关后，家业交给谁？** 拜相或称帝后，点「安排传承」查看成年继承人、可培养的晚辈、分房管事和未完契书。也可以直接继续无尽模式，稍后再到「仕途」决定。
+
+- **首辅**　进入「仕途 → 内阁」拟票，查看六部意见，呈递批复。家族已有皇帝时由玩家裁决。季末考核会记入朝政纪事。
+- **皇帝**　在「六部」任免主官、调整赋税、兴学、治军、复核案件或开工建设。幼主由摄政者代理政务，成年时还政。
+- **辽东告急**　在「军报」选主将、决定是否派私兵护送。增援需 3,000 名官军，第 30 天选粮道，第 90 天查看战损和归队人数。军饷只在出发时预付。
+- **三种交接**　家主交家业，首辅交印，皇帝禅位。每项单独确认。三房、盟约和已签订单跨代延续。
+
+[发布页](https://github.com/showmakerd/ming-family-downloads/releases/tag/v2.3.0) · [玩法与账目](优化与更新说明.md) · [测试与开发交接](制作/v2.3-交接.md) · [传承名册](制作/传承名册手机预览.png) · [辽东军报](制作/辽东急递手机预览.png)
+
+| 六部议政 | 内阁拟票 | 辽东告急 |
+| --- | --- | --- |
+| ![六部议政](制作/六部议政手机预览.png) | ![内阁拟票](制作/内阁拟票手机预览.png) | ![辽东告急](制作/辽东告急手机预览.png) |
 
 ## v2.2 · 世家风云
 
@@ -52,7 +67,7 @@
 
 - `大明世家.html` / `大明世家手机版.html`：最新单文件离线版
 - `优化与更新说明.md`：全部代码修改与玩法设计详细说明文档
-- `制作/`：全部游戏源代码（`engine.js`、`diplomacy.js`、`embassy.js`、`houses.js`、`world.js`、`events.js`、`exam.js`、`sea.js`、`pedigree.js`、`app.js` 等）、样式、素材原画、构建与校验脚本
+- `制作/`：全部游戏源代码（`engine.js`、`court.js`、`campaign.js`、`palace.js`、`diplomacy.js`、`embassy.js`、`houses.js`、`world.js`、`events.js`、`exam.js`、`sea.js`、`pedigree.js`、`app.js` 等）、样式、素材原画、构建与校验脚本
 - `手机版/dist/`：独立手机网页静态发布目录
 - `手机扫码玩.exe`：Windows 局域网扫码游玩工具
 
