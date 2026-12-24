@@ -17,7 +17,7 @@ globalThis.World = (Ming => {
       poly:'M152,216 L246,204 L336,218 L412,190 L478,194 L476,232 L474,284 L496,296 L476,348 L410,350 L344,334 L256,306 L192,262 Z'},
     {id:'henan',prov:'河南',name:'开封府',alias:'中原腹地',x:564,y:314,income:30,bonus:'tour',bonusText:'游历人缘 +1 · 中原粮仓',cap:120,rival:'',
       poly:'M496,296 L562,286 L576,246 L596,266 L608,284 L626,304 L624,334 L596,362 L520,364 L476,348 Z'},
-    {id:'yingtian',prov:'南直隶',name:'应天府',alias:'金陵留都',x:660,y:352,income:32,bonus:'study',bonusText:'研读智慧 +1 · 家族发祥根基',cap:140,rival:'',
+    {id:'yingtian',prov:'南直隶',name:'应天府',alias:'金陵留都',x:660,y:352,income:32,bonus:'study',bonusText:'研读智慧 +1 · 留都文脉',cap:140,rival:'',
       poly:'M626,304 L674,310 L718,298 L732,334 L702,354 L696,396 L644,398 L602,382 L596,362 L624,334 Z'},
     {id:'suzhou',prov:'南直隶',name:'苏州府',alias:'姑苏织造',x:734,y:370,income:48,bonus:'trade',bonusText:'行商多赚 15 两 · 江南财赋第一',cap:110,rival:'r1',
       poly:'M702,354 L732,334 L762,368 L760,394 L736,404 L696,396 Z'},
@@ -88,7 +88,7 @@ globalThis.World = (Ming => {
   const uiState=new WeakMap();
   function viewOf(g){
     let v=uiState.get(g);
-    if(!v){v={region:'yingtian',rival:'r1',agent:0,lens:'realm',zoom:1,cam:'all'};uiState.set(g,v);}
+    if(!v){v={region:g.opening?Scenarios.get(g.scenarioId).region:'yingtian',rival:'r1',agent:0,lens:'realm',zoom:1,cam:'all'};uiState.set(g,v);}
     return v;
   }
 
@@ -206,7 +206,8 @@ globalThis.World = (Ming => {
     return 30+maxRankOf(g,1)*50+maxRankOf(g,0)*25;
   }
 
-  const expedition=g=>typeof Campaign!=='undefined'?Campaign.guard(g):0;
+  const patrol=g=>g.opening?.guard||0;
+  const expedition=g=>(typeof Campaign!=='undefined'?Campaign.guard(g):0)+patrol(g);
   const escorts=g=>(g.sea?.voyages||[]).reduce((n,v)=>n+v.escort,0);
   function freeSoldiers(g){
     const w=init(g);
@@ -1175,7 +1176,7 @@ globalThis.World = (Ming => {
 
     const summary=`<div class="wm-kpi">
       <div><span>掌控省镇</span><b>${ctrlCount} / ${REGIONS.length} 省镇</b><small>每季地盘贡银 +${income(g)} 两</small></div>
-      <div><span>家族私兵</span><b>${w.soldiers} / ${cap} 人</b><small>机动 ${free} · 护航 ${escorts(g)} · 辽东随军 ${expedition(g)} · 操练 ${w.training} · 军饷 −${upkeep(g)} 两/季</small></div>
+      <div><span>家族私兵</span><b>${w.soldiers} / ${cap} 人</b><small>机动 ${free} · 护航 ${escorts(g)} · 辽东随军 ${expedition(g)-patrol(g)}${patrol(g)?' · 海防 '+patrol(g):''} · 操练 ${w.training} · 军饷 −${upkeep(g)} 两/季</small></div>
       <div class="wm-risk-${risk.cls}"><span>朝廷风险度</span><b>${w.risk} / 100 · ${risk.label}</b><small>${g.court?'皇室禁军无猜忌':'每季变化 '+sign(rd)+' · 容忍 '+safe+' 人'}</small></div>
       <div><span>大明声势</span><b>${puppets(g).length} 傀儡 / ${w.rivals.filter(r=>r.status==='annexed').length} 吞并</b><small>${btn('clanSub:intrigue','前往「族谱·世家往来」 →','plainLink wm-jump-link')}</small></div>
     </div>`;

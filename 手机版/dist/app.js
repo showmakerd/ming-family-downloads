@@ -14,7 +14,7 @@ const attrIcons=['book','sword','heart','smile','flower','users'], attrDesc=[
 const routeNames=['文官拜相','武将称帝'], autoNames={civil:'文官拜相',military:'武将称帝',family:'养育后代',wealth:'经商置业'};
 let houseIndex=0;
 let game,tab='home',clanSub='tree',shopSub='land',chosen='study',filter='全部',historyN=30, saving=true, sound=false,autoplay=null,autoTimer,toastTimer,openType='',lock=false,previousFocus=null;
-let unreadableAuto=null;
+let unreadableAuto=null,firstEntry=false;
 let autoPrefs={mode:'civil',speed:780,length:0},lastTouched=0;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>n.toLocaleString('zh-CN'), short=n=>Math.abs(n)>=1e8?M.round(n/1e8)+'亿':Math.abs(n)>=10000?M.round(n/10000)+'万':fmt(n);
@@ -32,7 +32,7 @@ function get(slot){
   let data;
   try {
     data=localStorage.getItem(prefix+slot);if(data==null)return null;
-    const obj=JSON.parse(data),old=obj?.calendar!==2||!obj?.diplomacy||!obj?.council||!obj?.economy;
+    const obj=JSON.parse(data),old=obj?.calendar!==2||!obj?.diplomacy||!obj?.council||!obj?.economy||!obj?.scenarioId;
     if(valid(obj)){
       if(slot==='auto'&&old){
         try{if(!localStorage.getItem(prefix+'previous'))localStorage.setItem(prefix+'previous',data);}catch{}
@@ -103,7 +103,7 @@ function banner(){
  <div class="wrap intro">
  ${tab==='home'?btn('festival','<span class="sealSmall">'+(g.almanac.t===g.t?'赏':'游')+'</span><span>'+Seasons.names[g.t%4]+'</span>','festivalLink','title="四时绘卷 · 本季活动不消耗回合"'):''}
  <div class="house-name">${g.house}氏${({home:'家宅',office:'仕途',shop:'商号',clan:'族谱',world:'疆域',logs:'家史'})[tab]}<span class="chop">${g.endless?'无尽':h.gen===1?'初代':M.chinese(h.gen)+'代'}</span>${btn('difficulty',M.rule(g).name+icon('arrow',12),'levelChip','aria-label="切换难度，当前'+M.rule(g).name+'"')}</div>
- <div class="season" title="公元${y}年">${blossom()}<span>${year} · ${season}　${monthDay(g.t,g.day)}</span><span class="place"><em></em>${icon('pin',17)}${g.court?'京师':'应天府'}</span></div>
+ <div class="season" title="公元${y}年">${blossom()}<span>${year} · ${season}　${monthDay(g.t,g.day)}</span><span class="place"><em></em>${icon('pin',17)}${g.court?'京师':Scenarios.get(g.scenarioId).place}</span></div>
  <div class="resources${(short(M.cash(g))+short(g.fame)+family().length).length>11?' slim':''}">${res('shop','gold','家银',M.cash(g),'两')}<em></em>${res('office','fame','家声',g.fame,'')}<em></em>${res('clan','kin','族人',family().length,'人')}</div>
    ${armyChip||g.mods?.length?`<div class="extra-res">${armyChip}${g.mods.length?btn('effects',g.mods.length>2?'时局 · '+g.mods.length+' 项':g.mods[0].name+(g.mods.length>1?' 等 2 项':'')+' ›','effects'):''}</div>`:''}
  </div></div>`;
@@ -183,6 +183,7 @@ function side(p){
  const target=g.court?'皇帝 · '+M.ruler(g).name:!step?'功业已成':step.ready?step.exam+' · 可尝试':step.exam+' · '+step.lack[0][0]+' '+step.lack[0][1]+'/'+step.lack[0][2];
  const goal=btn('tab:office',`<div class="targetIcon">${icon('office',28)}</div><div><small>${g.court?'第'+M.chinese(g.court.history.length)+'任 · 朝政与传位':routeNames[g.route]}</small><strong>${target}</strong></div>${right}`,'target'+(step?.ready?' ready':''));
  return box(`${head('logs','家族纪事',btn('tab:logs','全部'+right,'plainLink tiny'))}
+ ${game.opening&&M.stamp(game)<360?btn('opening',icon('logs',18)+'<span><b>'+Scenarios.get(g.scenarioId).name+'</b><small>'+esc(Scenarios.status(g)[0])+'</small></span>'+icon('arrow',16),'sc-shortcut'):''}
  <div class="recent">${timeline(g.logs.slice(0,3))}</div>${goal}`,'diary');
 }
 function home(p){
@@ -298,7 +299,7 @@ function render(reset=false){
  if(tab==='office')Palace.attach(game,render);
  if(tab==='shop')Market.attach(game,()=>persist());
  if(reset)window.scrollTo({top:0,behavior:'instant'});
- if(game.end)endDialog();else if(game.event)eventDialog();
+ if(!firstEntry){if(game.end)endDialog();else if(game.event)eventDialog();}
 }
 function initExtensions(g){Legacy.init(g);Seasons.init(g);World.init(g);Sea.init(g);World.syncKin(g);Houses.init(g);Diplomacy.init(g);Council.init(g);Economy.init(g);}
 function persist(reset=false){initExtensions(game);save();render(reset);}
@@ -409,11 +410,32 @@ function office(p){
  }).join('')}</div>
  <p class="muted">${r?'架空线 · 习武、游历，积累家声与军资，以郡王之身受禅称帝。':'明初废丞相，本作以官至内阁首辅达成宰相结局。研读经史增长智慧，游历提高人缘与家声。'} 两线可兼修，俸禄取高者。</p>`;
 }
+function chronicle(){
+ const g=game,s=Scenarios.get(g.scenarioId),h=SpecialEvents.history(g);
+ const panel=(title,rows,empty)=>`<details class="sc-history" ${rows.length&&title!=='开局前史'?'open':''}>
+  <summary>${title}<b>${rows.length}</b></summary>
+  ${rows.map(x=>`<div><strong>${esc(x.title||x.era)}</strong><small>${x.day!=null?Economy.when(g,x.day)+' · '+esc(x.label):x.minYear+'–'+x.maxYear+' 年'}</small></div>`).join('')||'<p>'+empty+'</p>'}</details>`;
+ const notes=g.opening?.notes||[];
+ return `<section class="sc-archive">
+   <div class="sc-stamp"><div><small>${s.year} 年 · ${s.place}立户</small><h3>${s.name}</h3></div>
+    <span>${M.date(g)[2]} 年 · 已过 ${M.stamp(g)} 天</span></div>
+   <div class="sc-columns">${panel('开局前史',h.before,'本局从弘治元年开始。')}${panel('本局亲历',h.live,'尚未亲历史事。')}${panel('改写史事',h.changed,'即位后裁决的御前议题记在这里。')}</div>
+   ${h.available.length?'<p class="sc-window">当世风云　'+h.available.map(x=>x.era).join('、')+' · 本期尚有机会遇见。</p>':''}
+   ${notes.length?`<details class="sc-notes"><summary>首年家书与凭据 · ${notes.length} 则</summary>
+    ${notes.map(x=>`<article><small>${Economy.when(g,x.day)} · ${M.byId(g,x.id).name}</small><strong>${esc(x.title)}</strong><p>${esc(x.body)}</p></article>`).join('')}</details>`:''}
+ </section>`;
+}
+function openingDialog(){
+ const g=game,s=Scenarios.get(g.scenarioId);
+ dialog(s.name+' · 首年家书',`<div class="sc-art sc-${s.id}"><div><small>${s.year} 年　·　${s.place}</small><h2>${g.house}氏</h2><span>立户已过 ${M.stamp(g)} 天</span></div></div>
+  <p>${s.goal}。${s.load}。</p>
+  <div class="sc-docket">${Scenarios.status(g).map(x=>'<div>'+esc(x)+'</div>').join('')}</div>
+  <p class="muted">立户条款 · ${Scenarios.rules(g.opening?.level||g.difficulty)}${g.opening?.rescued?'急援已用。':''}</p>
+  <div class="row buttons">${btn('archive','查看史册','light')}${btn('openingGo',({hongzhi:'前往仕途',jiajing:'前往舆图',longqing:'核对账本',wanli:'前往行市',chongzhen:'查看仓库'})[s.id],'solid')}</div>`,'opening');
+}
 function records(){
  const logs=game.logs.filter(l=>filter==='全部'||l.kind===filter);
- const hist=typeof SpecialEvents!=='undefined'?SpecialEvents.stats(game):null;
- return `<div class="tabs pad">${['全部','大事','日常','宗族','家业','仕途','奇遇','节令'].map(k=>btn('filter:'+k,k,k===filter?'on':'')).join('')}</div>
- ${hist?`<p class="muted">已历经大明史册大事 <b>${hist.seen} / ${hist.total}</b> 件（随弘治至崇祯年号与特殊机缘陆续触发）。</p>`:''}
+ return `${chronicle()}<div class="tabs pad">${['全部','大事','日常','宗族','家业','仕途','奇遇','节令'].map(k=>btn('filter:'+k,k,k===filter?'on':'')).join('')}</div>
  ${logs.length?timeline(logs.slice(0,historyN),true):'<p class="empty">尚无此类纪事。</p>'}
  ${logs.length>historyN?btn('more','查看更早的记录','light'):''}<p class="muted">家族纪事保留最近 360 条，历代人物另存于族谱。</p>`;
 }
@@ -568,15 +590,15 @@ function eventDialog(){
  const career=e.kind==='仕途',kin=e.kind==='宗族',epic=e.kind==='大事',crisis=e.opts.some(c=>c.world)&&!epic,p=M.byId(game,e.id);
  const artIndex=e.envoy?2:career?(e.route===1?1:0):crisis?1:epic?(e.histId?0:2):e.opts[0].state?0:/茶庄|丝|贩|古玩/.test(e.title)?2:-1;
  const pic=artIndex>=0?scene(artIndex,true):kin?portrait(M.byId(game,e.opts[0].child)||p):scene((game.t+3)%4);
- const heading=e.commerce?'百业兴隆':e.dispatch?(e.dispatch==='adult'?'家业传承':e.dispatch==='supply'?'辽东军报':'御前急报'):e.envoy?(e.title.startsWith('一纸茶约')?'一纸茶约':'世家来信'):e.opts[0].petition!=null?'家中来信':e.opts[0].houseVote!=null?'分房经营 · 家书':career?'仕途抉择':crisis?'朝廷风波':e.histId?'大明史册大事':epic?'江湖奇缘 · 特殊事件':kin?'家中喜讯':e.opts[0].state?'御前议事':'途中奇遇';
+ const heading=e.scenario?'风云开局 · 家书':e.commerce?'百业兴隆':e.dispatch?(e.dispatch==='adult'?'家业传承':e.dispatch==='supply'?'辽东军报':'御前急报'):e.envoy?(e.title.startsWith('一纸茶约')?'一纸茶约':'世家来信'):e.opts[0].petition!=null?'家中来信':e.opts[0].houseVote!=null?'分房经营 · 家书':career?'仕途抉择':crisis?'朝廷风波':e.histId?'大明史册大事':epic?'江湖奇缘 · 特殊事件':kin?'家中喜讯':e.opts[0].state?'御前议事':'途中奇遇';
  const eraBadge=e.era?`<span class="era-badge ${e.histId?'':'spec'}">${e.era}</span>`:'';
- dialog(heading,`<div class="eventHead ${e.envoy||e.dispatch||e.commerce?'env-message':kin?'birthScene':''}">${e.envoy||e.dispatch||e.commerce?'':pic}<div>${eraBadge}<small>${when(game)} · ${p.name}</small><h2>${e.envoy?e.title.replace(/^一纸茶约 · /,''):e.title}</h2></div></div><p>${e.story}</p>${game.resume?'<p class="muted">选择后将继续「'+game.resume.label+'」，余 '+game.resume.left+' 天。</p>':''}
+ dialog(heading,`<div class="eventHead ${e.envoy||e.dispatch||e.commerce||e.scenario?'env-message':kin?'birthScene':''}">${e.envoy||e.dispatch||e.commerce||e.scenario?'':pic}<div>${eraBadge}<small>${when(game)} · ${p.name}</small><h2>${e.envoy?e.title.replace(/^一纸茶约 · /,''):e.title}</h2></div></div><p>${e.story}</p>${game.resume?'<p class="muted">选择后将继续「'+game.resume.label+'」，余 '+game.resume.left+' 天。</p>':''}
  <div class="choices">${e.opts.map((c,i)=>{
  if(e.specId?.startsWith('mystery_'))return btn('event:'+i,'<strong>'+c.label+'</strong>','choice');
   const info=[planDetail({inc:c.attr,cost:-c.money,rep:c.fame}),c.child?M.byId(game,c.child).name+M.attrs[c.course]+' +6':'',M.eventExtra(game,c)].filter(Boolean).join('，');
  const tagHtml=c.tag?`<span class="choice-tag">${c.tag}</span>`:'';
- return btn('event:'+i,`<strong>${tagHtml}${c.label}${c.odds<100?'　'+c.odds+'%':''}</strong><small>${info}</small>${c.odds<100&&c.fail?'<small>失手时，'+c.fail+'</small>':''}`,'choice',game.money+c.money<0?'disabled':'');
- }).join('')}</div>`,'event'+(e.histId?' is-epic':''),true);
+ return btn('event:'+i,`<strong>${tagHtml}${c.label}${c.odds<100?'　'+c.odds+'%':''}</strong>${e.scenario?'<small>'+esc(c.hint)+'</small>':''}${info?'<small>'+info+'</small>':''}${c.block||game.money+c.money<0?'<small class="minus">'+(c.block||'家银还差 '+(-game.money-c.money)+' 两')+'</small>':''}${c.odds<100&&c.fail?'<small>失手时，'+c.fail+'</small>':''}`,'choice',c.block||game.money+c.money<0?'disabled':'');
+ }).join('')}</div>${e.scenario?'<div class="sc-foot">'+btn('save','存档与重开','plainLink')+'</div>':''}`,'event'+(e.histId?' is-epic':''),true);
 }
 function endDialog(){
  const e=game.end, win=e.type==='win';
@@ -614,12 +636,14 @@ function tick(){
  }catch(e){stopAuto();console.error(e);toast('托管已中止，当前进度已保留。');}
 }
 function help(){
- dialog('玩法说明 · v2.4',`<div class="help">
+ dialog('玩法说明 · v2.5',`<div class="help">
  <h3>百业兴隆</h3><p>产业 → 田庄商铺可按数量安排下季自营，余下照常收租。自营水田和茶庄满一季后收获，绸缎铺用生丝加工。仓库能查看批次、焙茶、织造、赈济与供军。在行市购销，去接单预留、交货，或从远洋海贸装船。账本可核对收付和船单。</p>
  <h3>心愿与谈心</h3><p>点击人物头像可查看性情、心愿、记忆和信任。日程上的「愿」标出当下心愿。累计安排 30 天，季末兑现。长期违愿可能收到家书。点击「围炉谈心」可缓和关系。</p>
  <h3>分房经营</h3><p>在「族谱 → 分房经营」选一名成年族人授印。每房拨银 40 两，满一季结账。先开商号可求稳，镖局能为海船派将，书院能栽培晚辈。三房独立记账，分红在季末另结，不计入日常预估。遇到周转困难可调回房银。</p>
  <h3>一门三房</h3><p>经营一季后，任一房都能签下闽地粮约。两季后由家主裁决，交接家业后再推进一天或以上，继任者会收到家书。三房齐开且回信入谱即可达成可选目标，不影响拜相或称帝通关。</p>
- <h3>从弘治元年起家</h3><p>在日程上方选 1 天、1 周、1 个月、1 季或 1 年，再选一项安排并推进。每周 7 天，游戏每月 30 天、每季 90 天、每年 360 天。日常收益按天累计，跨季遇到抉择会暂停，作答后继续。婚育和晋升每次只办一件。先研读经史，再去「仕途」参加院试。家银紧张时可行商，想成家就选「寻觅良缘」。</p>
+ <h3>风云开局</h3><p>从「存档与重开 → 重新开局」选年代、难度和姓名。关闭首年家书可自行经营，初始资产、借据、差徭和夏旱照常生效。以后切换难度，已签的立户条款不变。家宅「家族纪事」可查近期事项，「纪事」保留首年凭据与史册。托管会代答来信。</p>
+ <p>隆庆立户借得 35 两，90 天后先收船款再还债。45 天可谈展期。若届时仍有欠款，可转借、抵工或请船行宽限。海贸账目见「产业 → 账本」。</p>
+ <h3>安排日程</h3><p>在日程上方选 1 天、1 周、1 个月、1 季或 1 年，再选一项安排并推进。每周 7 天，游戏每月 30 天、每季 90 天、每年 360 天。日常收益按天累计，跨季遇到抉择会暂停，作答后继续。婚育和晋升每次只办一件。先研读经史，再去「仕途」参加院试。家银紧张时可行商，想成家就选「寻觅良缘」。</p>
  <h3>游戏难度</h3><p>轻点家宅名称旁的难度可随时调节。简单、普通、困难可选五种步长，也可托管。现实模式只允许每天手动推进，不影响其他族人的自主婚育。</p>
  <h3>特殊资质</h3><p>点人物头像查看。六项基础属性和四项特殊资质均为 200 点上限。读书练悟性，练武长根骨，行商攒财运，游历积福缘。每季增长 2 点，每 40 点升一阶。</p><p>悟性每阶使每季读书多得 1 智慧，文试成功率加 2 个百分点。根骨每阶使练武多得 1 武力和 1 健康，武试成功率加 2 个百分点。财运每阶让行商多赚 5 两，皇庄多收 100 两。福缘每阶让奇遇触发率增加 3 个百分点，说亲成功率增加 2 个百分点。</p>
  <h3>专属修改器</h3><p>点右上角的滑杆图标可修改在世族人或家产。先核对，再生效。修改前的备份仅保存在本机，供当前进度撤销最近一次修改。请先用手动存档保留需要的进度。</p>
@@ -716,7 +740,7 @@ function fieldList(){
   add('fame','家声',game.fame,0,9999999,(g,v)=>{g.fame=v;g.renown=0;delete g.assessedFame;});
   M.businesses.forEach((x,i)=>add('shop'+i,x.name+'（'+x.unit+'）',game.property[i],0,20,(g,v)=>{g.property[i]=v;}));
   const w=World.init(game);
-  add('soldiers','私兵人数',w.soldiers,Campaign.guard(game),2000,(g,v)=>{World.init(g).soldiers=v;World.rebalanceGarrisons(g);});
+  add('soldiers','私兵人数',w.soldiers,Campaign.guard(game)+(game.opening?.guard||0),2000,(g,v)=>{World.init(g).soldiers=v;World.rebalanceGarrisons(g);});
   add('risk','朝廷风险度',w.risk,0,100,(g,v)=>{World.init(g).risk=v;});
   if(game.court){
    add('treasury','国库（两）',game.court.treasury,0,999999999999,(g,v)=>Council.edit(g,v));
@@ -850,48 +874,89 @@ function restoreEdit(){
  loadGame(g,false);toast('已恢复修改前的进度。');
 }
 function slotText(g){
- return g?`<strong>${g.house}氏 · ${when(g)}${g.end?'　已结局':g.endless?'　无尽':''}</strong><small>${M.rule(g).name}${g.editRef?' · 已修改':''}　${M.byId(g,g.head).name}　家银 ${short(M.cash(g))} 两　家声 ${g.fame}</small>`:'<span class="muted">尚无存档</span>';
+ return g?`<strong>${g.house}氏 · ${Scenarios.get(g.scenarioId).name} · ${when(g)}${g.end?'　已结局':g.endless?'　无尽':''}</strong><small>${M.date(g)[2]} 年 · ${M.rule(g).name}${g.editRef?' · 已修改':''}　${M.byId(g,g.head).name}　家银 ${short(M.cash(g))} 两　家声 ${g.fame}</small>`:'<span class="muted">尚无存档</span>';
 }
 function saveDialog(){
  const recovering=unreadableAuto!==null;
- const notice=recovering?'原存档已保留。请先导出原文件，再读取手动存档、导入备份或重新开局。确认后才会替换自动存档。':saving?'本局进度已自动保存。也可单独留存三个进度。':'无法写入本地存档，请导出备份。';
- dialog(recovering?'自动存档无法读取':'存档与重开',`<p>${notice}</p>
- ${recovering||game.end||game.event?'':'<div class="row buttons tunePair">'+btn('difficulty','难度 · '+M.rule(game).name,'light')+btn('editor',icon('tune',17)+'专属修改器','light')+'</div>'}
+ const notice=firstEntry?'选择已有进度，或从 JSON 备份接续家业。':recovering?'原存档已保留。请先导出原文件，再读取手动存档、导入备份或重新开局。确认后才会替换自动存档。':saving?'本局进度已自动保存。也可单独留存三个进度。':'无法写入本地存档，请导出备份。';
+ dialog(firstEntry?'读取或导入存档':recovering?'自动存档无法读取':'存档与重开',`<p>${notice}</p>${recovering||firstEntry?'':'<div class="sc-slot">'+Scenarios.get(game.scenarioId).name+' · '+M.date(game)[2]+' 年 · '+when(game)+'</div>'}
+ ${recovering||firstEntry||game.end||game.event?'':'<div class="row buttons tunePair">'+btn('difficulty','难度 · '+M.rule(game).name,'light')+btn('editor',icon('tune',17)+'专属修改器','light')+'</div>'}
  ${readUndo()?btn('undoEdit','恢复修改前的进度'+right,'plainLink undoEntry'):''}
  <div class="slots">${[1,2,3].map(n=>{const s=get(n);return `<div class="slot"><b>${M.chinese(n)}</b><div class="flex">${slotText(s)}</div>
- ${recovering?'':btn('write:'+n,'存入','light')}${btn('read:'+n,'读取','solid',!s?'disabled':'')}</div>`;}).join('')}</div>
+ ${recovering||firstEntry?'':btn('write:'+n,'存入','light')}${btn('read:'+n,'读取','solid',!s?'disabled':'')}</div>`;}).join('')}</div>
  ${get('previous')?'<div class="row spread"><p class="muted">已在本机保留更新前的自动存档。</p>'+btn('previous','恢复旧进度','plainLink')+'</div>':''}
- <div class="row buttons">${btn('export',recovering?'导出原文件':'导出备份','light')}${btn('import','导入备份','light')}${btn('new','重新开局','solid')}</div>`,'save',recovering);
+ <div class="row buttons">${firstEntry?'':btn('export',recovering?'导出原文件':'导出备份','light')}${btn('import','导入备份','light')}${firstEntry?btn('close','返回立户','solid'):btn('new','重新开局','solid')}</div>`,'save',recovering);
 }
 function confirmDialog(title,desc,action,text='确定',cancel='save'){
  dialog(title,`<p>${desc}</p><div class="row buttons">${btn(cancel,'取消','light')}${btn(action,text,'redBtn')}</div>`,'confirm');
 }
-function difficultyList(fresh=false){
+function difficultyList(){
  const selected=game.difficulty;
- return `<fieldset class="levelList"><legend>${fresh?'选择开局难度':'选择本局难度'}<span>${fresh?'开局家银':'每季宅费及单人家用'}</span></legend>
+ return `<fieldset class="levelList"><legend>选择本局难度<span>每季宅费及单人家用</span></legend>
  ${Object.entries(M.difficulties).map(([key,r])=>`<label>
  <input name="level" type="radio" value="${key}" ${key===selected?'checked':''}>
- <span><b>${r.name}</b><span class="levelCost">${fresh?'家银 '+r.start+' 两':'宅费 '+r.base+' 两 · 成人 '+r.adult+' 两'}</span>
+ <span><b>${r.name}</b><span class="levelCost">宅费 ${r.base} 两 · 成人 ${r.adult} 两</span>
  <small>拜相需智慧 ${M.offices[0][5][2]+r.gate} · 称帝需武力 ${M.offices[1][5][2]+r.gate}</small>
  ${key==='real'?'<strong>固定一天，无法托管</strong>':''}<i>${icon('check',15)}</i></span></label>`).join('')}</fieldset>`;
 }
 function difficultyDialog(){
  dialog('游戏难度',`${difficultyList()}<p class="muted">难度越高，学习和行商收益越低，考核与家用开销越高。前三档可托管，可选一天至一年。</p>
- <div class="levelNote">切换后保留人物、家银与进度，开局银两只在新局发放。</div>
+ <div class="levelNote">切换后保留当前进度。祖银不重复发放，差徭、急援与借据仍按立户时的难度执行。</div>
  <div class="row buttons">${btn('close','取消','light')}${btn('setLevel','应用难度','solid')}</div>`,'difficulty');
 }
-function newDialog(){
- dialog('另立新家',`<p class="muted">新家主年满十八，资质与遗传血脉随机。留空姓氏或名字将自动随机生成，也可自定义或点击随机重掷。</p>
- <fieldset class="new-naming"><legend>自定义姓氏与名字（可选）</legend>
-  <div class="name-row">
-   <label>家族姓氏<input id="newSurname" maxlength="2" placeholder="留空随机" autocomplete="off"></label>
-   <label>家主名字<input id="newGiven" maxlength="3" placeholder="留空随机" autocomplete="off"></label>
+let draft=null;
+function newDialog(back=false){
+ if(!back)draft={id:'hongzhi',level:game.difficulty,sn:'',gn:'',sex:2,story:true};
+ const d=draft;
+ const tabs=Scenarios.list.map(s=>btn('era:'+s.id,
+   `<small>${s.year}</small><strong>${s.name.slice(0,2)}<span>${s.name.slice(2)}</span></strong><em>${s.place}</em>`,'sc-era','aria-pressed="'+(s.id===d.id)+'"')).join('');
+ const levels=Object.entries(M.difficulties).map(([k,r])=>`<label><input type="radio" name="level" value="${k}" ${k===d.level?'checked':''}><span>${r.name}<small>${r.start} 两</small></span></label>`).join('');
+ dialog('风云开局',`<section class="sc-setup">
+  <div class="sc-eras" role="group" aria-label="选择立户年代">${tabs}</div>
+  <div id="eraDetail" aria-live="polite"></div>
+  <fieldset class="sc-levels"><legend>开局难度 <small>祖传家银</small></legend><div>${levels}</div></fieldset>
+  <div id="eraRule" class="sc-rule" aria-live="polite"></div>
+  <fieldset class="new-naming"><legend>初代家主 · 十八岁</legend><div class="name-row">
+   <label>姓氏<input id="newSurname" maxlength="2" placeholder="留空随机" value="${esc(d.sn)}" autocomplete="off"></label>
+   <label>名字<input id="newGiven" maxlength="3" placeholder="留空随机" value="${esc(d.gn)}" autocomplete="off"></label>
    ${btn('randNew',icon('dice',16)+'随机','light randBtn','title="随机掷出一组姓名"')}
-  </div>
-  <small id="newNameNote">支持 1–2 字单姓/复姓，以及 1–3 字名字；留空则保持完全随机。</small>
- </fieldset>
- ${difficultyList(true)}
- <div class="row buttons">${btn('start:0','男家主','light')}${btn('start:1','女家主','light')}${btn('start:2','随机家主','solid')}</div>`,'new');
+  </div><small id="newNameNote">可用复姓。血脉与资质随机，确认前可返回改选。</small></fieldset>
+  <div class="sc-prefer"><label><input id="eraStory" type="checkbox" ${d.story?'checked':''}>首年家书</label>
+   <small>可跳过剧情，借据和年景仍生效。</small></div>
+  <div class="row buttons sc-actions">${btn('start:0','男家主','light')}${btn('start:1','女家主','light')}${btn('start:2','随机家主','solid')}</div>
+  <div class="sc-foot">${btn('save','读取或导入存档','plainLink')}${btn('help','玩法说明','plainLink')}</div>
+ </section>`,'new',firstEntry,true);
+ drawEra();
+}
+function keepDraft(){
+ draft.sn=$('#newSurname').value.trim();draft.gn=$('#newGiven').value.trim();
+ draft.level=readLevel();draft.story=$('#eraStory').checked;
+}
+function drawEra(){
+ const s=Scenarios.get(draft.id),level=readLevel();
+ for(const b of pop.querySelectorAll('.sc-era'))b.setAttribute('aria-pressed',b.dataset.act==='era:'+s.id);
+ $('#eraDetail').innerHTML=`<div class="sc-art sc-${s.id}">
+   <div><small>${s.year} 年　·　${s.place}</small><h2>${s.name}<i>初</i></h2><span>${s.play}</span></div></div>
+   <dl class="sc-list">
+    <dt>家底</dt><dd>${M.difficulties[level].start} 两，${s.gift}</dd>
+    <dt>负担</dt><dd>${s.load}</dd><dt>首务</dt><dd>${s.goal}</dd>
+    <dt>来信</dt><dd>${s.mid} 天后，${s.next}</dd>
+   </dl>`;
+ $('#eraRule').textContent=Scenarios.rules(level);
+}
+pop.addEventListener('change',e=>{
+ if(openType==='new'&&e.target.name==='level')drawEra();
+});
+function reviewStart(sn,gn,sex){
+ const tmp={seed:(Date.now()^Math.floor(Math.random()*1e9))>>>0};
+ draft={id:draft.id,level:readLevel(),sn:sn||M.randomSurname(tmp),gn,sex:sex===2?M.random(tmp,0,1):sex,story:$('#eraStory').checked};
+ if(!draft.gn)draft.gn=M.randomGiven(tmp,draft.sex);
+ const d=draft,s=Scenarios.get(d.id);
+ dialog('核对户帖',`<div class="sc-art sc-${d.id}"><div><small>${s.year} 年　·　${s.place}</small><h2>${d.sn+d.gn}</h2><span>${d.sex?'女':'男'}家主 · 十八岁</span></div></div>
+ <p><b>${s.name} · ${M.difficulties[d.level].name}</b>　${d.story?'首年家书开启':'自行经营'}</p>
+ <p>祖银 ${M.difficulties[d.level].start} 两，${s.gift}。${s.load}。${Scenarios.rules(d.level)}</p>
+ <div class="levelNote">确认立户会替换当前自动进度，三个手动存档保留。</div>
+ <div class="row buttons">${btn('amend','返回修改','light')}${btn('found','确认立户','redBtn')}</div>`,'found');
 }
 function readLevel(){
  return pop.querySelector('input[name=level]:checked')?.value||game.difficulty;
@@ -910,20 +975,20 @@ function talents(p){
 function loadGame(g,write=true){
  if(!g)return toast('存档无法读取，请选择本游戏导出的备份。');
  closeDialog();stopAuto(false);
- unreadableAuto=null;game=g;chosen='study';tab='home';initExtensions(g);
+ unreadableAuto=null;firstEntry=false;game=g;chosen='study';tab='home';clanSub='tree';shopSub='land';initExtensions(g);
  if(write)save();else saving=true;
  render(true);autoPrefs.mode=g.route?'military':'civil';
 }
 function download(){
  const u=URL.createObjectURL(new Blob([unreadableAuto??JSON.stringify(game)],{type:'application/json'}));
- const link=document.createElement('a');link.download=unreadableAuto!==null?'大明世家_未能读取的自动存档.json':'大明世家_'+game.house+'氏_'+when(game).replace(' · ','')+'.json';
+ const link=document.createElement('a');link.download=unreadableAuto!==null?'大明世家_未能读取的自动存档.json':'大明世家_'+game.house+'氏_'+Scenarios.get(game.scenarioId).name+'_'+M.date(game)[2]+'年_'+when(game).replace(' · ','')+'.json';
  link.href=u;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);
 }
 let imported=null;
 $('#import').addEventListener('change',async e=>{
  const f=e.target.files[0];e.target.value='';if(!f)return;
  try{if(f.size>8000000)throw Error();const g=JSON.parse(await f.text());if(!valid(g))throw Error();
- imported=g;confirmDialog('导入备份','将载入 '+g.house+'氏 · '+when(g)+' 的进度，替换当前自动存档。','acceptImport','确认导入');}
+ imported=g;confirmDialog('导入备份','将载入 '+g.house+'氏 · '+Scenarios.get(g.scenarioId).name+' · '+when(g)+' 的进度，替换当前自动存档。','acceptImport','确认导入');}
  catch{dialog('无法导入','<p>文件无效，请选择由《大明世家》导出的 JSON 存档。</p>'+btn('save','返回存档','light'));}
 });
 
@@ -966,7 +1031,7 @@ function act(key,index=0){
 function dismiss(){
  if(lock)return;
  closeDialog();
- if(unreadableAuto!==null)saveDialog();else if(game.end)endDialog();else if(game.event)eventDialog();
+ if(firstEntry)newDialog(true);else if(unreadableAuto!==null)saveDialog();else if(game.end)endDialog();else if(game.event)eventDialog();
 }
 pop.addEventListener('cancel',e=>{e.preventDefault();dismiss();});
 pop.addEventListener('click',e=>{if(e.target===pop){
@@ -1111,7 +1176,7 @@ document.addEventListener('click',e=>{
  case 'sound':music();break;
  case 'tab':changeTab(v);break;
  case 'close':dismiss();break;
- case 'help':help();break;
+ case 'help':if(firstEntry&&openType==='new')keepDraft();help();break;
  case 'details':details(M.byId(game,n));break;
  case 'select':choosePerson();break;
  case 'pref':{
@@ -1163,13 +1228,26 @@ document.addEventListener('click',e=>{
  case 'option':autoPrefs[v]=v==='mode'?w:+w;autoDialog();break;
  case 'begin':if(M.isReal(game))break;closeDialog();autoplay={...autoPrefs,left:autoPrefs.length*90||-1};tick();break;
  case 'stop':stopAuto();break;
- case 'save':saveDialog();break;
+ case 'save':if(firstEntry&&openType==='new')keepDraft();saveDialog();break;
+ case 'opening':openingDialog();break;
+ case 'archive':closeDialog();changeTab('logs');break;
+ case 'openingGo':{
+   const dest=game.scenarioId;closeDialog();
+   shopSub=({longqing:'book',wanli:'market',chongzhen:'store'})[dest]||'land';
+   changeTab(dest==='hongzhi'?'office':dest==='jiajing'?'world':'shop');break;
+ }
  case 'new':newDialog();break;
+ case 'era':draft.id=v;drawEra();break;
+ case 'amend':newDialog(true);break;
+ case 'found':{
+   const d=draft;draft=null;
+   loadGame(M.create(Date.now(),d.sex,d.sn,d.level,d.gn,d.id,d.story));break;
+ }
  case 'start':{
    const sn=($('#newSurname')?.value||'').trim(),gn=($('#newGiven')?.value||'').trim();
    if(sn&&!M.validSurname(sn)){const note=$('#newNameNote');if(note){note.textContent='姓氏请填写 1 至 2 个汉字，或留空随机。';note.className='minus';}break;}
    if(gn&&!M.validGiven(gn)){const note=$('#newNameNote');if(note){note.textContent='名字请填写 1 至 3 个汉字，或留空随机。';note.className='minus';}break;}
-   loadGame(M.create(Date.now(),n===2?Math.round(Math.random()):n,sn,readLevel(),gn));break;
+   reviewStart(sn,gn,n);break;
  }
  case 'write':{
    let occupied=true;
@@ -1188,8 +1266,11 @@ document.addEventListener('click',e=>{
  case 'acceptImport':loadGame(imported);imported=null;break;
  }
 });
-game=get('auto')||M.create();
+game=get('auto');
+firstEntry=!game&&unreadableAuto===null;
+game??=M.create();
 autoPrefs.mode=game.route?'military':'civil';
 if(unreadableAuto!==null){initExtensions(game);render();saveDialog();}
+else if(firstEntry){initExtensions(game);render();newDialog();}
 else persist();
 })();

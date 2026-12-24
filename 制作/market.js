@@ -27,7 +27,7 @@ globalThis.Market=((M,E)=>{
   function land(g,i){
     const e=g.economy,b=M.businesses[i],n=g.property[i],next=e.plan[i],own=e.active[i];
     if(!n)return '';
-    const expected=i===2?'基础织造 '+own*8+' 箱／季':(i?'毛茶':'稻谷')+'预计 '+own*E.harvest(g.t,i)+' 箱入仓';
+    const expected=i===2?'基础织造 '+own*8+' 箱／季':(i?'毛茶':'稻谷')+'预计 '+own*E.harvest(g.t,i,g)+' 箱入仓';
     return `<div class="em-land"><label>下季自营<select data-store="plan${i}" aria-label="${b.name}下季自营数量">
       ${Array.from({length:n+1},(_,j)=>`<option value="${j+1}" ${next===j?'selected':''}>${j?j+' '+b.unit:'全部收租'}</option>`).join('')}</select></label>
       <small>本季收租 ${n-own} · 自营 ${own}${own?'，'+expected:''}。${next!==own?'下季起收租 '+(n-next)+'，自营 '+next+'。':''}${i===2?'到仓库用生丝织造。':'整季自营后收成。'}</small></div>`;
@@ -120,6 +120,8 @@ globalThis.Market=((M,E)=>{
       '<small>现金按公账与三房合计，互拨抵消。仓内含预留和加工，按实际银本计。商利在交割时扣货本、运保和修缮，另计弃约、支粮与利息。造船及置业单列。</small>')+
       group([card('公账分项','含按日折算',Object.entries(b.totals).map(([k,n])=>row(k,money(n))).join('')+row('其他往来与事件',money(b.rest))),
       card('票号借据','当前',loan?row('未还本金','60 两')+row('应付利息',loan.amount-60+' 两')+row(loan.late?'逾期再扣':'到期自动扣款',when(g,loan.due)):'<p>暂无借款</p>')])+
+      (g.opening?.debt?card('广船行借据','隆庆开海',row('到期本息',Scenarios.debtText(g))+row('还款办法','先收返港货款，再扣本息。')):'')+
+      (g.opening?.grace?card('晋中票号保书','未用','首笔到期不足的借款自动展期 90 天，免加息一次。'):'')+
       card('逐笔往来','最近 96 笔 · 点击单号或航号查账',details||'<p>本季未另记收付。日常租金、俸禄和开销见公账分项。</p>');
   }
   function panel(g,page,btn){

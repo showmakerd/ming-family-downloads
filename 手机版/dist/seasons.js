@@ -46,7 +46,7 @@ const Seasons=(()=>{
   return h%15;
  }
  function puzzle(g){
-  const s=g.t%4,y=Math.floor(g.t/4)+surnameIndex(g.house);
+  const s=g.t%4,y=Ming.date(g)[2]-1488+surnameIndex(g.house);
   if(s===1){
    let state=(y+19)*137;
    const beats=Array.from({length:4},()=>{state=(Math.imul(1103515245,state)+12345)>>>0;return ['咚','锵','嗒'][(state>>>8)%3]});

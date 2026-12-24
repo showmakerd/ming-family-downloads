@@ -239,7 +239,7 @@ const Ming = (() => {
   }
   const chinese = n => n===0?'零':n>99?String(n): (n>=20?'零一二三四五六七八九'[Math.floor(n/10)]:'')+(n>=10?'十':'')+(n%10?'零一二三四五六七八九'[n%10]:'');
   function date(g,t=g.t) {
-    const year = 1488+Math.floor(t/4);
+    const year = (g.startYear??1488)+Math.floor(t/4);
     let [base,era] = [[1645,'续明'],[1628,'崇祯'],[1621,'天启'],[1620,'泰昌'],[1573,'万历'],[1567,'隆庆'],[1522,'嘉靖'],[1506,'正德'],[1488,'弘治']].find(x=>year>=x[0]);
     if(g.reign!=null && year>=g.reign){ base=g.reign; era='承平'; }
     return [era+(year===base?'元':chinese(year-base+1))+'年',seasons[t%4],year];
@@ -306,10 +306,12 @@ const Ming = (() => {
     if(typeof Houses!=='undefined')Houses.initPerson(g,p);
     return p;
   }
-  function create(seed=Date.now(),sex=0,surname='',difficulty='easy',customGiven='') {
+  function create(seed=Date.now(),sex=0,surname='',difficulty='easy',customGiven='',scenarioId='hongzhi',story=true) {
     const g={version:1,calendar:2,kinAuto:true,day:0,unit:90,dust:0,renown:0,court:null,seed:seed>>>0,t:0,money:320,fame:12,property:[1,0,0],people:[],next:1,focus:1,head:1,house:'',route:0,connections:[],mods:[],hooks:[],
       logs:[],expect:[],wins:[],end:null,event:null,endless:false,reign:null,result:'',transfers:0};
     g.difficulty=Object.hasOwn(difficulties,difficulty)?difficulty:'easy';
+    const era=typeof Scenarios!=='undefined'?Scenarios.get(scenarioId):null;
+    g.scenarioId=era?.id||'hongzhi';g.startYear=era?.year||1488;
     g.money=rule(g).start;
     if(isReal(g))g.unit=1;
     g.house=validSurname(surname)?surname:pick(g,surnames);
@@ -322,13 +324,15 @@ const Ming = (() => {
     g.people.push(p);
     const gInfo=geneInfo(p.genes[0]);
     log(g,'家业','祖业入账','祖传一座田庄，家银 '+g.money+' 两。开局难度为「'+rule(g).name+'」。');
-    log(g,'宗族',p.name+'接掌家业','年届十八，立户于应天府。天生「'+gInfo.name+'」血脉，自此'+g.house+'氏一脉由你执掌。');
+    log(g,'宗族',p.name+'接掌家业','年届十八，立户于'+(era?.place||'应天府')+'。天生「'+gInfo.name+'」血脉，自此'+g.house+'氏一脉由你执掌。');
     if(typeof World!=='undefined')World.init(g);
     if(typeof Sea!=='undefined')Sea.init(g);
     if(typeof Houses!=='undefined')Houses.init(g);
     if(typeof Diplomacy!=='undefined')Diplomacy.init(g);
     if(typeof Council!=='undefined')Council.init(g);
+    if(era)Scenarios.setup(g,story);
     if(typeof Economy!=='undefined')Economy.init(g);
+    if(era)Scenarios.begin(g);
     return g;
   }
   // 以谱中父母、婚配的实际连线认亲。再婚后，过去的婚配仍可追溯。
@@ -467,6 +471,10 @@ const Ming = (() => {
     return true;
   }
   function migrate(g){
+    // 老档只补历元，不补发第一年的财物或剧情。
+    if(g.scenarioId===undefined&&g.startYear===undefined){
+      g.scenarioId='hongzhi';g.startYear=1488;
+    }
     g.difficulty??='easy';
     if(isReal(g)){
       g.unit=1;
@@ -523,6 +531,7 @@ const Ming = (() => {
     return g;
   }
   function validCalendar(g){
+    if(typeof Scenarios!=='undefined'&&!Scenarios.valid(g))return false;
     const int=Number.isSafeInteger,part=n=>int(n)&&n>=0&&n<90;
     if(typeof g.difficulty!=='string'||!Object.hasOwn(difficulties,g.difficulty)||isReal(g)&&(g.unit!==1||g.resume))return false;
     if(g.lastUnit!=null&&(!int(g.lastUnit)||!Object.hasOwn(units,g.lastUnit)))return false;
@@ -832,9 +841,10 @@ const Ming = (() => {
       unique.add(i);
     }
     const e=g.event;
-    if(g.inbox&&(!e||!byId(g,g.inbox.actor)||!Array.isArray(g.inbox.queue)||g.inbox.queue.length>g.people.length+9||
-      !g.inbox.queue.every(t=>['sea','risk','office','hooks','letter','petition','diplomacy','council','economy'].includes(t)||typeof t==='string'&&/^gift:\d+$/.test(t)&&byId(g,Number(t.slice(5))))))return false;
+    if(g.inbox&&(!e||!byId(g,g.inbox.actor)||!Array.isArray(g.inbox.queue)||g.inbox.queue.length>g.people.length+10||
+      !g.inbox.queue.every(t=>['scenario','sea','risk','office','hooks','letter','petition','diplomacy','council','economy'].includes(t)||typeof t==='string'&&/^gift:\d+$/.test(t)&&byId(g,Number(t.slice(5))))))return false;
     if(!e)return true;
+    if(e.scenario&&(typeof Scenarios==='undefined'||!Scenarios.validEvent(g,e)))return false;
     if(e.commerce&&(typeof Economy==='undefined'||!Economy.validEvent(g,e)))return false;
     if(e.dispatch&&(typeof Council==='undefined'||!Council.validEvent(g,e)))return false;
     if(e.envoy&&(typeof Diplomacy==='undefined'||!Diplomacy.validEvent(g,e)))return false;
@@ -1087,6 +1097,7 @@ const Ming = (() => {
     while(box.queue.length&&!g.event){
       const type=box.queue.shift();
       if(type.startsWith('gift:'))g.event=keepsake(g,byId(g,Number(type.slice(5))));
+      if(type==='scenario'&&g.opening)g.event=Scenarios.pull(g);
       if(type==='economy'&&g.economy)g.event=Economy.pull(g);
       if(type==='council'&&typeof Council!=='undefined'){
         g.event=Council.pull(g);
@@ -1116,7 +1127,7 @@ const Ming = (() => {
     const ev=g.event;
     if(!ev||![0,1,2,3].includes(i)||!ev.opts[i]||!validExtras(g))return false;
     const p=byId(g,ev.id),c=ev.opts[i],prev=p.s.slice();
-    if(g.money+c.money<0)return false;
+    if(g.money+c.money<0||ev.scenario&&c.block)return false;
     const ok=random(g,1,100)<=c.odds;
     if(ok){mod(p,c.attr);g.money+=c.money;g.fame+=c.fame;}
     else mod(p,[0,0,0,-2]);
@@ -1124,6 +1135,12 @@ const Ming = (() => {
     if(ev.specId?.startsWith('mystery_')){
       const truth=ev.opts.find(o=>o.odds===100);
       msg=(c===truth?'断案得当。':'判断有误。')+'真相是'+(truth?.label||'线索所指之人')+' '+msg;
+    }
+    if(ok&&ev.scenario){
+      // 交给原有的开房、借贷、出航入口处理。已经校验过的本封来信不再占用它们。
+      g.event=null;
+      const detail=Scenarios.answer(g,ev,i);
+      msg=[msg,detail].filter(Boolean).join('，');
     }
     if(ok&&ev.commerce)Economy.answer(g,ev,i);
     if(ok&&ev.dispatch)Council.answer(g,ev,i);
@@ -1192,7 +1209,7 @@ const Ming = (() => {
       msg+='。结交'+eventExtra(g,c);
     }
     if(!ev.kind||ev.kind==='奇遇')g.recentEvents=[ev.title,...(g.recentEvents||[])].slice(0,4);
-    if(ev.histId){(g.seenHist||=[]);if(!g.seenHist.includes(ev.histId))g.seenHist.push(ev.histId);}
+    if(ev.histId)SpecialEvents.remember(g,ev.histId,ev.title,c.label,!!c.state);
     if(ev.specId){g.seenSpec=[ev.specId,...(g.seenSpec||[]).filter(x=>x!==ev.specId)].slice(0,6);}
     const report=p.name+'选择「'+c.label+'」。'+(msg||'风平浪静。');
     if(ok&&c.state&&typeof Council!=='undefined')Council.note(g,ev.title,report);
@@ -1208,6 +1225,7 @@ const Ming = (() => {
     if(typeof Diplomacy!=='undefined')Diplomacy.resume(g);
     if(typeof Council!=='undefined')Council.resume(g);
     if(g.economy)Economy.resume(g);
+    if(g.opening)Scenarios.resume(g);
     if(g.event)return true;
     if(g.resume&&!isReal(g)){
       const task=g.resume;delete g.resume;
@@ -1382,6 +1400,7 @@ const Ming = (() => {
         const entering=birthday(q)+18*360-stamp(g);
         if(entering>0)until=Math.min(until,entering);
       }
+      if(g.opening)until=Scenarios.nextStop(g,until);
       if(g.economy)until=Economy.nextStop(g,until);
       if(typeof Sea!=='undefined')until=Sea.nextStop(g,until);
       if(typeof Diplomacy!=='undefined')until=Diplomacy.nextStop(g,until);
@@ -1425,11 +1444,13 @@ const Ming = (() => {
         if(typeof Houses!=='undefined')Houses.afterSeason(g);
         if(g.court&&g.t%4===0)g.court.trust=clamp(g.court.trust-2);
         if(typeof World!=='undefined')World.afterSeason(g);
+        if(g.opening)Scenarios.season(g);
       }
       if(typeof Sea!=='undefined')Sea.arrive(g);
       if(typeof Diplomacy!=='undefined')Diplomacy.settle(g);
       if(typeof Council!=='undefined')Council.settle(g,seasonEnd);
       if(g.economy)Economy.settle(g,seasonEnd);
+      if(g.opening)Scenarios.settle(g);
       settle(g);
       if(seasonEnd&&g.economy)Economy.rollover(g);
       if(!g.end&&win&&!g.endless)g.end=win;
@@ -1438,6 +1459,7 @@ const Ming = (() => {
         // 保存待判定的类型和人物，轮到展示时才掷骰、登记冷却、消费伏笔。
         const queue=newborns.map(id=>'gift:'+id);
         if(g.economy&&Economy.pending(g))queue.push('economy');
+        if(g.opening&&Scenarios.pending(g))queue.push('scenario');
         if(seasonEnd)queue.push('sea','risk');
         if(seasonEnd||isOnce)queue.push('office');
         if(seasonEnd&&typeof SpecialEvents!=='undefined')queue.push('hooks');
@@ -1481,6 +1503,7 @@ const Ming = (() => {
   }
   function autoChoice(g){
     const options=g.event.opts;
+    if(g.event.scenario)return resolve(g,Scenarios.auto(g));
     if(g.event.commerce)return resolve(g,g.event.commerce==='满仓'?0:g.money+options[1].money>=0?1:0);
     if(g.event.dispatch)return resolve(g,0);
     if(g.event.envoy)return Diplomacy.auto(g);

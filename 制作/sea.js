@@ -311,6 +311,6 @@ globalThis.Sea = (Ming => {
     }
   }
 
-  return {SHIPS,CARGOS,ROUTES,init,policy,activeVoyages,valid,nextStop,estimateVoyage,limitEscorts,arrive,afterSeason:arrive,voyageEvent,panel,handle};
+  return {SHIPS,CARGOS,ROUTES,dispatch,init,policy,activeVoyages,valid,nextStop,estimateVoyage,limitEscorts,arrive,afterSeason:arrive,voyageEvent,panel,handle};
 })(typeof module!=='undefined'?require('./engine.js'):Ming);
 if(typeof module!=='undefined')module.exports=globalThis.Sea;

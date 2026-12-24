@@ -70,6 +70,7 @@ globalThis.Economy=(M=>{
     const e=g.economy={version:1,key:g.seed>>>0,cap:60,next:1,active:[0,0,0],plan:[0,0,0],used:[0,0,0],
       lots:[],jobs:[],orders:[],bills:[],overflow:[],lost:Object.fromEntries(keys.map(k=>[k,0])),
       receipts:[],learned:[],charity:-1,supply:-1,last:null};
+    if(g.opening&&g.scenarioId==='chongzhen')put(g,'rice',12,0,'祖仓陈粮');
     e.book=open(g);market(g);
     return e;
   }
@@ -162,7 +163,7 @@ globalThis.Economy=(M=>{
     e.learned=e.learned.filter(id=>byId(g,id)?.death==null);
   }
   const rent=(g,i)=>g.property[i]-(g.economy?(g.t===g.economy.t?g.economy.active:g.economy.plan)[i]:0);
-  const harvest=(t,i)=>i===0?(t%4===2?7:4):i===1?(t%4===0?8:5):8;
+  const harvest=(t,i,g)=>i===0?(g?.opening&&g.scenarioId==='chongzhen'&&t===1?2:t%4===2?7:4):i===1?(t%4===0?8:5):8;
   function capacity(g,k){
     const f=recipes[k],e=g.economy;
     if(!f)return 0;
@@ -192,13 +193,14 @@ globalThis.Economy=(M=>{
     else {g.fame+=4;if(g.court)g.court.trust=clamp(g.court.trust+1);}
     post(g,'支粮',0,army?'拨军粮 5 箱':'开仓赈济 5 箱',-cost(rice));return true;
   }
-  function pledge(g){
-    const lots=take(g.economy.lots,'rice',5);post(g,'支粮',0,'闽地粮约用粮 5 箱',-cost(lots));
+  function pledge(g,n=5,where='闽地粮约'){
+    if(count(g,'rice')<n)return false;
+    const lots=take(g.economy.lots,'rice',n);post(g,'支粮',0,where+'用粮 '+n+' 箱',-cost(lots));return true;
   }
   function produce(g){
     const e=g.economy;
     for(const [i,k] of ['rice','leaf'].entries()){
-      const all=e.active[i]*harvest(g.t-1,i),n=Math.min(space(g),all);
+      const all=e.active[i]*harvest(g.t-1,i,g),n=Math.min(space(g),all);
       if(n)put(g,k,n,0,M.businesses[i].name+'自营');
       if(n<all)e.overflow.push({k,n:all-n});
       if(all)log(g,'家业','自营收成',goods[k]+'收成 '+all+' 箱，入仓 '+n+' 箱。'+(all>n?'余货等候处置。':''));

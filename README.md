@@ -1,17 +1,37 @@
-# 大明世家 · 江南家族养成录
+# 大明世家 · 风云开局
 
-从弘治元年的应天府起家，习文、练武、经营田庄与远洋海贸，经略大明两京十三省，在圆形谱系树中见证血脉遗传升阶与数代兴衰。
+从弘治、嘉靖、隆庆、万历、崇祯五个年代中选择立户地，习文、练武、经营田庄与远洋海贸，经略大明两京十三省，在圆形谱系树中见证血脉遗传升阶与数代兴衰。
 
-## 最新版（v2.4 · 百业兴隆）离线下载
+## 最新版（v2.5 · 风云开局）离线下载
 
 - **[下载最新电脑版（大明世家.html）](https://github.com/showmakerd/ming-family-downloads/raw/main/%E5%A4%A7%E6%98%8E%E4%B8%96%E5%AE%B6.html)**
 - **[下载最新手机版（大明世家手机版.html）](https://github.com/showmakerd/ming-family-downloads/raw/main/%E5%A4%A7%E6%98%8E%E4%B8%96%E5%AE%B6%E6%89%8B%E6%9C%BA%E7%89%88.html)**
-- **[下载 v2.4 完整配套包（含双端、源文件、素材和工具）](https://github.com/showmakerd/ming-family-downloads/releases/download/v2.4.0/Ming-Family-Complete-v2.4.0.zip)**
+- **[下载 v2.5 完整配套包（含双端、源文件、素材和工具）](https://github.com/showmakerd/ming-family-downloads/releases/download/v2.5.0/Ming-Family-Complete-v2.5.0.zip)**
 - **[查看完整更新与修改说明（优化与更新说明.md）](./优化与更新说明.md)**
 
 单文件版无需安装，也不需要扫码。下载对应的 HTML 文件，用浏览器打开即可离线游玩。手机请使用支持本地 HTML 和 JavaScript 的浏览器（部分系统自带文件预览无法运行脚本）。
 
 > 进度保存在当前浏览器本地。更新文件、更换浏览器或设备前，请先在游戏右上角「存档与重开」里导出 JSON 备份，再到新版本导入（旧版存档支持自动迁移）。
+
+## v2.5 · 风云开局
+
+第一次打开就能挑年代。已有存档时，到「存档与重开 → 重新开局」，选好年代、难度和姓名，核对户帖后再确认。首年家书可关闭。已有进度会沿用原来的日历与剧情。
+
+| 年代 | 立户地 | 第一件要做的事 |
+| --- | --- | --- |
+| 1488 弘治起家 | 应天府 | 攒盘缠赴试，或拿 40 两开清溪商号 |
+| 1552 嘉靖海防 | 福建 | 派 20 名家丁护船或巡守，雾中决定是否分兵 |
+| 1567 隆庆开海 | 广东 | 用旧沙船接琉球短单，留意第 90 天到期的借据 |
+| 1592 万历军需 | 辽东 | 独运八箱粮、两家各运四箱，或婉拒军需单 |
+| 1632 崇祯守业 | 山西 | 祖仓有十二箱粮，入夏前先想好怎样过荒年 |
+
+**想先试一季？** 选「隆庆开海」，签琉球短单，安排一季日程。经过 45 天，船行会问是否展期。遇到风浪时，修缮会让船晚到 30 天。回到家宅可查借据，「产业 → 账本」能对照船款和还债记录。打开「纪事」可翻看三栏史册和首年家书。
+
+[发布页](https://github.com/showmakerd/ming-family-downloads/releases/tag/v2.5.0) · [五条路线与还款规则](优化与更新说明.md) · [开发交接与范例存档](制作/v2.5-交接.md) · [电脑版开局预览](制作/风云开局桌面预览.png)
+
+| 择年立户 | 广船行改契 | 关外催粮 |
+| --- | --- | --- |
+| ![风云开局](制作/风云开局手机预览.png) | ![广船行改契](制作/广船行改契手机预览.png) | ![驮马过泥滩](制作/辽东交粮手机预览.png) |
 
 ## v2.4 · 百业兴隆
 
@@ -82,7 +102,7 @@
 
 - `大明世家.html` / `大明世家手机版.html`：最新单文件离线版
 - `优化与更新说明.md`：全部代码修改与玩法设计详细说明文档
-- `制作/`：全部游戏源代码（`engine.js`、`economy.js`、`market.js`、`court.js`、`campaign.js`、`palace.js`、`diplomacy.js`、`embassy.js`、`houses.js`、`world.js`、`events.js`、`exam.js`、`sea.js`、`pedigree.js`、`app.js` 等）、样式、素材原画、构建与校验脚本
+- `制作/`：全部游戏源代码（`engine.js`、`scenarios.js`、`economy.js`、`market.js`、`court.js`、`campaign.js`、`palace.js`、`diplomacy.js`、`embassy.js`、`houses.js`、`world.js`、`events.js`、`exam.js`、`sea.js`、`pedigree.js`、`app.js` 等）、样式、素材原画、构建与校验脚本
 - `手机版/dist/`：独立手机网页静态发布目录
 - `手机扫码玩.exe`：Windows 局域网扫码游玩工具
 

@@ -325,7 +325,11 @@ globalThis.Diplomacy=(M=>{
     else if(ongoing(t)&&now>=t.due)finishTea(g,false);
     if(d.loan&&now>=d.loan.due){
       if(g.money>=d.loan.amount)repay(g);
-      else{
+      else if(g.opening?.grace){
+        g.opening.grace=false;d.loan.due=now+90;
+        update(g,'r2','凭旧年保书免息展期 90 天，仍还 '+d.loan.amount+' 两。');
+        Scenarios.note(g,'保书兑现','晋中票号延至'+when(g,d.loan.due)+'收款。');
+      }else{
         if(!d.loan.late){
           d.loan.late=true;d.loan.amount+=6;
           update(g,'r2',house(g,'r2').title+'遣人催款，展期一季，加收 6 两一次。',-10,-12);
@@ -543,7 +547,7 @@ globalThis.Diplomacy=(M=>{
     if(t.state==='broken'&&![0,50].includes(t.received))return false;
     return !t.reply||ref(t.reply.who)&&typeof t.reply.text==='string'&&pos(t.reply.day);
   }
-  return {relief,init,valid,sync,active,house,bond,member,defs,truce,afterSeason,contest,refusal,handle,reason,
+  return {relief,init,valid,sync,active,house,bond,update,member,defs,truce,afterSeason,contest,refusal,handle,reason,
     services,student,odds,penalty,ongoing,canTea,when,nextStop,settle,pending,pull,validEvent,answer,auto,resume,sail,dock};
 })(typeof module!=='undefined'?require('./engine.js'):Ming);
 if(typeof module!=='undefined')module.exports=globalThis.Diplomacy;

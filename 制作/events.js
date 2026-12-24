@@ -242,7 +242,7 @@ globalThis.SpecialEvents = (Ming => {
       build(g,p){
         return {
           title:'隆庆开关 · 月港开禁通番',
-          story:'朝廷终于诏开福建漳州月港海禁，准许民船领引下西洋贸易！吕宋西班牙大帆船载满美洲白银泊岸，江南生丝瓷器身价暴涨！',
+          story:'月港开海后，持引的商船渐多。番商带来大批白银，江南生丝、瓷器的身价跟着上涨。船行来问，这一季可要合本？',
           opts:[
             tagged('【海丝大旺】',{...choice('抢先领引组船出海大兴海贸',[3,0,-2,8,0,8],190,14),world:{regionId:'fujian',regionDelta:28},mod:{id:'silk_boom',name:'隆庆海丝旺',desc:'产业 +28% · 行商 +16 两',val:28,turns:5}}),
             {...choice('购入红夷火器武装家族私兵',[0,6,0,6],-55,6),world:{training:24,risk:6,regionId:'guangdong',regionDelta:18}},
@@ -590,10 +590,32 @@ globalThis.SpecialEvents = (Ming => {
     return null;
   }
 
+  function remember(g,id,title,label,changed=false){
+    if(!(g.seenHist||=[]).includes(id)){
+      g.seenHist.push(id);
+      (g.historyLog||=[]).push({id,day:Ming.stamp(g),title,label,changed});
+    }
+  }
+  function history(g){
+    const before=[],live=[],changed=[],available=[];
+    const year=date(g)[2];
+    for(const h of HISTORICAL){
+      if(h.maxYear<(g.startYear??1488)){before.push(h);continue;}
+      if(!g.seenHist?.includes(h.id)){
+        if(h.minYear<=year&&year<=h.maxYear)available.push(h);
+        continue;
+      }
+      const r=g.historyLog?.find(x=>x.id===h.id);
+      // 旧档若仍留有御前纪事，可按原题辨认；无记录时不猜测选择与日期。
+      const rewritten=r?.changed??g.logs.some(l=>l.headline===council[HISTORICAL.indexOf(h)][0]);
+      (rewritten?changed:live).push({...h,...r});
+    }
+    return {before,live,changed,available};
+  }
   function stats(g){
     return {seen:(g.seenHist||[]).length,total:HISTORICAL.length};
   }
 
-  return {HISTORICAL,SPECIAL,takeDue,roll,followup,stats};
+  return {HISTORICAL,SPECIAL,takeDue,roll,followup,stats,remember,history};
 })(typeof module!=='undefined'?require('./engine.js'):Ming);
 if(typeof module!=='undefined')module.exports=globalThis.SpecialEvents;

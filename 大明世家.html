@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f5efdf">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src blob:; font-src data:">
-<title>大明世家 v2.4 · 百业兴隆</title>
+<title>大明世家 v2.5 · 风云开局</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='46' height='46' x='1' y='1' rx='7' fill='%23a33827'/%3E%3Ctext x='6' y='37' font-size='35' fill='%23fff5dc'%3E明%3C/text%3E%3C/svg%3E">
 <style>
 *{box-sizing:border-box}
@@ -1957,6 +1957,129 @@ button.env-person{color:#1f5e4a;border-color:#599885}
 .sea-panel .sea-v-row .wm-pill{white-space:normal}
 }
 
+
+dialog.popup-new{width:min(740px,95vw);max-width:95vw;max-height:94svh}
+.popup-new .dialogBody{padding:20px 26px 15px}
+.popup-new .dialogTitle{margin-bottom:13px;padding-bottom:10px}
+.popup-new .dialogTitle h2:after{content:"择年立户";margin-left:13px;letter-spacing:.24em;color:#87653c;font:14px var(--kai)}
+.sc-eras,.sc-levels>div,.sc-columns{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+.sc-era{flex-direction:column;gap:2px;padding:7px 0 6px;border:1px solid #cdbd9e;border-radius:4px;background:#fffaf0a1;line-height:1.25;color:#674e34}
+.sc-era small,.sc-art small,.sc-stamp small{color:#835932;letter-spacing:.1em;font:600 13px/1.4 Georgia,var(--small)}
+.sc-era strong{font:700 20px var(--kai);color:#224941}
+.sc-era em{font:13px var(--small);width:auto;height:auto;opacity:1;background:none;white-space:nowrap}
+.sc-era[aria-pressed=true]{background:var(--grain),linear-gradient(130deg,#245e54,#123d36);color:#fff4d7;box-shadow:inset 0 0 0 2px #245346,inset 0 0 0 3px #c9ad74;border-color:#1f4941}
+.sc-era[aria-pressed=true] strong{color:#fff6da}
+.sc-era[aria-pressed=true] small{color:#efce8e}
+.sc-art{position:relative;isolation:isolate;overflow:hidden;background:var(--estate) 82% 48%/cover no-repeat;border-radius:5px;box-shadow:inset 0 0 0 1px #ae956c69;padding:17px 20px}
+.sc-art:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(92deg,#fcf3df 0%,#fff6e7de 25%,#fff6e600 72%)}
+.sc-art h2{overflow-wrap:anywhere;font:700 35px/1.28 var(--brush);color:#163d37;display:flex;align-items:center;gap:9px;letter-spacing:.1em;margin:4px 0}
+.sc-art h2 i{display:inline-block;font:18px/1 var(--kai);background:#aa3522;color:#fff6d6;letter-spacing:0;border:1px solid #9f3621;border-radius:4px;padding:4px;box-shadow:inset 0 0 0 2px #af3929,inset 0 0 0 3px #efc491;transform:rotate(-6deg)}
+.sc-art span{font:600 14px var(--small);color:#634628}
+.sc-jiajing,.sc-longqing,.sc-wanli{background-image:var(--vistas);background-size:100% 301%;background-position:50% 50%}
+.sc-longqing{background-position-y:100%}
+.sc-wanli{background-position-x:92%;background-size:134% 301%}
+.sc-chongzhen{background-image:var(--autumn)}
+#eraDetail{margin-top:11px}
+.sc-list{display:grid;grid-template-columns:max-content auto;gap:5px 13px;margin:12px 0 8px;color:#4d4739;font:14px/1.55 var(--small)}
+.sc-list dt{color:var(--jade);font-weight:600;letter-spacing:.17em}
+.sc-list dt:nth-of-type(2){color:#973927}
+.sc-list dd{margin:0}
+.sc-list dd:last-child{color:#79603d}
+.sc-levels{padding:0;margin:0;border:none;min-width:0}
+.sc-levels legend{width:100%;font:700 18px var(--kai);margin:4px 0 6px;color:var(--jade);padding:0}
+.sc-levels legend small{font:13px var(--small);color:var(--warm);margin-left:10px}
+.sc-levels>div{grid-template-columns:repeat(4,minmax(0,1fr))}
+.sc-levels label{cursor:pointer;position:relative}
+.sc-levels input{position:absolute;inset:0;margin:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.sc-levels label span{display:flex;align-items:center;gap:8px;justify-content:center;padding:9px 2px;font:700 18px var(--kai);border:1px solid #d5c4a5;border-radius:4px}
+.sc-levels label small{font:13px var(--small)}
+.sc-levels input:checked+span{border-color:var(--jade);background:#e2ebe0;color:#174f47;box-shadow:inset 0 0 0 .5px var(--jade)}
+.sc-levels input:focus-visible+span{outline:2px solid #ae763d;outline-offset:2px}
+.sc-rule{color:#963b25;font:13px/1.6 var(--small);margin:6px 0}
+.sc-setup .new-naming{margin:6px 0 0}
+.sc-setup .name-row input{max-width:100%;width:100%;font-size:16px}
+.sc-prefer,.sc-prefer label,.sc-foot,.sc-stamp{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.sc-prefer{margin:8px 0 4px;font:14px var(--small);color:var(--jade)}
+.sc-prefer label{gap:5px;min-height:34px;cursor:pointer;font-weight:600}
+.sc-prefer input{width:17px;height:17px;accent-color:var(--jade);margin:0}
+.sc-prefer small{font-size:13px;color:#665841}
+.sc-setup .sc-actions{margin-top:5px}
+.sc-foot{justify-content:center;margin-top:7px;gap:22px}
+.sc-foot button{min-height:30px;font:13px var(--small)}
+.sc-shortcut{background:linear-gradient(120deg,#ecf1e6,#f5f2df);color:var(--jade);text-align:left;justify-content:start;padding:9px 12px;border:1px solid #a6b399;gap:10px;border-radius:5px}
+.sc-shortcut span{flex:1}
+.sc-shortcut b,.sc-shortcut small{display:block}
+.sc-shortcut small{font:13px/1.5 var(--small);color:#5d503d}
+.popup-event .choice:disabled:has(.minus){background:#eee7d9;border-style:dashed;opacity:1;filter:none}
+.popup-event .choice:disabled:has(.minus) strong{color:#796e5e}
+.popup-event .choice:disabled small.minus{font-weight:600;color:#903c2e}
+.sc-slot,.sc-docket{margin:8px 0;color:var(--jade);background:#eeefde;padding:12px;border-left:3px solid #47746a;font:14px/1.75 var(--small)}
+.sc-docket div+div{margin-top:5px}
+.sc-archive{padding:16px 0 4px}
+.sc-stamp{justify-content:space-between;background:linear-gradient(90deg,#fffaebd9 0%,transparent 32%),var(--hills) center 75%/cover;padding:12px 18px;mix-blend-mode:multiply;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.sc-stamp h3{font:700 26px/1.3 var(--kai);letter-spacing:.12em;color:var(--jade)}
+.sc-stamp span{font:600 14px var(--small);color:#4b4c3e;background:#fff9e5b0;padding:4px 6px}
+.sc-columns{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0;align-items:start}
+.sc-history,.sc-notes{border:1px solid #d4c5a5;background:#fffbf385;border-radius:4px;min-width:0}
+.sc-archive summary{cursor:pointer;padding:10px 14px;font:700 18px/1.35 var(--kai);color:#214f47}
+.sc-archive summary b{float:right;font:16px/1.5 Georgia;color:var(--red)}
+.sc-archive details>div,.sc-notes article{margin:0 13px;border-top:1px dashed #cbbda2;padding:8px 0}
+.sc-archive strong,.sc-archive details small{display:block;overflow-wrap:anywhere}
+.sc-archive details small{font:13px/1.65 var(--small);color:#796042}
+.sc-archive details p,.sc-archive p.sc-window{margin:6px 13px 12px;font:14px/1.6 var(--small)}
+.sc-notes article p{margin:2px 0 0}
+.sc-archive p.sc-window{color:#8a522e}
+@media(min-width:680px){
+#eraDetail{display:grid;grid-template-columns:32% auto;gap:18px;align-items:stretch}
+#eraDetail .sc-art{display:flex;align-items:center;min-height:140px;padding:14px}
+#eraDetail .sc-art:before{background:linear-gradient(125deg,#fff5dfed 12%,#fff4dcaa 50%,transparent)}
+#eraDetail .sc-art h2{font-size:30px}
+#eraDetail .sc-jiajing,#eraDetail .sc-longqing,#eraDetail .sc-wanli{background-size:210% 301%;background-position-x:88%}
+#eraDetail .sc-list{align-self:center;margin:6px 0}
+.sc-levels{margin-top:8px}
+}
+@media(max-width:679px){
+.sc-columns{grid-template-columns:minmax(0,1fr);gap:7px}
+.popup-new .dialogBody{padding:16px 14px}
+.popup-new .dialogTitle{margin-bottom:9px;padding-bottom:7px}
+.sc-eras,.sc-levels>div{gap:4px}
+.sc-era{gap:3px;padding-block:6px}
+.sc-era strong{font-size:17px}
+.sc-era strong span{display:block;font-size:14px;line-height:1.3}
+.sc-era small,.sc-era em,.sc-levels label small,.sc-levels legend small{font-size:12px}
+.sc-art{padding:10px 15px}
+.sc-art h2{font-size:28px;margin:1px 0}
+.sc-art h2 i{font-size:14px}
+.sc-art:before{background:linear-gradient(90deg,#fff4dcf0 1%,#fff4dcbf 41%,transparent)}
+.sc-list{font-size:13px;gap:4px 7px;margin:9px 0}
+.sc-levels label span{flex-direction:column;gap:1px;padding:6px 0;font-size:16px}
+.sc-rule,.sc-prefer small{font-size:12px}
+.sc-setup .new-naming{padding:6px 8px}
+.sc-setup .name-row{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) max-content;display:grid;gap:6px}
+.sc-setup .name-row .randBtn{grid-column:auto;align-self:end;min-height:37px;padding:6px}
+.sc-setup .name-row .randBtn .ic{display:none}
+.sc-setup .new-naming small{font-size:12px}
+.sc-prefer{gap:0 8px}
+.sc-actions.buttons{gap:6px}
+.sc-actions.buttons button{padding:10px 2px;font-size:15px;min-height:43px}
+.sc-prefer label{font-size:13px}
+}
+@media(max-width:365px){
+.sc-era strong{font-size:15px}
+.sc-era strong span{font-size:13px}
+.popup-new .dialogTitle h2:after{font-size:12px;margin-left:7px}
+.sc-prefer small{max-width:58%;font-size:11.5px}
+.sc-list{font-size:12.5px}
+.sc-setup .name-row{gap:5px}
+.sc-setup .randBtn{padding:7px;font-size:14px}
+.season .place,.inner .season .place{display:inline-flex;gap:1px}
+.season .place .ic{display:none}
+.season .place em{margin-inline:1px 4px}
+.season,.inner .season{font-size:12px}
+.sc-setup .name-row input{padding-inline:5px}
+.sc-actions.buttons{position:sticky;bottom:0;background:#fbf5e6;padding:6px 0;z-index:1;border-top:1px solid var(--line)}
+}
+
 </style></head>
 <body><div id="root"></div><dialog id="popup" aria-labelledby="dialogTitle"></dialog>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -2237,7 +2360,7 @@ const Ming = (() => {
   }
   const chinese = n => n===0?'零':n>99?String(n): (n>=20?'零一二三四五六七八九'[Math.floor(n/10)]:'')+(n>=10?'十':'')+(n%10?'零一二三四五六七八九'[n%10]:'');
   function date(g,t=g.t) {
-    const year = 1488+Math.floor(t/4);
+    const year = (g.startYear??1488)+Math.floor(t/4);
     let [base,era] = [[1645,'续明'],[1628,'崇祯'],[1621,'天启'],[1620,'泰昌'],[1573,'万历'],[1567,'隆庆'],[1522,'嘉靖'],[1506,'正德'],[1488,'弘治']].find(x=>year>=x[0]);
     if(g.reign!=null && year>=g.reign){ base=g.reign; era='承平'; }
     return [era+(year===base?'元':chinese(year-base+1))+'年',seasons[t%4],year];
@@ -2304,10 +2427,12 @@ const Ming = (() => {
     if(typeof Houses!=='undefined')Houses.initPerson(g,p);
     return p;
   }
-  function create(seed=Date.now(),sex=0,surname='',difficulty='easy',customGiven='') {
+  function create(seed=Date.now(),sex=0,surname='',difficulty='easy',customGiven='',scenarioId='hongzhi',story=true) {
     const g={version:1,calendar:2,kinAuto:true,day:0,unit:90,dust:0,renown:0,court:null,seed:seed>>>0,t:0,money:320,fame:12,property:[1,0,0],people:[],next:1,focus:1,head:1,house:'',route:0,connections:[],mods:[],hooks:[],
       logs:[],expect:[],wins:[],end:null,event:null,endless:false,reign:null,result:'',transfers:0};
     g.difficulty=Object.hasOwn(difficulties,difficulty)?difficulty:'easy';
+    const era=typeof Scenarios!=='undefined'?Scenarios.get(scenarioId):null;
+    g.scenarioId=era?.id||'hongzhi';g.startYear=era?.year||1488;
     g.money=rule(g).start;
     if(isReal(g))g.unit=1;
     g.house=validSurname(surname)?surname:pick(g,surnames);
@@ -2320,13 +2445,15 @@ const Ming = (() => {
     g.people.push(p);
     const gInfo=geneInfo(p.genes[0]);
     log(g,'家业','祖业入账','祖传一座田庄，家银 '+g.money+' 两。开局难度为「'+rule(g).name+'」。');
-    log(g,'宗族',p.name+'接掌家业','年届十八，立户于应天府。天生「'+gInfo.name+'」血脉，自此'+g.house+'氏一脉由你执掌。');
+    log(g,'宗族',p.name+'接掌家业','年届十八，立户于'+(era?.place||'应天府')+'。天生「'+gInfo.name+'」血脉，自此'+g.house+'氏一脉由你执掌。');
     if(typeof World!=='undefined')World.init(g);
     if(typeof Sea!=='undefined')Sea.init(g);
     if(typeof Houses!=='undefined')Houses.init(g);
     if(typeof Diplomacy!=='undefined')Diplomacy.init(g);
     if(typeof Council!=='undefined')Council.init(g);
+    if(era)Scenarios.setup(g,story);
     if(typeof Economy!=='undefined')Economy.init(g);
+    if(era)Scenarios.begin(g);
     return g;
   }
   // 以谱中父母、婚配的实际连线认亲。再婚后，过去的婚配仍可追溯。
@@ -2465,6 +2592,10 @@ const Ming = (() => {
     return true;
   }
   function migrate(g){
+    // 老档只补历元，不补发第一年的财物或剧情。
+    if(g.scenarioId===undefined&&g.startYear===undefined){
+      g.scenarioId='hongzhi';g.startYear=1488;
+    }
     g.difficulty??='easy';
     if(isReal(g)){
       g.unit=1;
@@ -2521,6 +2652,7 @@ const Ming = (() => {
     return g;
   }
   function validCalendar(g){
+    if(typeof Scenarios!=='undefined'&&!Scenarios.valid(g))return false;
     const int=Number.isSafeInteger,part=n=>int(n)&&n>=0&&n<90;
     if(typeof g.difficulty!=='string'||!Object.hasOwn(difficulties,g.difficulty)||isReal(g)&&(g.unit!==1||g.resume))return false;
     if(g.lastUnit!=null&&(!int(g.lastUnit)||!Object.hasOwn(units,g.lastUnit)))return false;
@@ -2830,9 +2962,10 @@ const Ming = (() => {
       unique.add(i);
     }
     const e=g.event;
-    if(g.inbox&&(!e||!byId(g,g.inbox.actor)||!Array.isArray(g.inbox.queue)||g.inbox.queue.length>g.people.length+9||
-      !g.inbox.queue.every(t=>['sea','risk','office','hooks','letter','petition','diplomacy','council','economy'].includes(t)||typeof t==='string'&&/^gift:\d+$/.test(t)&&byId(g,Number(t.slice(5))))))return false;
+    if(g.inbox&&(!e||!byId(g,g.inbox.actor)||!Array.isArray(g.inbox.queue)||g.inbox.queue.length>g.people.length+10||
+      !g.inbox.queue.every(t=>['scenario','sea','risk','office','hooks','letter','petition','diplomacy','council','economy'].includes(t)||typeof t==='string'&&/^gift:\d+$/.test(t)&&byId(g,Number(t.slice(5))))))return false;
     if(!e)return true;
+    if(e.scenario&&(typeof Scenarios==='undefined'||!Scenarios.validEvent(g,e)))return false;
     if(e.commerce&&(typeof Economy==='undefined'||!Economy.validEvent(g,e)))return false;
     if(e.dispatch&&(typeof Council==='undefined'||!Council.validEvent(g,e)))return false;
     if(e.envoy&&(typeof Diplomacy==='undefined'||!Diplomacy.validEvent(g,e)))return false;
@@ -3085,6 +3218,7 @@ const Ming = (() => {
     while(box.queue.length&&!g.event){
       const type=box.queue.shift();
       if(type.startsWith('gift:'))g.event=keepsake(g,byId(g,Number(type.slice(5))));
+      if(type==='scenario'&&g.opening)g.event=Scenarios.pull(g);
       if(type==='economy'&&g.economy)g.event=Economy.pull(g);
       if(type==='council'&&typeof Council!=='undefined'){
         g.event=Council.pull(g);
@@ -3114,7 +3248,7 @@ const Ming = (() => {
     const ev=g.event;
     if(!ev||![0,1,2,3].includes(i)||!ev.opts[i]||!validExtras(g))return false;
     const p=byId(g,ev.id),c=ev.opts[i],prev=p.s.slice();
-    if(g.money+c.money<0)return false;
+    if(g.money+c.money<0||ev.scenario&&c.block)return false;
     const ok=random(g,1,100)<=c.odds;
     if(ok){mod(p,c.attr);g.money+=c.money;g.fame+=c.fame;}
     else mod(p,[0,0,0,-2]);
@@ -3122,6 +3256,12 @@ const Ming = (() => {
     if(ev.specId?.startsWith('mystery_')){
       const truth=ev.opts.find(o=>o.odds===100);
       msg=(c===truth?'断案得当。':'判断有误。')+'真相是'+(truth?.label||'线索所指之人')+' '+msg;
+    }
+    if(ok&&ev.scenario){
+      // 交给原有的开房、借贷、出航入口处理。已经校验过的本封来信不再占用它们。
+      g.event=null;
+      const detail=Scenarios.answer(g,ev,i);
+      msg=[msg,detail].filter(Boolean).join('，');
     }
     if(ok&&ev.commerce)Economy.answer(g,ev,i);
     if(ok&&ev.dispatch)Council.answer(g,ev,i);
@@ -3190,7 +3330,7 @@ const Ming = (() => {
       msg+='。结交'+eventExtra(g,c);
     }
     if(!ev.kind||ev.kind==='奇遇')g.recentEvents=[ev.title,...(g.recentEvents||[])].slice(0,4);
-    if(ev.histId){(g.seenHist||=[]);if(!g.seenHist.includes(ev.histId))g.seenHist.push(ev.histId);}
+    if(ev.histId)SpecialEvents.remember(g,ev.histId,ev.title,c.label,!!c.state);
     if(ev.specId){g.seenSpec=[ev.specId,...(g.seenSpec||[]).filter(x=>x!==ev.specId)].slice(0,6);}
     const report=p.name+'选择「'+c.label+'」。'+(msg||'风平浪静。');
     if(ok&&c.state&&typeof Council!=='undefined')Council.note(g,ev.title,report);
@@ -3206,6 +3346,7 @@ const Ming = (() => {
     if(typeof Diplomacy!=='undefined')Diplomacy.resume(g);
     if(typeof Council!=='undefined')Council.resume(g);
     if(g.economy)Economy.resume(g);
+    if(g.opening)Scenarios.resume(g);
     if(g.event)return true;
     if(g.resume&&!isReal(g)){
       const task=g.resume;delete g.resume;
@@ -3380,6 +3521,7 @@ const Ming = (() => {
         const entering=birthday(q)+18*360-stamp(g);
         if(entering>0)until=Math.min(until,entering);
       }
+      if(g.opening)until=Scenarios.nextStop(g,until);
       if(g.economy)until=Economy.nextStop(g,until);
       if(typeof Sea!=='undefined')until=Sea.nextStop(g,until);
       if(typeof Diplomacy!=='undefined')until=Diplomacy.nextStop(g,until);
@@ -3423,11 +3565,13 @@ const Ming = (() => {
         if(typeof Houses!=='undefined')Houses.afterSeason(g);
         if(g.court&&g.t%4===0)g.court.trust=clamp(g.court.trust-2);
         if(typeof World!=='undefined')World.afterSeason(g);
+        if(g.opening)Scenarios.season(g);
       }
       if(typeof Sea!=='undefined')Sea.arrive(g);
       if(typeof Diplomacy!=='undefined')Diplomacy.settle(g);
       if(typeof Council!=='undefined')Council.settle(g,seasonEnd);
       if(g.economy)Economy.settle(g,seasonEnd);
+      if(g.opening)Scenarios.settle(g);
       settle(g);
       if(seasonEnd&&g.economy)Economy.rollover(g);
       if(!g.end&&win&&!g.endless)g.end=win;
@@ -3436,6 +3580,7 @@ const Ming = (() => {
         // 保存待判定的类型和人物，轮到展示时才掷骰、登记冷却、消费伏笔。
         const queue=newborns.map(id=>'gift:'+id);
         if(g.economy&&Economy.pending(g))queue.push('economy');
+        if(g.opening&&Scenarios.pending(g))queue.push('scenario');
         if(seasonEnd)queue.push('sea','risk');
         if(seasonEnd||isOnce)queue.push('office');
         if(seasonEnd&&typeof SpecialEvents!=='undefined')queue.push('hooks');
@@ -3479,6 +3624,7 @@ const Ming = (() => {
   }
   function autoChoice(g){
     const options=g.event.opts;
+    if(g.event.scenario)return resolve(g,Scenarios.auto(g));
     if(g.event.commerce)return resolve(g,g.event.commerce==='满仓'?0:g.money+options[1].money>=0?1:0);
     if(g.event.dispatch)return resolve(g,0);
     if(g.event.envoy)return Diplomacy.auto(g);
@@ -3858,7 +4004,7 @@ const Seasons=(()=>{
   return h%15;
  }
  function puzzle(g){
-  const s=g.t%4,y=Math.floor(g.t/4)+surnameIndex(g.house);
+  const s=g.t%4,y=Ming.date(g)[2]-1488+surnameIndex(g.house);
   if(s===1){
    let state=(y+19)*137;
    const beats=Array.from({length:4},()=>{state=(Math.imul(1103515245,state)+12345)>>>0;return ['咚','锵','嗒'][(state>>>8)%3]});
@@ -3909,7 +4055,7 @@ globalThis.World = (Ming => {
       poly:'M152,216 L246,204 L336,218 L412,190 L478,194 L476,232 L474,284 L496,296 L476,348 L410,350 L344,334 L256,306 L192,262 Z'},
     {id:'henan',prov:'河南',name:'开封府',alias:'中原腹地',x:564,y:314,income:30,bonus:'tour',bonusText:'游历人缘 +1 · 中原粮仓',cap:120,rival:'',
       poly:'M496,296 L562,286 L576,246 L596,266 L608,284 L626,304 L624,334 L596,362 L520,364 L476,348 Z'},
-    {id:'yingtian',prov:'南直隶',name:'应天府',alias:'金陵留都',x:660,y:352,income:32,bonus:'study',bonusText:'研读智慧 +1 · 家族发祥根基',cap:140,rival:'',
+    {id:'yingtian',prov:'南直隶',name:'应天府',alias:'金陵留都',x:660,y:352,income:32,bonus:'study',bonusText:'研读智慧 +1 · 留都文脉',cap:140,rival:'',
       poly:'M626,304 L674,310 L718,298 L732,334 L702,354 L696,396 L644,398 L602,382 L596,362 L624,334 Z'},
     {id:'suzhou',prov:'南直隶',name:'苏州府',alias:'姑苏织造',x:734,y:370,income:48,bonus:'trade',bonusText:'行商多赚 15 两 · 江南财赋第一',cap:110,rival:'r1',
       poly:'M702,354 L732,334 L762,368 L760,394 L736,404 L696,396 Z'},
@@ -3980,7 +4126,7 @@ globalThis.World = (Ming => {
   const uiState=new WeakMap();
   function viewOf(g){
     let v=uiState.get(g);
-    if(!v){v={region:'yingtian',rival:'r1',agent:0,lens:'realm',zoom:1,cam:'all'};uiState.set(g,v);}
+    if(!v){v={region:g.opening?Scenarios.get(g.scenarioId).region:'yingtian',rival:'r1',agent:0,lens:'realm',zoom:1,cam:'all'};uiState.set(g,v);}
     return v;
   }
 
@@ -4098,7 +4244,8 @@ globalThis.World = (Ming => {
     return 30+maxRankOf(g,1)*50+maxRankOf(g,0)*25;
   }
 
-  const expedition=g=>typeof Campaign!=='undefined'?Campaign.guard(g):0;
+  const patrol=g=>g.opening?.guard||0;
+  const expedition=g=>(typeof Campaign!=='undefined'?Campaign.guard(g):0)+patrol(g);
   const escorts=g=>(g.sea?.voyages||[]).reduce((n,v)=>n+v.escort,0);
   function freeSoldiers(g){
     const w=init(g);
@@ -5067,7 +5214,7 @@ globalThis.World = (Ming => {
 
     const summary=`<div class="wm-kpi">
       <div><span>掌控省镇</span><b>${ctrlCount} / ${REGIONS.length} 省镇</b><small>每季地盘贡银 +${income(g)} 两</small></div>
-      <div><span>家族私兵</span><b>${w.soldiers} / ${cap} 人</b><small>机动 ${free} · 护航 ${escorts(g)} · 辽东随军 ${expedition(g)} · 操练 ${w.training} · 军饷 −${upkeep(g)} 两/季</small></div>
+      <div><span>家族私兵</span><b>${w.soldiers} / ${cap} 人</b><small>机动 ${free} · 护航 ${escorts(g)} · 辽东随军 ${expedition(g)-patrol(g)}${patrol(g)?' · 海防 '+patrol(g):''} · 操练 ${w.training} · 军饷 −${upkeep(g)} 两/季</small></div>
       <div class="wm-risk-${risk.cls}"><span>朝廷风险度</span><b>${w.risk} / 100 · ${risk.label}</b><small>${g.court?'皇室禁军无猜忌':'每季变化 '+sign(rd)+' · 容忍 '+safe+' 人'}</small></div>
       <div><span>大明声势</span><b>${puppets(g).length} 傀儡 / ${w.rivals.filter(r=>r.status==='annexed').length} 吞并</b><small>${btn('clanSub:intrigue','前往「族谱·世家往来」 →','plainLink wm-jump-link')}</small></div>
     </div>`;
@@ -5579,7 +5726,7 @@ globalThis.Sea = (Ming => {
     }
   }
 
-  return {SHIPS,CARGOS,ROUTES,init,policy,activeVoyages,valid,nextStop,estimateVoyage,limitEscorts,arrive,afterSeason:arrive,voyageEvent,panel,handle};
+  return {SHIPS,CARGOS,ROUTES,dispatch,init,policy,activeVoyages,valid,nextStop,estimateVoyage,limitEscorts,arrive,afterSeason:arrive,voyageEvent,panel,handle};
 })(typeof module!=='undefined'?require('./engine.js'):Ming);
 if(typeof module!=='undefined')module.exports=globalThis.Sea;
 
@@ -6056,7 +6203,7 @@ globalThis.SpecialEvents = (Ming => {
       build(g,p){
         return {
           title:'隆庆开关 · 月港开禁通番',
-          story:'朝廷终于诏开福建漳州月港海禁，准许民船领引下西洋贸易！吕宋西班牙大帆船载满美洲白银泊岸，江南生丝瓷器身价暴涨！',
+          story:'月港开海后，持引的商船渐多。番商带来大批白银，江南生丝、瓷器的身价跟着上涨。船行来问，这一季可要合本？',
           opts:[
             tagged('【海丝大旺】',{...choice('抢先领引组船出海大兴海贸',[3,0,-2,8,0,8],190,14),world:{regionId:'fujian',regionDelta:28},mod:{id:'silk_boom',name:'隆庆海丝旺',desc:'产业 +28% · 行商 +16 两',val:28,turns:5}}),
             {...choice('购入红夷火器武装家族私兵',[0,6,0,6],-55,6),world:{training:24,risk:6,regionId:'guangdong',regionDelta:18}},
@@ -6404,11 +6551,33 @@ globalThis.SpecialEvents = (Ming => {
     return null;
   }
 
+  function remember(g,id,title,label,changed=false){
+    if(!(g.seenHist||=[]).includes(id)){
+      g.seenHist.push(id);
+      (g.historyLog||=[]).push({id,day:Ming.stamp(g),title,label,changed});
+    }
+  }
+  function history(g){
+    const before=[],live=[],changed=[],available=[];
+    const year=date(g)[2];
+    for(const h of HISTORICAL){
+      if(h.maxYear<(g.startYear??1488)){before.push(h);continue;}
+      if(!g.seenHist?.includes(h.id)){
+        if(h.minYear<=year&&year<=h.maxYear)available.push(h);
+        continue;
+      }
+      const r=g.historyLog?.find(x=>x.id===h.id);
+      // 旧档若仍留有御前纪事，可按原题辨认；无记录时不猜测选择与日期。
+      const rewritten=r?.changed??g.logs.some(l=>l.headline===council[HISTORICAL.indexOf(h)][0]);
+      (rewritten?changed:live).push({...h,...r});
+    }
+    return {before,live,changed,available};
+  }
   function stats(g){
     return {seen:(g.seenHist||[]).length,total:HISTORICAL.length};
   }
 
-  return {HISTORICAL,SPECIAL,takeDue,roll,followup,stats};
+  return {HISTORICAL,SPECIAL,takeDue,roll,followup,stats,remember,history};
 })(typeof module!=='undefined'?require('./engine.js'):Ming);
 if(typeof module!=='undefined')module.exports=globalThis.SpecialEvents;
 
@@ -7172,7 +7341,11 @@ globalThis.Diplomacy=(M=>{
     else if(ongoing(t)&&now>=t.due)finishTea(g,false);
     if(d.loan&&now>=d.loan.due){
       if(g.money>=d.loan.amount)repay(g);
-      else{
+      else if(g.opening?.grace){
+        g.opening.grace=false;d.loan.due=now+90;
+        update(g,'r2','凭旧年保书免息展期 90 天，仍还 '+d.loan.amount+' 两。');
+        Scenarios.note(g,'保书兑现','晋中票号延至'+when(g,d.loan.due)+'收款。');
+      }else{
         if(!d.loan.late){
           d.loan.late=true;d.loan.amount+=6;
           update(g,'r2',house(g,'r2').title+'遣人催款，展期一季，加收 6 两一次。',-10,-12);
@@ -7390,7 +7563,7 @@ globalThis.Diplomacy=(M=>{
     if(t.state==='broken'&&![0,50].includes(t.received))return false;
     return !t.reply||ref(t.reply.who)&&typeof t.reply.text==='string'&&pos(t.reply.day);
   }
-  return {relief,init,valid,sync,active,house,bond,member,defs,truce,afterSeason,contest,refusal,handle,reason,
+  return {relief,init,valid,sync,active,house,bond,update,member,defs,truce,afterSeason,contest,refusal,handle,reason,
     services,student,odds,penalty,ongoing,canTea,when,nextStop,settle,pending,pull,validEvent,answer,auto,resume,sail,dock};
 })(typeof module!=='undefined'?require('./engine.js'):Ming);
 if(typeof module!=='undefined')module.exports=globalThis.Diplomacy;
@@ -7780,6 +7953,7 @@ globalThis.Council=(M=>{
     if(cmd==='clear')s.guide=null;
     if(cmd==='pass'&&!M.succession(g,id))return false;
     Diplomacy.resume(g);resume(g);if(g.economy)Economy.resume(g);
+    if(g.opening)Scenarios.resume(g);
     return true;
   }
   const eligibleChief=(g,p)=>free(g,p)&&p.kin&&(p.rank[0]>=3||p.s[0]>=90);
@@ -8389,6 +8563,7 @@ globalThis.Economy=(M=>{
     const e=g.economy={version:1,key:g.seed>>>0,cap:60,next:1,active:[0,0,0],plan:[0,0,0],used:[0,0,0],
       lots:[],jobs:[],orders:[],bills:[],overflow:[],lost:Object.fromEntries(keys.map(k=>[k,0])),
       receipts:[],learned:[],charity:-1,supply:-1,last:null};
+    if(g.opening&&g.scenarioId==='chongzhen')put(g,'rice',12,0,'祖仓陈粮');
     e.book=open(g);market(g);
     return e;
   }
@@ -8481,7 +8656,7 @@ globalThis.Economy=(M=>{
     e.learned=e.learned.filter(id=>byId(g,id)?.death==null);
   }
   const rent=(g,i)=>g.property[i]-(g.economy?(g.t===g.economy.t?g.economy.active:g.economy.plan)[i]:0);
-  const harvest=(t,i)=>i===0?(t%4===2?7:4):i===1?(t%4===0?8:5):8;
+  const harvest=(t,i,g)=>i===0?(g?.opening&&g.scenarioId==='chongzhen'&&t===1?2:t%4===2?7:4):i===1?(t%4===0?8:5):8;
   function capacity(g,k){
     const f=recipes[k],e=g.economy;
     if(!f)return 0;
@@ -8511,13 +8686,14 @@ globalThis.Economy=(M=>{
     else {g.fame+=4;if(g.court)g.court.trust=clamp(g.court.trust+1);}
     post(g,'支粮',0,army?'拨军粮 5 箱':'开仓赈济 5 箱',-cost(rice));return true;
   }
-  function pledge(g){
-    const lots=take(g.economy.lots,'rice',5);post(g,'支粮',0,'闽地粮约用粮 5 箱',-cost(lots));
+  function pledge(g,n=5,where='闽地粮约'){
+    if(count(g,'rice')<n)return false;
+    const lots=take(g.economy.lots,'rice',n);post(g,'支粮',0,where+'用粮 '+n+' 箱',-cost(lots));return true;
   }
   function produce(g){
     const e=g.economy;
     for(const [i,k] of ['rice','leaf'].entries()){
-      const all=e.active[i]*harvest(g.t-1,i),n=Math.min(space(g),all);
+      const all=e.active[i]*harvest(g.t-1,i,g),n=Math.min(space(g),all);
       if(n)put(g,k,n,0,M.businesses[i].name+'自营');
       if(n<all)e.overflow.push({k,n:all-n});
       if(all)log(g,'家业','自营收成',goods[k]+'收成 '+all+' 箱，入仓 '+n+' 箱。'+(all>n?'余货等候处置。':''));
@@ -8796,7 +8972,7 @@ globalThis.Market=((M,E)=>{
   function land(g,i){
     const e=g.economy,b=M.businesses[i],n=g.property[i],next=e.plan[i],own=e.active[i];
     if(!n)return '';
-    const expected=i===2?'基础织造 '+own*8+' 箱／季':(i?'毛茶':'稻谷')+'预计 '+own*E.harvest(g.t,i)+' 箱入仓';
+    const expected=i===2?'基础织造 '+own*8+' 箱／季':(i?'毛茶':'稻谷')+'预计 '+own*E.harvest(g.t,i,g)+' 箱入仓';
     return `<div class="em-land"><label>下季自营<select data-store="plan${i}" aria-label="${b.name}下季自营数量">
       ${Array.from({length:n+1},(_,j)=>`<option value="${j+1}" ${next===j?'selected':''}>${j?j+' '+b.unit:'全部收租'}</option>`).join('')}</select></label>
       <small>本季收租 ${n-own} · 自营 ${own}${own?'，'+expected:''}。${next!==own?'下季起收租 '+(n-next)+'，自营 '+next+'。':''}${i===2?'到仓库用生丝织造。':'整季自营后收成。'}</small></div>`;
@@ -8889,6 +9065,8 @@ globalThis.Market=((M,E)=>{
       '<small>现金按公账与三房合计，互拨抵消。仓内含预留和加工，按实际银本计。商利在交割时扣货本、运保和修缮，另计弃约、支粮与利息。造船及置业单列。</small>')+
       group([card('公账分项','含按日折算',Object.entries(b.totals).map(([k,n])=>row(k,money(n))).join('')+row('其他往来与事件',money(b.rest))),
       card('票号借据','当前',loan?row('未还本金','60 两')+row('应付利息',loan.amount-60+' 两')+row(loan.late?'逾期再扣':'到期自动扣款',when(g,loan.due)):'<p>暂无借款</p>')])+
+      (g.opening?.debt?card('广船行借据','隆庆开海',row('到期本息',Scenarios.debtText(g))+row('还款办法','先收返港货款，再扣本息。')):'')+
+      (g.opening?.grace?card('晋中票号保书','未用','首笔到期不足的借款自动展期 90 天，免加息一次。'):'')+
       card('逐笔往来','最近 96 笔 · 点击单号或航号查账',details||'<p>本季未另记收付。日常租金、俸禄和开销见公账分项。</p>');
   }
   function panel(g,page,btn){
@@ -8939,6 +9117,403 @@ globalThis.Market=((M,E)=>{
   }
   return {land,panel,attach,click,manifest};
 })(Ming,Economy);
+
+/* 风云开局。所有期限均为立户后实际经过的天数，绝不把年号偏移写进年龄或任务。 */
+globalThis.Scenarios=(M=>{
+  'use strict';
+  const {stamp,choice,log,byId,sign}=M;
+  const list=[
+    {id:'hongzhi',year:1488,name:'弘治起家',place:'应天府',region:'yingtian',play:'科举 · 分房',mid:75,
+      gift:'祖传水田一庄',load:'束脩与开房银都从公账支取',goal:'为赴试留银，或亲掌清溪商号',next:'渡口涨水，考棚和铺面都在等船。'},
+    {id:'jiajing',year:1552,name:'嘉靖海防',place:'福建',region:'fujian',play:'练兵 · 守土',mid:45,
+      gift:'水田一庄、家丁 20 人，前两季各补饷 3 两',load:'应募的家丁要到春末才能归队',goal:'派人护船挣银，或守住沿海商路',next:'雾里传来求救的梆声，烽火台却没亮。'},
+    {id:'longqing',year:1567,name:'隆庆开海',place:'广东',region:'guangdong',play:'海贸 · 周转',mid:45,
+      gift:'水田一庄、旧沙船、借入货银 35 两',load:'90 天后还 35 两，同日先收船款',goal:'琉球短单回款，或筹银押远洋',next:'船行递来展期契，海上也将迎来风季。'},
+    {id:'wanli',year:1592,name:'万历军需',place:'辽东',region:'liaodong',play:'调粮 · 结交',mid:60,
+      gift:'水田一庄、边镇引荐信、可拒的军需单',load:'接单须付押金，误期损银失信',goal:'运足八箱粮，或请辽东世家合运',next:'雨淹官道，粮车要临时换成驮马。'},
+    {id:'chongzhen',year:1632,name:'崇祯守业',place:'山西',region:'shanxi',play:'备荒 · 借贷',mid:90,
+      gift:'水田一庄、稻谷 12 箱、免息展期一次',load:'夏季歉收，租收与自营水田产量减半',goal:'开仓助邻、留粮自守或向票号借银',next:'春末井水见底，粮价随旱情上涨。'}
+  ];
+  const get=id=>list.find(x=>x.id===id),levy=level=>({easy:0,normal:0,hard:6,real:10})[level];
+  const fee=level=>({easy:3,normal:4,hard:6,real:8})[level];
+  function rules(level){
+    const burden=levy(level);
+    return (level==='easy'?'首年家银见负，族亲自动垫 45 两一次，家声 −8。':burden?'春末另纳差徭银 '+burden+' 两。':'春末无额外差徭银。')+
+      (level==='real'?' 每次仅过一天，禁托管，管事亲任。':'');
+  }
+  // 只供新建档调用，迁移和读档不能经过这里。
+  function setup(g,story){
+    const s=get(g.scenarioId);
+    g.opening={version:1,level:g.difficulty,story,stage:story?0:3,path:-1,turn:-1,end:-1,
+      guard:0,grace:s.id==='chongzhen',rescued:false,settled:0,notes:[]};
+    if(s.region!=='yingtian'){
+      g.world.regions.find(r=>r.id==='yingtian').player=0;
+      addInfluence(g,s.region,34);
+    }
+    if(s.id==='jiajing')g.world.soldiers=20;
+    if(s.id==='longqing'){
+      g.sea.ships.push({id:g.sea.nextId++,name:'归潮号',type:'shachuan',hp:100,trips:0});
+      g.opening.debt={due:90,extended:false,late:false,renewed:false,paid:0,method:''};
+    }
+    if(s.id==='wanli')Diplomacy.update(g,'r4','卫所主簿替两家递了名帖。',15);
+  }
+  function addInfluence(g,region,n){
+    const r=g.world.regions.find(x=>x.id===region);
+    return World.share(r,'player',n,!!r.rivalId&&Diplomacy.truce(g,r.rivalId));
+  }
+  function saveLine(g,title,body){
+    g.opening.notes.push({day:stamp(g),id:g.head,title,body});
+  }
+  function note(g,title,body){
+    saveLine(g,title,body);log(g,'大事',title,body);
+  }
+  function cash(g,n,title,profit=0){
+    g.money+=n;Economy.post(g,'立户',n,title,profit);
+  }
+  function begin(g){
+    const s=get(g.scenarioId),o=g.opening;
+    if(o.debt)cash(g,35,'广船行借入货银');
+    note(g,s.name+' · '+s.place,s.year+' 年立户。'+s.gift+'。'+s.load+'。'+rules(o.level)+(o.story?'':'已选择自行经营。'));
+    if(o.story)g.event=pull(g);
+    else if(o.debt)SpecialEvents.remember(g,'longqing_open','月港开海','持引自行经营');
+  }
+  const owed=g=>35+(g.opening.debt.extended?fee(g.opening.level):0)+(g.opening.debt.late?4:0);
+  const deadline=(g,day)=>Economy.when(g,day)+'（余 '+Math.max(0,day-stamp(g))+' 天）';
+  function debtText(g){
+    const d=g.opening.debt;
+    return (d.late?'曾逾期 · ':'')+owed(g)+' 两 · '+(d.paid?d.method+'已清':deadline(g,d.due));
+  }
+  function nextStop(g,n){
+    const o=g.opening,now=stamp(g);
+    for(const day of [o.stage===1?get(g.scenarioId).mid:o.stage===2?330:0,o.debt?.paid?0:o.debt?.due]){
+      if(day>now)n=Math.min(n,day-now);
+    }
+    return n;
+  }
+  function pending(g){
+    const o=g.opening,now=stamp(g);
+    if(o.debt&&!o.debt.paid&&now>=o.debt.due)return 'due';
+    if(!o.stage)return 'start';
+    if(o.stage===1&&now>=get(g.scenarioId).mid)return 'turn';
+    if(o.stage===2&&now>=330)return 'end';
+    return '';
+  }
+  function resume(g){
+    if(!g.end&&!g.event&&pending(g))g.event=pull(g);
+  }
+  function pay(g,method){
+    const d=g.opening.debt,n=owed(g);
+    d.paid=stamp(g);d.method=method;
+    if(method!=='抵工')cash(g,-n,'广船行 · '+method+'结清',35-n);
+    else Economy.post(g,'立户',0,'船行以工抵清欠款 '+n+' 两');
+    note(g,'归潮号 · 清偿',method+'结清 '+n+' 两。'+(d.late?'留有逾期记录。':'按约交割。'));
+  }
+  function rescue(g){
+    g.opening.rescued=true;cash(g,45,'族亲急援');g.fame-=8;
+    note(g,'族亲急援','族亲垫银 45 两，家声 −8。此后不再补贴。');
+  }
+  function season(g){
+    // 先把夏旱交给开市和收成，秋初由原有时局到期逻辑解除。
+    if(g.scenarioId==='chongzhen'&&g.t===1&&g.opening.settled===0){
+      g.mods=g.mods.filter(m=>m.id!=='famine');
+      g.mods.push({id:'famine',name:'晋地夏旱',desc:'租收减半，粮价上涨，自营水田每庄只收 2 箱。',val:50,until:2});
+      note(g,'井绳到底','旱情将持续一季。夏季租收减半，自营水田每庄只收两箱。');
+    }
+  }
+  function quarter(g){
+    const o=g.opening,s=g.scenarioId;
+    if(s==='jiajing'){
+      cash(g,3,'海防补饷');note(g,'卫所补饷','收到军饷 3 两。'+(g.t===2?'补饷到此为止。':'秋初再补一次。'));
+      if(g.t===1&&o.guard){
+        const n=o.guard,sea=o.path===0;
+        const gain=sea?n+4:6,influence=addInfluence(g,'fujian',sea?3:n);
+        o.guard=0;cash(g,gain,sea?'护船酬银':'沿海巡饷');
+        note(g,'海防交班',n+' 人归队，得银 '+gain+' 两，福建影响 '+sign(influence)+'。');
+      }
+    }
+    if(g.t!==1)return;
+    if(s==='wanli'&&o.story&&o.path!==2&&o.turn===0){
+      const n=o.path===0?8:4;
+      cash(g,11*n,'边镇交割（含退押）',9*n);
+      if(o.path===1)Diplomacy.house(g,'r4').cash+=44;
+      Diplomacy.update(g,'r4','粮车抵营，双方点清粮袋。',o.path===0?5:12,5);
+      note(g,'辽东回执','交粮 '+n+' 箱，退押 '+n+' 两，另收货款 '+n*10+' 两。');
+    }
+    const cost=levy(o.level);
+    if(cost){cash(g,-cost,'春末差徭');note(g,'差徭银','按立户约定缴纳 '+cost+' 两。');}
+  }
+  function settle(g){
+    const o=g.opening,d=o.debt,now=stamp(g);
+    if(g.t>o.settled&&g.t<=2){o.settled=g.t;quarter(g);}
+    if(g.scenarioId==='hongzhi'&&o.path===0&&o.stage===1&&now===75&&!o.refunded){
+      o.refunded=true;
+      cash(g,18,'取回盘缠');note(g,'启封盘缠','原封 18 两退回公账。');
+    }
+    // 此时船款、当日商契、军需回执均已入账。催收停在本日，不提前清算在途资产。
+    if(d&&!d.paid&&now>=d.due){
+      if(g.money>=owed(g))pay(g,'扣银');
+      else if(!d.late){
+        d.late=true;note(g,'船行催收','到期不足，违约银只计一次，共欠 '+owed(g)+' 两。');
+      }
+    }
+    if(now<=360&&g.money<0&&o.level==='easy'&&!o.rescued)rescue(g);
+  }
+  // 按当日库存与报价生成选项。附加成本走原业务入口，避免重复扣现。
+  const opt=(label,hint,attr=[],money=0,fame=0,block='')=>({...choice(label,attr,money,fame),hint,block});
+  function voyage(g,route){
+    const v=Sea.estimateVoyage(g,g.sea.ships[0],route,'tea',0),short=route==='ryukyu';
+    const hint='归潮号装茶 10 箱，今日付 '+v.pay+' 两。'+(short?'90 天保价回款 ':'180 天预计回款 ')+v.profit+
+      ' 两，平安率 '+v.safeOdds+'%。'+(short?'遇险修缮会误期。':'港价浮动，先筹还款。');
+    return opt(short?'签琉球短单，即日开船':'往吕宋押远洋',hint,[],0,0,g.money<v.pay?'还差 '+(v.pay-g.money)+' 两':'');
+  }
+  function bank(g){
+    return opt('向晋中票号借银','借入 60 两，180 天后还 66 两。',[],0,0,Diplomacy.reason(g,'service',Diplomacy.house(g,'r2')));
+  }
+  function grain(g,label,n,attr,fame){
+    const have=Economy.count(g,'rice');
+    return opt(label,'从现货支取 '+n+' 箱稻谷。',attr,0,fame,have<n?'仅有 '+have+' 箱可用':'');
+  }
+  function start(g){
+    switch(g.scenarioId){
+      case 'hongzhi':return ['一枚旧书签','父亲在书里夹了张考棚的路引。掌柜却把另一串钥匙放在桌上。赶考要盘缠，开门做买卖要本钱，先办哪件？',
+        opt('封存盘缠，闭门读书','第 75 天取回 18 两，届时可再决定用途。',[3],-18),
+        opt('亲掌清溪商号','家主亲任掌柜，支 40 两，其中 30 两留作房银，10 两办铺。')];
+      case 'jiajing':return ['一盏孤灯照海门','卫所拨来二十名家丁。运盐船等着护送，岸上的烽铺也已三夜无人值守。前两季各补饷三两，两处只能顾一处。',
+        opt('随盐船出海','占用 20 人至春末，满员归来得 24 两、福建影响 +3。'),
+        opt('守烽铺，保住岸上市集','占用 20 人至春末，满员归来得 6 两、福建影响 +20。')];
+      case 'longqing':return ['归潮号的旧借据','月港准许领引出海。舅父留下旧沙船，广船行借你 35 两备货，已入公账。第 45 天可谈展期，第 90 天收银，先收船款再还债。逾期一次加 4 两。',
+        voyage(g,'ryukyu'),voyage(g,'manila'),opt('先筹银，留船在港','可先行商，再从产业里的远洋海贸自行装船。借据照旧。')];
+      case 'wanli':return ['关外催粮','驿卒展开卫所的火漆文书。军中要八箱稻谷，交割日在第 60 天。'+Diplomacy.house(g,'r4').title+'愿出一半。眼下先交押银，押银和粮款在第 90 天一并发还。',
+        opt('自运八箱','先押 8 两。届时交八箱另付脚钱 8 两，收回 88 两。失约没收押金、家声 −4。',[],-8),
+        opt('与边镇世家各运四箱','两家各押 4 两。每家交四箱、付脚钱 4 两，收回 44 两。失约两家都失押金，我家家声 −4。',[],-4),
+        opt('辞去军需单','不付押金，也不承担交货责任。')];
+      case 'chongzhen':return ['井台上的刻痕','祖仓存有十二箱稻谷。井水已低过去年的刻痕，入夏恐有旱情。票号念着旧谊，许下还款不足时免息展期九十天的保书，限用一次。',
+        grain(g,'先分五箱给邻里',5,[0,0,0,3,0,4],6),opt('不动祖仓，先顾家用','十二箱仍可在仓库出售或留到夏天。',[0,0,3,2]),bank(g)];
+    }
+  }
+  function grainQuote(g){
+    const n=g.opening.path===0?8:4,q=Economy.quote(g,'rice',1),lack=Math.max(0,n-Economy.count(g,'rice'));
+    return {n,lack,price:q.buy,why:lack>q.left?'辽东行市余粮不足':''};
+  }
+  function turn(g){
+    const o=g.opening,p=o.path;
+    switch(g.scenarioId){
+      case 'hongzhi':return p===0?
+        ['涨水误船','原封的 18 两盘缠已送回公账。渡口涨水，私塾先生愿为耽搁的学子讲一场策论。',
+          opt('出银借厅，请先生讲学','听完讲席，仍须亲赴仕途应考。',[5,0,0,2],-10,2),
+          opt('留下盘缠，抄书等渡','不另花银。',[2,0,0,-1])]:
+        ['水漫货栈','清溪商号的货栈进了水。挑夫挤在檐下问，东家是否愿意出钱连隔壁的货也一道搬走？',
+          opt('雇人救两家货物','邻铺会记下这份人情。',[0,0,0,2,0,5],-9,6),
+          opt('卷袖抢救自家货物','亲自出力，保全房银。',[0,3,-2,0])];
+      case 'jiajing':return ['雾中三声梆',p===0?'盐船驶进浓雾，一条小舟失了舵。留下十人护送渔户上岸，还是雇熟路的水手？':'烽台的干柴淋了雨。请乡勇驮来新柴，或撤十人回村求援？',
+        opt('出钱雇人，守住原班','二十人按原约办差。',[0,2],-6,3),
+        opt('分十人回乡救急',p===0?'十人立即归队，春末酬银减至 14 两。':'十人立即归队，春末福建影响改为 +10。',[0,1,0,0,0,3],0,2)];
+      case 'longqing':{
+        const v=g.sea.voyages.find(x=>x.shipId===1);
+        return ['广船行改契','账房把红印按在第 45 格。'+(v?'归潮号预计'+Economy.when(g,v.dueDay)+'返港。':'归潮号仍在港。')+
+          '公账现有 '+g.money+' 两整银。东家愿多等一季，利钱写进借据，到期一次收齐。',
+          opt('照原契，第 90 天偿还','应还 35 两。若钱不够，另加 4 两违约银。'),
+          opt('展期九十天','加息 '+fee(o.level)+' 两，第 180 天还 '+(35+fee(o.level))+' 两。')];
+      }
+      case 'wanli':{
+        if(p===2)return ['驿路断桥','你曾婉拒军需单。如今雨水冲断小桥，驿卒改向村民打听山道。',
+          opt('带人勘查便道','辽东世家好感 +4。',[0,2,-1],0,3),opt('送一张旧路图','不动用家产。',[1])];
+        const {n,lack,price,why}=grainQuote(g);
+        return ['驮马过泥滩','雨水淹了官道，驿卒牵来驮马。'+(p?'约好合运的另一半已经备齐。':'军中等着全数交割。')+'能动用的稻谷有 '+Economy.count(g,'rice')+' 箱，预留货不能挪用。',
+          opt('装车交粮 '+n+' 箱','支现货 '+(n-lack)+' 箱，辽东补购 '+lack+' 箱（每箱 '+price+' 两），脚钱 '+n+' 两。第 90 天收 '+(11*n)+' 两。',[],-n-lack*price,3,why),
+          opt('退回文书，认赔押银','押银 '+n+' 两不退，辽东信誉 −6。',[],0,-4)];
+      }
+      case 'chongzhen':return ['河床露白',(p===0?'受过接济的邻里扛着锄头来帮忙。':p===1?'门前等粮的人排到了井台边。':'票号的伙计送来各地粮价。')+
+        '本季租收减半，自营水田一庄只得两箱粮。'+(o.grace?'免息保书仍在。':''),
+        grain(g,'开仓共渡',5,[0,0,0,4,0,3],p===0?10:6),
+        opt('闭仓节用，守住余粮','一季内先紧着家中老小。',[0,0,4,-2]),bank(g)];
+    }
+  }
+  function letter(g){
+    const o=g.opening,p=o.path,a=o.turn;
+    let title,line,offer;
+    switch(g.scenarioId){
+      case 'hongzhi':
+        title='秦淮寄来的书签';
+        line=p===0?(a?'你在渡口抄的书，如今已传到乡塾。':'那日借厅听讲的学生凑齐纸墨，请你批读新文章。')+
+          (byId(g,1).rank[0]?'榜上有名，乡里都来道贺。':'先生说，不必为一时功名误了读书。'):
+          (a?'你亲手抢下的货都卖出去了。':'隔壁掌柜记着那场水，送来了新客人的名帖。')+'清溪商号已结过 '+g.housebook.rooms[0].terms+' 季账。';
+        offer=p===0?opt('回乡塾授课','把旧书签留给学生。',[4,0,0,0,0,3],0,4):opt('接下邻铺年礼','商号往来另记一笔。',[0,0,0,2],14,2);break;
+      case 'jiajing':
+        title='海门换防帖';
+        line=(p===0?'盐船靠了岸，水手把你的旗号绣在船头。':'烽铺日日有人交班，赶集的商贩又多起来了。')+
+          (a?'那十名先回村的家丁，也带回了沿海舆图。':'二十人同去同还，卫所想借一份操典。');
+        offer=opt('誊写操典，传授乡勇','私兵操练 +8。',[0,5],-5,6);break;
+      case 'longqing':
+        title='海潮退后的红印';
+        line=(g.sea.completed?'船行清点了 '+g.sea.completed+' 航货单。':'船行留下了第一本空白航簿。')+
+          (o.debt.late?'借据上仍有逾期的朱批。愿你下一回给风浪多留几日。':o.debt.extended?'改契多付的几两，换回了一个季度的从容。':'东家在如期结清的借据上题了「守信」。');
+        offer=opt('抄录水程，交给岭南船商','岭南好感 +8、信誉 +4。',[3,0,0,0,0,3],0,o.debt.late?2:6);break;
+      case 'wanli':
+        title='戍楼雪夜书';
+        line=p===2?(a?'驿卒循着旧图找到了河滩。':'那条便道已经立了新路碑。'):a?'驿卒记下缺粮的缘故，盼来岁能再通商。':p?'两家粮袋同印一枚关防，边军寄回一双羊皮手套。':'八箱粮已分到各哨所。夜里炉火不熄，哨兵轮流写了这封谢信。';
+        offer=opt('留书边镇，约定互助','辽东好感 +8、信誉 +4。',[0,3,0,0,0,2],0,4);break;
+      case 'chongzhen':
+        title='石井又见水';
+        line=(p===0||a===0?'分过粮的乡亲合力淘了井，捎来头一桶清水。':'熬过夏旱，祖仓又支起了秤杆。')+
+          (o.grace?'票号说，旧保书仍可用一次。':'票号说，免息展期已兑付，往后请看清还期。');
+        offer=opt('立下义仓的规矩','晋中好感 +8、信誉 +4。',[3,0,0,0,0,4],-8,8);break;
+    }
+    return [title,line,offer,opt('回信报平安，岁末团聚','一家人围炉守岁。',[0,0,3,6])];
+  }
+  function collection(g){
+    const o=g.opening,d=o.debt;
+    // 差徭造成负余额时，清算或急援可能已经筹够款项。保留直接偿还的入口。
+    if(g.money>=owed(g))return ['催收当日 · 银两已齐','到期时不足，公账现已有 '+g.money+' 两。含一次违约银 4 两，共须还 '+owed(g)+' 两。',
+      opt('用现银还清','从公账支付 '+owed(g)+' 两。'),opt('以工抵债，保留家银','折尽本息。',[0,0,-4,-8],0,-8)];
+    const opts=[opt('请船行再宽限一季','再展 90 天，扣家声 4，不再加息。',[],0,-4,d.renewed?'已用过逾期展限':''),
+      {...bank(g),label:'借票号银，立即清船债'},
+      opt('替船行做工抵债','折尽本息，无须再付银两。',[0,0,-4,-8],0,-8)];
+    if(o.level==='easy'&&!o.rescued)opts.unshift(opt('请族亲代垫','动用唯一一次急援，收 45 两，家声 −8，随即还清。'));
+    return ['借据到期 · 缺银','船款与本日往来已结清，公账尚有 '+g.money+' 两整银。含一次违约银 4 两，现须还 '+owed(g)+' 两。还有在途货物也不能提前折现。',...opts];
+  }
+  function pull(g){
+    const token=pending(g);
+    if(!token)return null;
+    const [title,story,...opts]=({start,turn,end:letter,due:collection})[token](g);
+    const e={scenario:token,id:g.head,kind:'大事',era:get(g.scenarioId).name+' · '+({start:'立户',turn:'变故',end:'年末回信',due:'催收'})[token],title,story,opts};
+    if(token==='start'&&g.opening.debt)e.histId='longqing_open';
+    return e;
+  }
+  function auto(g){
+    const o=g.opening,e=g.event;
+    let i=0;
+    if(e.scenario==='due'&&e.opts.length>2)i=o.level==='easy'&&!o.rescued?0:1;
+    if(e.scenario==='turn'&&o.debt){
+      const ship=g.sea.voyages.find(v=>v.shipId===1);
+      i=Number((!ship||ship.dueDay>90)&&g.money<35+levy(o.level)+16);
+    }
+    return !e.opts[i].block&&g.money+e.opts[i].money>=0?i:e.opts.findIndex(c=>!c.block&&g.money+c.money>=0);
+  }
+  function answer(g,e,i){
+    const o=g.opening,id=g.scenarioId,c=e.opts[i],n=stamp(g);
+    if(e.scenario==='due'){
+      if(e.opts.length===2){pay(g,i===0?'扣银':'抵工');i=-1;}
+      if(e.opts.length===4){
+        if(i===0){rescue(g);pay(g,'族援');}
+        i--;
+      }
+      if(i===0){o.debt.renewed=true;o.debt.due=n+90;}
+      if(i===1){Diplomacy.handle(g,'service','r2');pay(g,'转借');}
+      if(i===2)pay(g,'抵工');
+    }else{
+      if(c.money)Economy.post(g,'立户',c.money,e.title);
+      if(e.scenario==='start'){
+        o.path=i;
+        if(id==='hongzhi'&&i===1)Houses.handle(g,'appoint',0,g.head);
+        if(id==='jiajing')o.guard=20;
+        if(id==='wanli'&&i===1){
+          Diplomacy.house(g,'r4').cash-=4;
+          Diplomacy.update(g,'r4','合运军粮，两家各押 4 两。');
+        }
+        if(id==='longqing'&&i!==2)Sea.dispatch(g,1,i===0?'ryukyu':'manila','tea',0);
+        if(id==='chongzhen'&&i===0)Economy.pledge(g,5,'春日周济');
+        if(id==='chongzhen'&&i===2)Diplomacy.handle(g,'service','r2');
+      }else if(e.scenario==='turn'){
+        o.turn=i;
+        if(id==='jiajing'&&i===1)o.guard=10;
+        if(id==='longqing'&&i===1){o.debt.extended=true;o.debt.due=180;}
+        if(id==='wanli'&&o.path===2&&i===0)Diplomacy.update(g,'r4','驿路指引。',4);
+        if(id==='wanli'&&o.path!==2){
+          const {n:qty,lack,price}=grainQuote(g);
+          if(!i){
+            if(qty>lack)Economy.pledge(g,qty-lack,'辽东军需');
+            g.economy.market[1].prices[0].left-=lack;
+            if(o.path===1){
+              const ally=Diplomacy.house(g,'r4'),outlay=4*(price+1);
+              ally.cash-=outlay;
+              Diplomacy.update(g,'r4',ally.title+'另备四箱军粮，货本与脚钱共 '+outlay+' 两。');
+            }
+            Economy.post(g,'军需',0,'军需补粮 '+lack+' 箱',-lack*price);
+          }else{
+            Diplomacy.update(g,'r4','军需误期。',0,-6);
+            Economy.post(g,'军需',0,'未交粮，扣押银',-qty);
+          }
+        }
+        if(id==='chongzhen'&&i===0)Economy.pledge(g,5,'夏荒赈邻');
+        if(id==='chongzhen'&&i===2)Diplomacy.handle(g,'service','r2');
+      }else{
+        o.end=i;
+        if(!i){
+          const ally={wanli:'r4',longqing:'r5',chongzhen:'r2'}[id];
+          if(ally)Diplomacy.update(g,ally,e.title,8,4);
+          if(id==='jiajing')World.applyEvent(g,byId(g,g.head),{training:8});
+        }
+      }
+      o.stage++;
+    }
+    saveLine(g,e.title,c.label+'。'+c.hint);
+    return c.hint;
+  }
+
+  function status(g){
+    const s=get(g.scenarioId),o=g.opening,n=stamp(g),lines=[];
+    if(!o)return ['旧谱接续，沿用弘治元年历元。'];
+    if(o.debt)lines.push('船行借据 · '+debtText(g));
+    if(o.guard)lines.push((o.path?'巡守':'护船')+' '+o.guard+' 人，春末归队。');
+    if(o.story&&s.id==='wanli'&&o.path>=0&&o.path<2&&n<90){
+      const qty=o.path===0?8:4;
+      lines.push(o.turn<0?'军需 '+qty+' 箱，先备稻谷，不足可按辽东市价补购。':o.turn?'军需退契，已扣押银。':'军粮在途，春末收 '+qty*11+' 两。');
+    }
+    if(o.grace)lines.push('晋中保书 · 还款不足时自动免息展期 90 天一次。');
+    if(o.stage===1)lines.push('下封信 · '+deadline(g,s.mid));
+    if(o.stage===2)lines.push('年末回信 · '+deadline(g,330));
+    if(n<90&&levy(o.level))lines.push('春末另付差徭 '+levy(o.level)+' 两。');
+    if(!lines.length)lines.push(o.story?'首年家书已收齐。':'自行经营，未启用首年家书。');
+    return lines;
+  }
+  function validEvent(g,e){
+    try{
+      const expected=pull(g);
+      return !!expected&&['scenario','kind','era','id','histId','title','story'].every(k=>e[k]===expected[k])&&
+        JSON.stringify(e.opts)===JSON.stringify(expected.opts)&&e.opts.some(c=>!c.block&&c.money+g.money>=0);
+    }catch{return false;}
+  }
+  function valid(g){
+    try{
+      const s=get(g.scenarioId),o=g.opening,now=stamp(g),int=Number.isSafeInteger;
+      const text=x=>typeof x==='string'&&x.length<=650&&!/[<>&]/.test(x);
+      const date=x=>int(x)&&x>=0&&x<=now;
+      if(!s||s.year!==g.startYear||!int(now)||now<0||g.reign!=null&&(!int(g.reign)||g.reign<g.startYear))return false;
+      const history=g.historyLog||[];
+      if(!Array.isArray(history)||history.length>SpecialEvents.HISTORICAL.length||new Set(history.map(x=>x.id)).size!==history.length||
+        !history.every(x=>date(x.day)&&text(x.title)&&text(x.label)&&typeof x.changed==='boolean'&&g.seenHist?.includes(x.id)&&
+          SpecialEvents.HISTORICAL.some(h=>h.id===x.id)))return false;
+      const waiting=g.event?.scenario||g.inbox?.queue.includes('scenario');
+      if(o==null)return s.id==='hongzhi'&&!waiting;
+      if(o.version!==1||!Object.hasOwn(M.difficulties,o.level)||typeof o.story!=='boolean'||typeof o.rescued!=='boolean'||
+        typeof o.grace!=='boolean'||o.grace&&s.id!=='chongzhen'||o.rescued&&o.level!=='easy'||o.settled!==Math.min(g.t,2))return false;
+      if(!Array.isArray(o.notes)||o.notes.length>32||!o.notes.every(x=>date(x.day)&&byId(g,x.id)&&text(x.title)&&text(x.body)))return false;
+      if(![0,1,2,3].includes(o.stage)||!o.story&&o.stage!==3)return false;
+      const maxPath=['hongzhi','jiajing'].includes(s.id)?1:2;
+      const maxTurn=s.id==='chongzhen'?2:1;
+      if(![o.path,o.turn,o.end].every((v,i)=>o.story&&o.stage>i?int(v)&&v>=0&&v<=[maxPath,maxTurn,1][i]:v===-1))return false;
+      if(o.story&&(o.stage===0&&now!==0||o.stage===1&&now>s.mid||o.stage===2&&(now<s.mid||now>330)||o.stage===3&&now<330))return false;
+      if(!!o.refunded!==(o.path===0&&s.id==='hongzhi'&&now>=75)||o.refunded!=null&&o.refunded!==true)return false;
+      if(o.guard!==(s.id==='jiajing'&&o.story&&o.stage&&now<90?(o.turn===1?10:20):0))return false;
+      if(o.guard&&o.guard+Campaign.guard(g)+g.sea.voyages.reduce((v,x)=>v+x.escort,0)+
+        g.world.regions.reduce((v,x)=>v+x.garrison,0)>g.world.soldiers)return false;
+      const d=o.debt;
+      if((s.id==='longqing')!==!!d)return false;
+      if(d){
+        const due=90+(d.extended?90:0)+(d.renewed?90:0);
+        if(![d.extended,d.renewed,d.late].every(x=>typeof x==='boolean')||d.extended!==(o.turn===1)||d.renewed&&!d.late||
+          d.due!==due||!date(d.paid)||d.paid&&d.paid!==due||!d.paid&&now>due||d.late&&now<(d.extended?180:90)||
+          (d.paid?!['扣银','转借','抵工','族援'].includes(d.method):d.method!==''))return false;
+        if(o.stage&&!g.seenHist?.includes('longqing_open'))return false;
+      }
+      if(g.event?.scenario&&!validEvent(g,g.event))return false;
+      return !!g.end||Boolean(waiting)===!!pending(g);
+    }catch{return false;}
+  }
+  return {list,get,rules,setup,begin,note,season,settle,nextStop,pending,pull,resume,answer,validEvent,valid,auto,debtText,status};
+})(typeof module!=='undefined'?require('./engine.js'):Ming);
+if(typeof module!=='undefined')module.exports=globalThis.Scenarios;
 
 /* 族谱的房、婚配、连线全部从人物关系推导。视图状态不写入游戏存档。 */
 const Pedigree=(()=>{
@@ -9303,7 +9878,7 @@ const attrIcons=['book','sword','heart','smile','flower','users'], attrDesc=[
 const routeNames=['文官拜相','武将称帝'], autoNames={civil:'文官拜相',military:'武将称帝',family:'养育后代',wealth:'经商置业'};
 let houseIndex=0;
 let game,tab='home',clanSub='tree',shopSub='land',chosen='study',filter='全部',historyN=30, saving=true, sound=false,autoplay=null,autoTimer,toastTimer,openType='',lock=false,previousFocus=null;
-let unreadableAuto=null;
+let unreadableAuto=null,firstEntry=false;
 let autoPrefs={mode:'civil',speed:780,length:0},lastTouched=0;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>n.toLocaleString('zh-CN'), short=n=>Math.abs(n)>=1e8?M.round(n/1e8)+'亿':Math.abs(n)>=10000?M.round(n/10000)+'万':fmt(n);
@@ -9321,7 +9896,7 @@ function get(slot){
   let data;
   try {
     data=localStorage.getItem(prefix+slot);if(data==null)return null;
-    const obj=JSON.parse(data),old=obj?.calendar!==2||!obj?.diplomacy||!obj?.council||!obj?.economy;
+    const obj=JSON.parse(data),old=obj?.calendar!==2||!obj?.diplomacy||!obj?.council||!obj?.economy||!obj?.scenarioId;
     if(valid(obj)){
       if(slot==='auto'&&old){
         try{if(!localStorage.getItem(prefix+'previous'))localStorage.setItem(prefix+'previous',data);}catch{}
@@ -9392,7 +9967,7 @@ function banner(){
  <div class="wrap intro">
  ${tab==='home'?btn('festival','<span class="sealSmall">'+(g.almanac.t===g.t?'赏':'游')+'</span><span>'+Seasons.names[g.t%4]+'</span>','festivalLink','title="四时绘卷 · 本季活动不消耗回合"'):''}
  <div class="house-name">${g.house}氏${({home:'家宅',office:'仕途',shop:'商号',clan:'族谱',world:'疆域',logs:'家史'})[tab]}<span class="chop">${g.endless?'无尽':h.gen===1?'初代':M.chinese(h.gen)+'代'}</span>${btn('difficulty',M.rule(g).name+icon('arrow',12),'levelChip','aria-label="切换难度，当前'+M.rule(g).name+'"')}</div>
- <div class="season" title="公元${y}年">${blossom()}<span>${year} · ${season}　${monthDay(g.t,g.day)}</span><span class="place"><em></em>${icon('pin',17)}${g.court?'京师':'应天府'}</span></div>
+ <div class="season" title="公元${y}年">${blossom()}<span>${year} · ${season}　${monthDay(g.t,g.day)}</span><span class="place"><em></em>${icon('pin',17)}${g.court?'京师':Scenarios.get(g.scenarioId).place}</span></div>
  <div class="resources${(short(M.cash(g))+short(g.fame)+family().length).length>11?' slim':''}">${res('shop','gold','家银',M.cash(g),'两')}<em></em>${res('office','fame','家声',g.fame,'')}<em></em>${res('clan','kin','族人',family().length,'人')}</div>
    ${armyChip||g.mods?.length?`<div class="extra-res">${armyChip}${g.mods.length?btn('effects',g.mods.length>2?'时局 · '+g.mods.length+' 项':g.mods[0].name+(g.mods.length>1?' 等 2 项':'')+' ›','effects'):''}</div>`:''}
  </div></div>`;
@@ -9472,6 +10047,7 @@ function side(p){
  const target=g.court?'皇帝 · '+M.ruler(g).name:!step?'功业已成':step.ready?step.exam+' · 可尝试':step.exam+' · '+step.lack[0][0]+' '+step.lack[0][1]+'/'+step.lack[0][2];
  const goal=btn('tab:office',`<div class="targetIcon">${icon('office',28)}</div><div><small>${g.court?'第'+M.chinese(g.court.history.length)+'任 · 朝政与传位':routeNames[g.route]}</small><strong>${target}</strong></div>${right}`,'target'+(step?.ready?' ready':''));
  return box(`${head('logs','家族纪事',btn('tab:logs','全部'+right,'plainLink tiny'))}
+ ${game.opening&&M.stamp(game)<360?btn('opening',icon('logs',18)+'<span><b>'+Scenarios.get(g.scenarioId).name+'</b><small>'+esc(Scenarios.status(g)[0])+'</small></span>'+icon('arrow',16),'sc-shortcut'):''}
  <div class="recent">${timeline(g.logs.slice(0,3))}</div>${goal}`,'diary');
 }
 function home(p){
@@ -9587,7 +10163,7 @@ function render(reset=false){
  if(tab==='office')Palace.attach(game,render);
  if(tab==='shop')Market.attach(game,()=>persist());
  if(reset)window.scrollTo({top:0,behavior:'instant'});
- if(game.end)endDialog();else if(game.event)eventDialog();
+ if(!firstEntry){if(game.end)endDialog();else if(game.event)eventDialog();}
 }
 function initExtensions(g){Legacy.init(g);Seasons.init(g);World.init(g);Sea.init(g);World.syncKin(g);Houses.init(g);Diplomacy.init(g);Council.init(g);Economy.init(g);}
 function persist(reset=false){initExtensions(game);save();render(reset);}
@@ -9698,11 +10274,32 @@ function office(p){
  }).join('')}</div>
  <p class="muted">${r?'架空线 · 习武、游历，积累家声与军资，以郡王之身受禅称帝。':'明初废丞相，本作以官至内阁首辅达成宰相结局。研读经史增长智慧，游历提高人缘与家声。'} 两线可兼修，俸禄取高者。</p>`;
 }
+function chronicle(){
+ const g=game,s=Scenarios.get(g.scenarioId),h=SpecialEvents.history(g);
+ const panel=(title,rows,empty)=>`<details class="sc-history" ${rows.length&&title!=='开局前史'?'open':''}>
+  <summary>${title}<b>${rows.length}</b></summary>
+  ${rows.map(x=>`<div><strong>${esc(x.title||x.era)}</strong><small>${x.day!=null?Economy.when(g,x.day)+' · '+esc(x.label):x.minYear+'–'+x.maxYear+' 年'}</small></div>`).join('')||'<p>'+empty+'</p>'}</details>`;
+ const notes=g.opening?.notes||[];
+ return `<section class="sc-archive">
+   <div class="sc-stamp"><div><small>${s.year} 年 · ${s.place}立户</small><h3>${s.name}</h3></div>
+    <span>${M.date(g)[2]} 年 · 已过 ${M.stamp(g)} 天</span></div>
+   <div class="sc-columns">${panel('开局前史',h.before,'本局从弘治元年开始。')}${panel('本局亲历',h.live,'尚未亲历史事。')}${panel('改写史事',h.changed,'即位后裁决的御前议题记在这里。')}</div>
+   ${h.available.length?'<p class="sc-window">当世风云　'+h.available.map(x=>x.era).join('、')+' · 本期尚有机会遇见。</p>':''}
+   ${notes.length?`<details class="sc-notes"><summary>首年家书与凭据 · ${notes.length} 则</summary>
+    ${notes.map(x=>`<article><small>${Economy.when(g,x.day)} · ${M.byId(g,x.id).name}</small><strong>${esc(x.title)}</strong><p>${esc(x.body)}</p></article>`).join('')}</details>`:''}
+ </section>`;
+}
+function openingDialog(){
+ const g=game,s=Scenarios.get(g.scenarioId);
+ dialog(s.name+' · 首年家书',`<div class="sc-art sc-${s.id}"><div><small>${s.year} 年　·　${s.place}</small><h2>${g.house}氏</h2><span>立户已过 ${M.stamp(g)} 天</span></div></div>
+  <p>${s.goal}。${s.load}。</p>
+  <div class="sc-docket">${Scenarios.status(g).map(x=>'<div>'+esc(x)+'</div>').join('')}</div>
+  <p class="muted">立户条款 · ${Scenarios.rules(g.opening?.level||g.difficulty)}${g.opening?.rescued?'急援已用。':''}</p>
+  <div class="row buttons">${btn('archive','查看史册','light')}${btn('openingGo',({hongzhi:'前往仕途',jiajing:'前往舆图',longqing:'核对账本',wanli:'前往行市',chongzhen:'查看仓库'})[s.id],'solid')}</div>`,'opening');
+}
 function records(){
  const logs=game.logs.filter(l=>filter==='全部'||l.kind===filter);
- const hist=typeof SpecialEvents!=='undefined'?SpecialEvents.stats(game):null;
- return `<div class="tabs pad">${['全部','大事','日常','宗族','家业','仕途','奇遇','节令'].map(k=>btn('filter:'+k,k,k===filter?'on':'')).join('')}</div>
- ${hist?`<p class="muted">已历经大明史册大事 <b>${hist.seen} / ${hist.total}</b> 件（随弘治至崇祯年号与特殊机缘陆续触发）。</p>`:''}
+ return `${chronicle()}<div class="tabs pad">${['全部','大事','日常','宗族','家业','仕途','奇遇','节令'].map(k=>btn('filter:'+k,k,k===filter?'on':'')).join('')}</div>
  ${logs.length?timeline(logs.slice(0,historyN),true):'<p class="empty">尚无此类纪事。</p>'}
  ${logs.length>historyN?btn('more','查看更早的记录','light'):''}<p class="muted">家族纪事保留最近 360 条，历代人物另存于族谱。</p>`;
 }
@@ -9857,15 +10454,15 @@ function eventDialog(){
  const career=e.kind==='仕途',kin=e.kind==='宗族',epic=e.kind==='大事',crisis=e.opts.some(c=>c.world)&&!epic,p=M.byId(game,e.id);
  const artIndex=e.envoy?2:career?(e.route===1?1:0):crisis?1:epic?(e.histId?0:2):e.opts[0].state?0:/茶庄|丝|贩|古玩/.test(e.title)?2:-1;
  const pic=artIndex>=0?scene(artIndex,true):kin?portrait(M.byId(game,e.opts[0].child)||p):scene((game.t+3)%4);
- const heading=e.commerce?'百业兴隆':e.dispatch?(e.dispatch==='adult'?'家业传承':e.dispatch==='supply'?'辽东军报':'御前急报'):e.envoy?(e.title.startsWith('一纸茶约')?'一纸茶约':'世家来信'):e.opts[0].petition!=null?'家中来信':e.opts[0].houseVote!=null?'分房经营 · 家书':career?'仕途抉择':crisis?'朝廷风波':e.histId?'大明史册大事':epic?'江湖奇缘 · 特殊事件':kin?'家中喜讯':e.opts[0].state?'御前议事':'途中奇遇';
+ const heading=e.scenario?'风云开局 · 家书':e.commerce?'百业兴隆':e.dispatch?(e.dispatch==='adult'?'家业传承':e.dispatch==='supply'?'辽东军报':'御前急报'):e.envoy?(e.title.startsWith('一纸茶约')?'一纸茶约':'世家来信'):e.opts[0].petition!=null?'家中来信':e.opts[0].houseVote!=null?'分房经营 · 家书':career?'仕途抉择':crisis?'朝廷风波':e.histId?'大明史册大事':epic?'江湖奇缘 · 特殊事件':kin?'家中喜讯':e.opts[0].state?'御前议事':'途中奇遇';
  const eraBadge=e.era?`<span class="era-badge ${e.histId?'':'spec'}">${e.era}</span>`:'';
- dialog(heading,`<div class="eventHead ${e.envoy||e.dispatch||e.commerce?'env-message':kin?'birthScene':''}">${e.envoy||e.dispatch||e.commerce?'':pic}<div>${eraBadge}<small>${when(game)} · ${p.name}</small><h2>${e.envoy?e.title.replace(/^一纸茶约 · /,''):e.title}</h2></div></div><p>${e.story}</p>${game.resume?'<p class="muted">选择后将继续「'+game.resume.label+'」，余 '+game.resume.left+' 天。</p>':''}
+ dialog(heading,`<div class="eventHead ${e.envoy||e.dispatch||e.commerce||e.scenario?'env-message':kin?'birthScene':''}">${e.envoy||e.dispatch||e.commerce||e.scenario?'':pic}<div>${eraBadge}<small>${when(game)} · ${p.name}</small><h2>${e.envoy?e.title.replace(/^一纸茶约 · /,''):e.title}</h2></div></div><p>${e.story}</p>${game.resume?'<p class="muted">选择后将继续「'+game.resume.label+'」，余 '+game.resume.left+' 天。</p>':''}
  <div class="choices">${e.opts.map((c,i)=>{
  if(e.specId?.startsWith('mystery_'))return btn('event:'+i,'<strong>'+c.label+'</strong>','choice');
   const info=[planDetail({inc:c.attr,cost:-c.money,rep:c.fame}),c.child?M.byId(game,c.child).name+M.attrs[c.course]+' +6':'',M.eventExtra(game,c)].filter(Boolean).join('，');
  const tagHtml=c.tag?`<span class="choice-tag">${c.tag}</span>`:'';
- return btn('event:'+i,`<strong>${tagHtml}${c.label}${c.odds<100?'　'+c.odds+'%':''}</strong><small>${info}</small>${c.odds<100&&c.fail?'<small>失手时，'+c.fail+'</small>':''}`,'choice',game.money+c.money<0?'disabled':'');
- }).join('')}</div>`,'event'+(e.histId?' is-epic':''),true);
+ return btn('event:'+i,`<strong>${tagHtml}${c.label}${c.odds<100?'　'+c.odds+'%':''}</strong>${e.scenario?'<small>'+esc(c.hint)+'</small>':''}${info?'<small>'+info+'</small>':''}${c.block||game.money+c.money<0?'<small class="minus">'+(c.block||'家银还差 '+(-game.money-c.money)+' 两')+'</small>':''}${c.odds<100&&c.fail?'<small>失手时，'+c.fail+'</small>':''}`,'choice',c.block||game.money+c.money<0?'disabled':'');
+ }).join('')}</div>${e.scenario?'<div class="sc-foot">'+btn('save','存档与重开','plainLink')+'</div>':''}`,'event'+(e.histId?' is-epic':''),true);
 }
 function endDialog(){
  const e=game.end, win=e.type==='win';
@@ -9903,12 +10500,14 @@ function tick(){
  }catch(e){stopAuto();console.error(e);toast('托管已中止，当前进度已保留。');}
 }
 function help(){
- dialog('玩法说明 · v2.4',`<div class="help">
+ dialog('玩法说明 · v2.5',`<div class="help">
  <h3>百业兴隆</h3><p>产业 → 田庄商铺可按数量安排下季自营，余下照常收租。自营水田和茶庄满一季后收获，绸缎铺用生丝加工。仓库能查看批次、焙茶、织造、赈济与供军。在行市购销，去接单预留、交货，或从远洋海贸装船。账本可核对收付和船单。</p>
  <h3>心愿与谈心</h3><p>点击人物头像可查看性情、心愿、记忆和信任。日程上的「愿」标出当下心愿。累计安排 30 天，季末兑现。长期违愿可能收到家书。点击「围炉谈心」可缓和关系。</p>
  <h3>分房经营</h3><p>在「族谱 → 分房经营」选一名成年族人授印。每房拨银 40 两，满一季结账。先开商号可求稳，镖局能为海船派将，书院能栽培晚辈。三房独立记账，分红在季末另结，不计入日常预估。遇到周转困难可调回房银。</p>
  <h3>一门三房</h3><p>经营一季后，任一房都能签下闽地粮约。两季后由家主裁决，交接家业后再推进一天或以上，继任者会收到家书。三房齐开且回信入谱即可达成可选目标，不影响拜相或称帝通关。</p>
- <h3>从弘治元年起家</h3><p>在日程上方选 1 天、1 周、1 个月、1 季或 1 年，再选一项安排并推进。每周 7 天，游戏每月 30 天、每季 90 天、每年 360 天。日常收益按天累计，跨季遇到抉择会暂停，作答后继续。婚育和晋升每次只办一件。先研读经史，再去「仕途」参加院试。家银紧张时可行商，想成家就选「寻觅良缘」。</p>
+ <h3>风云开局</h3><p>从「存档与重开 → 重新开局」选年代、难度和姓名。关闭首年家书可自行经营，初始资产、借据、差徭和夏旱照常生效。以后切换难度，已签的立户条款不变。家宅「家族纪事」可查近期事项，「纪事」保留首年凭据与史册。托管会代答来信。</p>
+ <p>隆庆立户借得 35 两，90 天后先收船款再还债。45 天可谈展期。若届时仍有欠款，可转借、抵工或请船行宽限。海贸账目见「产业 → 账本」。</p>
+ <h3>安排日程</h3><p>在日程上方选 1 天、1 周、1 个月、1 季或 1 年，再选一项安排并推进。每周 7 天，游戏每月 30 天、每季 90 天、每年 360 天。日常收益按天累计，跨季遇到抉择会暂停，作答后继续。婚育和晋升每次只办一件。先研读经史，再去「仕途」参加院试。家银紧张时可行商，想成家就选「寻觅良缘」。</p>
  <h3>游戏难度</h3><p>轻点家宅名称旁的难度可随时调节。简单、普通、困难可选五种步长，也可托管。现实模式只允许每天手动推进，不影响其他族人的自主婚育。</p>
  <h3>特殊资质</h3><p>点人物头像查看。六项基础属性和四项特殊资质均为 200 点上限。读书练悟性，练武长根骨，行商攒财运，游历积福缘。每季增长 2 点，每 40 点升一阶。</p><p>悟性每阶使每季读书多得 1 智慧，文试成功率加 2 个百分点。根骨每阶使练武多得 1 武力和 1 健康，武试成功率加 2 个百分点。财运每阶让行商多赚 5 两，皇庄多收 100 两。福缘每阶让奇遇触发率增加 3 个百分点，说亲成功率增加 2 个百分点。</p>
  <h3>专属修改器</h3><p>点右上角的滑杆图标可修改在世族人或家产。先核对，再生效。修改前的备份仅保存在本机，供当前进度撤销最近一次修改。请先用手动存档保留需要的进度。</p>
@@ -10005,7 +10604,7 @@ function fieldList(){
   add('fame','家声',game.fame,0,9999999,(g,v)=>{g.fame=v;g.renown=0;delete g.assessedFame;});
   M.businesses.forEach((x,i)=>add('shop'+i,x.name+'（'+x.unit+'）',game.property[i],0,20,(g,v)=>{g.property[i]=v;}));
   const w=World.init(game);
-  add('soldiers','私兵人数',w.soldiers,Campaign.guard(game),2000,(g,v)=>{World.init(g).soldiers=v;World.rebalanceGarrisons(g);});
+  add('soldiers','私兵人数',w.soldiers,Campaign.guard(game)+(game.opening?.guard||0),2000,(g,v)=>{World.init(g).soldiers=v;World.rebalanceGarrisons(g);});
   add('risk','朝廷风险度',w.risk,0,100,(g,v)=>{World.init(g).risk=v;});
   if(game.court){
    add('treasury','国库（两）',game.court.treasury,0,999999999999,(g,v)=>Council.edit(g,v));
@@ -10139,48 +10738,89 @@ function restoreEdit(){
  loadGame(g,false);toast('已恢复修改前的进度。');
 }
 function slotText(g){
- return g?`<strong>${g.house}氏 · ${when(g)}${g.end?'　已结局':g.endless?'　无尽':''}</strong><small>${M.rule(g).name}${g.editRef?' · 已修改':''}　${M.byId(g,g.head).name}　家银 ${short(M.cash(g))} 两　家声 ${g.fame}</small>`:'<span class="muted">尚无存档</span>';
+ return g?`<strong>${g.house}氏 · ${Scenarios.get(g.scenarioId).name} · ${when(g)}${g.end?'　已结局':g.endless?'　无尽':''}</strong><small>${M.date(g)[2]} 年 · ${M.rule(g).name}${g.editRef?' · 已修改':''}　${M.byId(g,g.head).name}　家银 ${short(M.cash(g))} 两　家声 ${g.fame}</small>`:'<span class="muted">尚无存档</span>';
 }
 function saveDialog(){
  const recovering=unreadableAuto!==null;
- const notice=recovering?'原存档已保留。请先导出原文件，再读取手动存档、导入备份或重新开局。确认后才会替换自动存档。':saving?'本局进度已自动保存。也可单独留存三个进度。':'无法写入本地存档，请导出备份。';
- dialog(recovering?'自动存档无法读取':'存档与重开',`<p>${notice}</p>
- ${recovering||game.end||game.event?'':'<div class="row buttons tunePair">'+btn('difficulty','难度 · '+M.rule(game).name,'light')+btn('editor',icon('tune',17)+'专属修改器','light')+'</div>'}
+ const notice=firstEntry?'选择已有进度，或从 JSON 备份接续家业。':recovering?'原存档已保留。请先导出原文件，再读取手动存档、导入备份或重新开局。确认后才会替换自动存档。':saving?'本局进度已自动保存。也可单独留存三个进度。':'无法写入本地存档，请导出备份。';
+ dialog(firstEntry?'读取或导入存档':recovering?'自动存档无法读取':'存档与重开',`<p>${notice}</p>${recovering||firstEntry?'':'<div class="sc-slot">'+Scenarios.get(game.scenarioId).name+' · '+M.date(game)[2]+' 年 · '+when(game)+'</div>'}
+ ${recovering||firstEntry||game.end||game.event?'':'<div class="row buttons tunePair">'+btn('difficulty','难度 · '+M.rule(game).name,'light')+btn('editor',icon('tune',17)+'专属修改器','light')+'</div>'}
  ${readUndo()?btn('undoEdit','恢复修改前的进度'+right,'plainLink undoEntry'):''}
  <div class="slots">${[1,2,3].map(n=>{const s=get(n);return `<div class="slot"><b>${M.chinese(n)}</b><div class="flex">${slotText(s)}</div>
- ${recovering?'':btn('write:'+n,'存入','light')}${btn('read:'+n,'读取','solid',!s?'disabled':'')}</div>`;}).join('')}</div>
+ ${recovering||firstEntry?'':btn('write:'+n,'存入','light')}${btn('read:'+n,'读取','solid',!s?'disabled':'')}</div>`;}).join('')}</div>
  ${get('previous')?'<div class="row spread"><p class="muted">已在本机保留更新前的自动存档。</p>'+btn('previous','恢复旧进度','plainLink')+'</div>':''}
- <div class="row buttons">${btn('export',recovering?'导出原文件':'导出备份','light')}${btn('import','导入备份','light')}${btn('new','重新开局','solid')}</div>`,'save',recovering);
+ <div class="row buttons">${firstEntry?'':btn('export',recovering?'导出原文件':'导出备份','light')}${btn('import','导入备份','light')}${firstEntry?btn('close','返回立户','solid'):btn('new','重新开局','solid')}</div>`,'save',recovering);
 }
 function confirmDialog(title,desc,action,text='确定',cancel='save'){
  dialog(title,`<p>${desc}</p><div class="row buttons">${btn(cancel,'取消','light')}${btn(action,text,'redBtn')}</div>`,'confirm');
 }
-function difficultyList(fresh=false){
+function difficultyList(){
  const selected=game.difficulty;
- return `<fieldset class="levelList"><legend>${fresh?'选择开局难度':'选择本局难度'}<span>${fresh?'开局家银':'每季宅费及单人家用'}</span></legend>
+ return `<fieldset class="levelList"><legend>选择本局难度<span>每季宅费及单人家用</span></legend>
  ${Object.entries(M.difficulties).map(([key,r])=>`<label>
  <input name="level" type="radio" value="${key}" ${key===selected?'checked':''}>
- <span><b>${r.name}</b><span class="levelCost">${fresh?'家银 '+r.start+' 两':'宅费 '+r.base+' 两 · 成人 '+r.adult+' 两'}</span>
+ <span><b>${r.name}</b><span class="levelCost">宅费 ${r.base} 两 · 成人 ${r.adult} 两</span>
  <small>拜相需智慧 ${M.offices[0][5][2]+r.gate} · 称帝需武力 ${M.offices[1][5][2]+r.gate}</small>
  ${key==='real'?'<strong>固定一天，无法托管</strong>':''}<i>${icon('check',15)}</i></span></label>`).join('')}</fieldset>`;
 }
 function difficultyDialog(){
  dialog('游戏难度',`${difficultyList()}<p class="muted">难度越高，学习和行商收益越低，考核与家用开销越高。前三档可托管，可选一天至一年。</p>
- <div class="levelNote">切换后保留人物、家银与进度，开局银两只在新局发放。</div>
+ <div class="levelNote">切换后保留当前进度。祖银不重复发放，差徭、急援与借据仍按立户时的难度执行。</div>
  <div class="row buttons">${btn('close','取消','light')}${btn('setLevel','应用难度','solid')}</div>`,'difficulty');
 }
-function newDialog(){
- dialog('另立新家',`<p class="muted">新家主年满十八，资质与遗传血脉随机。留空姓氏或名字将自动随机生成，也可自定义或点击随机重掷。</p>
- <fieldset class="new-naming"><legend>自定义姓氏与名字（可选）</legend>
-  <div class="name-row">
-   <label>家族姓氏<input id="newSurname" maxlength="2" placeholder="留空随机" autocomplete="off"></label>
-   <label>家主名字<input id="newGiven" maxlength="3" placeholder="留空随机" autocomplete="off"></label>
+let draft=null;
+function newDialog(back=false){
+ if(!back)draft={id:'hongzhi',level:game.difficulty,sn:'',gn:'',sex:2,story:true};
+ const d=draft;
+ const tabs=Scenarios.list.map(s=>btn('era:'+s.id,
+   `<small>${s.year}</small><strong>${s.name.slice(0,2)}<span>${s.name.slice(2)}</span></strong><em>${s.place}</em>`,'sc-era','aria-pressed="'+(s.id===d.id)+'"')).join('');
+ const levels=Object.entries(M.difficulties).map(([k,r])=>`<label><input type="radio" name="level" value="${k}" ${k===d.level?'checked':''}><span>${r.name}<small>${r.start} 两</small></span></label>`).join('');
+ dialog('风云开局',`<section class="sc-setup">
+  <div class="sc-eras" role="group" aria-label="选择立户年代">${tabs}</div>
+  <div id="eraDetail" aria-live="polite"></div>
+  <fieldset class="sc-levels"><legend>开局难度 <small>祖传家银</small></legend><div>${levels}</div></fieldset>
+  <div id="eraRule" class="sc-rule" aria-live="polite"></div>
+  <fieldset class="new-naming"><legend>初代家主 · 十八岁</legend><div class="name-row">
+   <label>姓氏<input id="newSurname" maxlength="2" placeholder="留空随机" value="${esc(d.sn)}" autocomplete="off"></label>
+   <label>名字<input id="newGiven" maxlength="3" placeholder="留空随机" value="${esc(d.gn)}" autocomplete="off"></label>
    ${btn('randNew',icon('dice',16)+'随机','light randBtn','title="随机掷出一组姓名"')}
-  </div>
-  <small id="newNameNote">支持 1–2 字单姓/复姓，以及 1–3 字名字；留空则保持完全随机。</small>
- </fieldset>
- ${difficultyList(true)}
- <div class="row buttons">${btn('start:0','男家主','light')}${btn('start:1','女家主','light')}${btn('start:2','随机家主','solid')}</div>`,'new');
+  </div><small id="newNameNote">可用复姓。血脉与资质随机，确认前可返回改选。</small></fieldset>
+  <div class="sc-prefer"><label><input id="eraStory" type="checkbox" ${d.story?'checked':''}>首年家书</label>
+   <small>可跳过剧情，借据和年景仍生效。</small></div>
+  <div class="row buttons sc-actions">${btn('start:0','男家主','light')}${btn('start:1','女家主','light')}${btn('start:2','随机家主','solid')}</div>
+  <div class="sc-foot">${btn('save','读取或导入存档','plainLink')}${btn('help','玩法说明','plainLink')}</div>
+ </section>`,'new',firstEntry,true);
+ drawEra();
+}
+function keepDraft(){
+ draft.sn=$('#newSurname').value.trim();draft.gn=$('#newGiven').value.trim();
+ draft.level=readLevel();draft.story=$('#eraStory').checked;
+}
+function drawEra(){
+ const s=Scenarios.get(draft.id),level=readLevel();
+ for(const b of pop.querySelectorAll('.sc-era'))b.setAttribute('aria-pressed',b.dataset.act==='era:'+s.id);
+ $('#eraDetail').innerHTML=`<div class="sc-art sc-${s.id}">
+   <div><small>${s.year} 年　·　${s.place}</small><h2>${s.name}<i>初</i></h2><span>${s.play}</span></div></div>
+   <dl class="sc-list">
+    <dt>家底</dt><dd>${M.difficulties[level].start} 两，${s.gift}</dd>
+    <dt>负担</dt><dd>${s.load}</dd><dt>首务</dt><dd>${s.goal}</dd>
+    <dt>来信</dt><dd>${s.mid} 天后，${s.next}</dd>
+   </dl>`;
+ $('#eraRule').textContent=Scenarios.rules(level);
+}
+pop.addEventListener('change',e=>{
+ if(openType==='new'&&e.target.name==='level')drawEra();
+});
+function reviewStart(sn,gn,sex){
+ const tmp={seed:(Date.now()^Math.floor(Math.random()*1e9))>>>0};
+ draft={id:draft.id,level:readLevel(),sn:sn||M.randomSurname(tmp),gn,sex:sex===2?M.random(tmp,0,1):sex,story:$('#eraStory').checked};
+ if(!draft.gn)draft.gn=M.randomGiven(tmp,draft.sex);
+ const d=draft,s=Scenarios.get(d.id);
+ dialog('核对户帖',`<div class="sc-art sc-${d.id}"><div><small>${s.year} 年　·　${s.place}</small><h2>${d.sn+d.gn}</h2><span>${d.sex?'女':'男'}家主 · 十八岁</span></div></div>
+ <p><b>${s.name} · ${M.difficulties[d.level].name}</b>　${d.story?'首年家书开启':'自行经营'}</p>
+ <p>祖银 ${M.difficulties[d.level].start} 两，${s.gift}。${s.load}。${Scenarios.rules(d.level)}</p>
+ <div class="levelNote">确认立户会替换当前自动进度，三个手动存档保留。</div>
+ <div class="row buttons">${btn('amend','返回修改','light')}${btn('found','确认立户','redBtn')}</div>`,'found');
 }
 function readLevel(){
  return pop.querySelector('input[name=level]:checked')?.value||game.difficulty;
@@ -10199,20 +10839,20 @@ function talents(p){
 function loadGame(g,write=true){
  if(!g)return toast('存档无法读取，请选择本游戏导出的备份。');
  closeDialog();stopAuto(false);
- unreadableAuto=null;game=g;chosen='study';tab='home';initExtensions(g);
+ unreadableAuto=null;firstEntry=false;game=g;chosen='study';tab='home';clanSub='tree';shopSub='land';initExtensions(g);
  if(write)save();else saving=true;
  render(true);autoPrefs.mode=g.route?'military':'civil';
 }
 function download(){
  const u=URL.createObjectURL(new Blob([unreadableAuto??JSON.stringify(game)],{type:'application/json'}));
- const link=document.createElement('a');link.download=unreadableAuto!==null?'大明世家_未能读取的自动存档.json':'大明世家_'+game.house+'氏_'+when(game).replace(' · ','')+'.json';
+ const link=document.createElement('a');link.download=unreadableAuto!==null?'大明世家_未能读取的自动存档.json':'大明世家_'+game.house+'氏_'+Scenarios.get(game.scenarioId).name+'_'+M.date(game)[2]+'年_'+when(game).replace(' · ','')+'.json';
  link.href=u;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);
 }
 let imported=null;
 $('#import').addEventListener('change',async e=>{
  const f=e.target.files[0];e.target.value='';if(!f)return;
  try{if(f.size>8000000)throw Error();const g=JSON.parse(await f.text());if(!valid(g))throw Error();
- imported=g;confirmDialog('导入备份','将载入 '+g.house+'氏 · '+when(g)+' 的进度，替换当前自动存档。','acceptImport','确认导入');}
+ imported=g;confirmDialog('导入备份','将载入 '+g.house+'氏 · '+Scenarios.get(g.scenarioId).name+' · '+when(g)+' 的进度，替换当前自动存档。','acceptImport','确认导入');}
  catch{dialog('无法导入','<p>文件无效，请选择由《大明世家》导出的 JSON 存档。</p>'+btn('save','返回存档','light'));}
 });
 
@@ -10255,7 +10895,7 @@ function act(key,index=0){
 function dismiss(){
  if(lock)return;
  closeDialog();
- if(unreadableAuto!==null)saveDialog();else if(game.end)endDialog();else if(game.event)eventDialog();
+ if(firstEntry)newDialog(true);else if(unreadableAuto!==null)saveDialog();else if(game.end)endDialog();else if(game.event)eventDialog();
 }
 pop.addEventListener('cancel',e=>{e.preventDefault();dismiss();});
 pop.addEventListener('click',e=>{if(e.target===pop){
@@ -10400,7 +11040,7 @@ document.addEventListener('click',e=>{
  case 'sound':music();break;
  case 'tab':changeTab(v);break;
  case 'close':dismiss();break;
- case 'help':help();break;
+ case 'help':if(firstEntry&&openType==='new')keepDraft();help();break;
  case 'details':details(M.byId(game,n));break;
  case 'select':choosePerson();break;
  case 'pref':{
@@ -10452,13 +11092,26 @@ document.addEventListener('click',e=>{
  case 'option':autoPrefs[v]=v==='mode'?w:+w;autoDialog();break;
  case 'begin':if(M.isReal(game))break;closeDialog();autoplay={...autoPrefs,left:autoPrefs.length*90||-1};tick();break;
  case 'stop':stopAuto();break;
- case 'save':saveDialog();break;
+ case 'save':if(firstEntry&&openType==='new')keepDraft();saveDialog();break;
+ case 'opening':openingDialog();break;
+ case 'archive':closeDialog();changeTab('logs');break;
+ case 'openingGo':{
+   const dest=game.scenarioId;closeDialog();
+   shopSub=({longqing:'book',wanli:'market',chongzhen:'store'})[dest]||'land';
+   changeTab(dest==='hongzhi'?'office':dest==='jiajing'?'world':'shop');break;
+ }
  case 'new':newDialog();break;
+ case 'era':draft.id=v;drawEra();break;
+ case 'amend':newDialog(true);break;
+ case 'found':{
+   const d=draft;draft=null;
+   loadGame(M.create(Date.now(),d.sex,d.sn,d.level,d.gn,d.id,d.story));break;
+ }
  case 'start':{
    const sn=($('#newSurname')?.value||'').trim(),gn=($('#newGiven')?.value||'').trim();
    if(sn&&!M.validSurname(sn)){const note=$('#newNameNote');if(note){note.textContent='姓氏请填写 1 至 2 个汉字，或留空随机。';note.className='minus';}break;}
    if(gn&&!M.validGiven(gn)){const note=$('#newNameNote');if(note){note.textContent='名字请填写 1 至 3 个汉字，或留空随机。';note.className='minus';}break;}
-   loadGame(M.create(Date.now(),n===2?Math.round(Math.random()):n,sn,readLevel(),gn));break;
+   reviewStart(sn,gn,n);break;
  }
  case 'write':{
    let occupied=true;
@@ -10477,9 +11130,12 @@ document.addEventListener('click',e=>{
  case 'acceptImport':loadGame(imported);imported=null;break;
  }
 });
-game=get('auto')||M.create();
+game=get('auto');
+firstEntry=!game&&unreadableAuto===null;
+game??=M.create();
 autoPrefs.mode=game.route?'military':'civil';
 if(unreadableAuto!==null){initExtensions(game);render();saveDialog();}
+else if(firstEntry){initExtensions(game);render();newDialog();}
 else persist();
 })();
 </script></body></html>
