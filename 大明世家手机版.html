@@ -1540,6 +1540,54 @@ border:1px solid #c9ab74;background:#fff8e6d8;color:#6c4f24;gap:5px;white-space:
 }
 
 
+.banner:has(.extra-res){min-height:200px}
+.extra-res,.extra-res button{display:flex;gap:6px;align-items:center;white-space:nowrap}
+.extra-res{margin-top:7px;max-width:100%}
+.extra-res button{min-height:30px;margin:0;padding:4px 9px;font-size:13px;line-height:1.35}
+.effects,.wm-fold{background:#23554c;color:#fff5db;border-radius:5px}
+.effect-card,.voyage-book{border:1px solid #d8c8a4;border-radius:8px;background:#faf5e7;padding:14px;margin:12px 0}
+.voyage-book summary{cursor:pointer;font-weight:700;color:#225047}
+.voyage-book div{border-top:1px solid #ded0b4;padding-block:8px}
+.voyage-book small{display:block;margin-top:4px}
+.wm-stage{transition:none}
+.wm-fold{display:none}
+#wm-select{padding:7px 10px;color:#19463f;border:1px solid #b9a57e;background:#fffdf4;border-radius:5px;font:600 15px var(--kai);max-width:100%}
+.wm-panel,.wm-wrap,.wm-stage,.wm-viewport,.wm-card,.wm-kpi>div,.sea-panel{min-width:0}
+@media(max-width:740px){
+.mainpage .banner:has(.extra-res),.inner .banner:has(.extra-res){height:auto;min-height:0}
+.banner:has(.extra-res) .intro{padding-block:11px}
+.banner:has(.extra-res) .intro .resources{margin-top:8px;padding-top:7px}
+.intro .extra-res{max-width:calc(100% - 37px);flex-wrap:wrap;gap:4px}
+.extra-res button{font-size:12px;min-height:31px;padding:4px 7px;gap:3px}
+.intro .resources:after{right:0}
+.intro .house-name{max-width:calc(100% - 40px);letter-spacing:.025em}
+.subpage .section-heading h2{font-size:clamp(15px,4.5vw,20px);letter-spacing:.015em}
+.subpage .section-heading{gap:6px;flex-wrap:wrap}
+.wm-viewport{max-height:47svh;overscroll-behavior:contain}
+.wm-toolbar{gap:7px}
+.wm-toolbar button{min-height:32px}
+.wm-toolbar #wm-select{width:100%}
+.wm-card.wm-drawer{position:fixed;z-index:80;bottom:0;left:0;right:0;border-radius:18px 18px 0 0;
+background:#fffbf0;max-height:56svh;overflow:auto;box-shadow:0 -8px 38px #44361f4a;padding:14px 16px calc(14px + env(safe-area-inset-bottom))}
+.wm-drawer .wm-fold{display:flex;float:right;padding:7px;font-size:13px;margin:0 0 4px 6px}
+.wm-card-head h3{flex-wrap:wrap}
+.wm-card-head{gap:3px}
+.wm-actions,.wm-garrison,.wm-b-actions,.wm-b-head{flex-wrap:wrap}
+.wm-zoom-grp b{min-width:38px}
+.wm-kpi b{overflow-wrap:anywhere}
+}
+@media(max-width:360px){
+.intro .house-name{font-size:26px}
+.intro .resources .res .gem,.intro .resources .res span:empty{display:none}
+.intro .resources .res span{margin:0}
+.intro .resources .res{font-size:11px}
+.intro .resources .res strong{font-size:13px}
+.extra-res button{padding-inline:5px;font-size:11px}
+.wm-lenses{gap:3px}
+.wm-toolbar button{padding:4px}
+}
+
+
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{padding-bottom:max(18px,env(safe-area-inset-bottom))}
 header{padding-top:env(safe-area-inset-top)}
@@ -1799,13 +1847,23 @@ const Ming = (() => {
     const keptIds=new Set(trimmed.map(x=>x.id));
     return {genes:trimmed,upgrades:upgrades.filter(u=>keptIds.has(u.id))};
   }
-  function applyGeneBorn(p){
-    const gt=geneTier(p,'genius'),mt=geneTier(p,'martial'),bt=geneTier(p,'beauty'),vt=geneTier(p,'vital');
-    if(gt>=2)p.s[0]=clamp(p.s[0]+(gt===3?12:6),0,CAP);
-    if(mt>=2)p.s[1]=clamp(p.s[1]+(mt===3?12:6),0,CAP);
-    if(bt)p.s[4]=clamp(p.s[4]+[0,10,18,28][bt],0,CAP);
-    if(bt===3)p.s[5]=clamp(p.s[5]+8,0,CAP);
-    if(vt)p.life=Math.min(200,p.life+[0,6,12,20][vt]);
+  function applyGeneBorn(p,previous=[]){
+    const gain=(key,levels)=>levels[geneTier(p,key)]-levels[geneTier({genes:previous},key)];
+    addStat(p,0,gain('genius',[0,0,6,12]));
+    addStat(p,1,gain('martial',[0,0,6,12]));
+    addStat(p,4,gain('beauty',[0,10,18,28]));
+    addStat(p,5,gain('beauty',[0,0,0,8]));
+    p.life=Math.min(200,(p.life??76)+gain('vital',[0,6,12,20]));
+  }
+  // 升阶只补两阶之间的差额，另一条血脉保持原状。
+  function awaken(p,id,tier=1){
+    const before=p.genes.map(x=>({...x}));
+    const up=p.genes.find(x=>x.tier<3);
+    if(up)up.tier++;
+    else if(p.genes.length<2&&!p.genes.some(x=>x.id===id))p.genes.push({id,tier,chain:1});
+    else return false;
+    applyGeneBorn(p,before);
+    return true;
   }
   const extraSurnames=['赵','钱','孙','李','王','张','吴','郑','冯','褚','卫','蒋','韩','杨','朱','秦','尤','何','吕','施','张','孔','曹','严','华','魏','陶','姜','欧阳','上官','司马','诸葛','慕容','长孙','公孙'];
   const validSurname=s=>typeof s==='string'&&/^[一-龥]{1,2}$/.test(s);
@@ -1831,6 +1889,7 @@ const Ming = (() => {
     if(changedName){
       log(g,'宗族','更名改姓',p.name+'更名为'+full+'。');
       p.name=full;
+      if(typeof World!=='undefined')World.syncKin(g);
     }
     p.surnameLen=sn.length;
     if(syncHouse&&sn!==g.house){
@@ -1939,7 +1998,7 @@ const Ming = (() => {
     return p;
   }
   function create(seed=Date.now(),sex=0,surname='',difficulty='easy',customGiven='') {
-    const g={version:1,calendar:2,kinAuto:true,day:0,unit:90,dust:0,renown:0,court:null,seed:seed>>>0,t:0,money:320,fame:12,property:[1,0,0],people:[],next:1,focus:1,head:1,house:'',route:0,connections:[],
+    const g={version:1,calendar:2,kinAuto:true,day:0,unit:90,dust:0,renown:0,court:null,seed:seed>>>0,t:0,money:320,fame:12,property:[1,0,0],people:[],next:1,focus:1,head:1,house:'',route:0,connections:[],mods:[],hooks:[],
       logs:[],expect:[],wins:[],end:null,event:null,endless:false,reign:null,result:'',transfers:0};
     g.difficulty=Object.hasOwn(difficulties,difficulty)?difficulty:'easy';
     g.money=rule(g).start;
@@ -1956,6 +2015,7 @@ const Ming = (() => {
     log(g,'家业','祖业入账','祖传一座田庄，家银 '+g.money+' 两。开局难度为「'+rule(g).name+'」。');
     log(g,'宗族',p.name+'接掌家业','年届十八，立户于应天府。天生「'+gInfo.name+'」血脉，自此'+g.house+'氏一脉由你执掌。');
     if(typeof World!=='undefined')World.init(g);
+    if(typeof Sea!=='undefined')Sea.init(g);
     return g;
   }
   // 以谱中父母、婚配的实际连线认亲。再婚后，过去的婚配仍可追溯。
@@ -2110,6 +2170,7 @@ const Ming = (() => {
     g.hooks??=[];
     if(typeof World!=='undefined')World.init(g);
     if(typeof Sea!=='undefined')Sea.init(g);
+    if(typeof World!=='undefined')World.migrate(g);
     if(g.calendar===2)return g;
     Object.assign(g,{calendar:2,unit:isReal(g)?1:90,day:0,dust:0,renown:0,court:null});
     for(const p of g.people){
@@ -2245,6 +2306,7 @@ const Ming = (() => {
     if(wait>0)return {act:'bond',label:'陪伴家人',desc:'再等 '+wait+' 天',cost:2};
     if(!q)return {act:'marry',label:'寻觅良缘',desc:'说媒 · 缔结姻亲',cost:32};
     if(children(g,p).filter(x=>x.death==null).length>=3||children(g,q).filter(x=>x.death==null).length>=3)return {act:'bond',label:'天伦之乐',desc:'人缘 +6 · 心情 +8',cost:2};
+    if(typeof World!=='undefined'&&World.expecting(g,p.sex?p:q))return {act:'bond',label:'静候佳音',desc:'已有身孕，安心调养',cost:2};
     if(age(g,p.sex?p:q)>45)return {act:'adopt',label:'收养子女',desc:'迎养幼子 · 30 两',cost:30};
     const vitalBonus=(geneTier(p,'vital')===3||geneTier(q,'vital')===3)?15:0;
     const odds=clamp(Math.floor(40+(p.s[2]+q.s[2])*.2+(p.s[3]+q.s[3])*.12+vitalBonus),55,100);
@@ -2428,14 +2490,17 @@ const Ming = (() => {
     if(g.hooks!=null&&(!Array.isArray(g.hooks)||g.hooks.length>16||!g.hooks.every(h=>h&&typeof h.id==='string'&&Number.isSafeInteger(h.dueT))))return false;
     const records=g.connections??[];
     if(!Array.isArray(records)||records.length>networks.length)return false;
+    // 官阶只限制初次结交。因案降职不抹去已经结成的世交。
     const unique=new Set();
     for(const c of records){
       if(!c||!Number.isInteger(c.bond)||!Number.isInteger(c.id))return false;
       const i=networkIndex(c.bond),def=networks[i],p=byId(g,c.id);
-      if(!def||!p||p.rank[def.route]<def.level||unique.has(i))return false;
+      if(!def||!p||unique.has(i))return false;
       unique.add(i);
     }
     const e=g.event;
+    if(g.inbox&&(!e||!byId(g,g.inbox.actor)||!Array.isArray(g.inbox.queue)||g.inbox.queue.length>g.people.length+4||
+      !g.inbox.queue.every(t=>['sea','risk','office','hooks'].includes(t)||typeof t==='string'&&/^gift:\d+$/.test(t)&&byId(g,Number(t.slice(5))))))return false;
     if(!e)return true;
     if(g.end||!byId(g,e.id)||typeof e.title!=='string'||typeof e.story!=='string'||!Array.isArray(e.opts)||e.opts.length<2||e.opts.length>4||e.kind&&!['奇遇','宗族','仕途','大事'].includes(e.kind))return false;
     // 强制抉择必须至少有一项可支付，否则读档后会困在不能关闭的弹窗里。
@@ -2669,6 +2734,34 @@ const Ming = (() => {
       choice('随队出船',[0,5,-5,-3],0,6),choice('雇渔船接应',[0,0,0,0,0,4],-12,6));
     return draw();
   }
+  function ensureChoice(g){
+    const ev=g.event;
+    if(ev&&!ev.opts.some(o=>g.money+o.money>=0)){
+      ev.opts=ev.opts.slice(0,3);
+      ev.opts.push(choice('家资不足，婉辞此事',[0,0,0,-2]));
+    }
+  }
+  function deliver(g){
+    const box=g.inbox;
+    if(!box)return;
+    const actor=byId(g,box.actor);
+    while(box.queue.length&&!g.event){
+      const type=box.queue.shift();
+      if(type.startsWith('gift:'))g.event=keepsake(g,byId(g,Number(type.slice(5))));
+      if(type==='sea'&&typeof Sea!=='undefined')g.event=Sea.voyageEvent(g);
+      if(type==='risk'&&typeof World!=='undefined')g.event=World.riskEvent(g);
+      if(type==='office'){
+        const pending=pendingOffice(g),next=pending.find(o=>o.route===g.route)||pending[0];
+        if(next)openOffice(g,next.route,next.level);
+      }
+      if(type==='hooks'&&typeof SpecialEvents!=='undefined'){
+        g.event=SpecialEvents.takeDue(g,actor.death==null?actor:byId(g,g.head));
+        if(g.event&&g.hooks.some(h=>h.dueT<=g.t))box.queue.unshift('hooks');
+      }
+    }
+    if(!box.queue.length)delete g.inbox;
+    ensureChoice(g);
+  }
   function resolve(g,i){
     const ev=g.event;
     if(!ev||![0,1,2,3].includes(i)||!ev.opts[i]||!validExtras(g))return false;
@@ -2678,6 +2771,10 @@ const Ming = (() => {
     if(ok){mod(p,c.attr);g.money+=c.money;g.fame+=c.fame;}
     else mod(p,[0,0,0,-2]);
     let msg=ok?diffs(prev,p,c.money,c.fame).join('，'):c.fail+'心情 -2';
+    if(ev.specId?.startsWith('mystery_')){
+      const truth=ev.opts.find(o=>o.odds===100);
+      msg=(c===truth?'断案得当。':'判断有误。')+'真相是'+(truth?.label||'线索所指之人')+' '+msg;
+    }
     if(ok&&c.state){
       const court=g.court,old=court.trust;
       court.treasury+=c.state[0];court.trust=clamp(old+c.state[1]);
@@ -2701,14 +2798,13 @@ const Ming = (() => {
       const upgradable=target.genes.find(x=>x.tier<3);
       if(upgradable){
         const oldName=geneInfo(upgradable).name;
-        upgradable.tier++;
+        awaken(target);
         const newName=geneInfo(upgradable).name;
-        applyGeneBorn(target);
         msg+=(msg?'，':'')+target.name+'血脉升阶「'+oldName+'→'+newName+'」';
       }else if(target.genes.length<2){
         const pool=geneKeys.filter(k=>!target.genes.some(x=>x.id===k));
         const gNew={id:pick(g,pool.length?pool:geneKeys),tier:1,chain:1};
-        target.genes.push(gNew);applyGeneBorn(target);
+        awaken(target,gNew.id);
         msg+=(msg?'，':'')+target.name+'觉醒血脉「'+geneInfo(gNew).name+'」';
       }else{
         addStat(target,0,6);addStat(target,1,6);
@@ -2747,8 +2843,10 @@ const Ming = (() => {
     // 支持即时多幕续集剧情（例如开古匣第二幕、夜拍加价续幕）
     if(ok&&c.followup&&typeof SpecialEvents!=='undefined'){
       const nextEv=SpecialEvents.followup(g,p,c.followup);
-      if(nextEv){g.event=nextEv;return true;}
+      if(nextEv){g.event=nextEv;ensureChoice(g);return true;}
     }
+    deliver(g);
+    if(g.event)return true;
     if(g.resume&&!isReal(g)){
       const task=g.resume;delete g.resume;
       run(g,task);
@@ -2842,7 +2940,16 @@ const Ming = (() => {
     const task={key,option,id:p.id,left:days,once:a.once,first:true,automatic,act:a.act||'',label:a.label};
     return run(g,task,a);
   }
-  function run(g,task,initial){
+  // 贡院亲答与快捷放榜共用一次性扣款、冷却、晋升和日程结算。
+  function sitExam(g,session,odds,award){
+    const p=current(g),a=plan(g,p,'office',0);
+    if(g.end||g.event||!a||a.why||p.id!==session.personId||a.lv!==session.lv||a.lv>2)return false;
+    a.odds=odds;
+    a.cost+=session.style.cost;
+    if(g.money<a.cost)return false;
+    return run(g,{key:'office',option:0,id:p.id,left:g.unit,once:true,first:true,automatic:false,act:'',label:a.label},a,award);
+  }
+  function run(g,task,initial,award){
     const {key,option,id,automatic}=task,p=byId(g,id);
     const start=cash(g),oldFame=g.fame,prior=p.s.map((_,i)=>stat(p,i)),startDay=stamp(g);
     const skill=keys.indexOf(key),trained=skill>=0&&skill<4,initialApt=trained?talent(p,skill):0;
@@ -2853,6 +2960,7 @@ const Ming = (() => {
       initial=null;
       // 选中陪伴家人后，即使中途迎来孩子或冷却结束，也不会自动说亲或求子。
       if(task.act==='bond'&&a.act!=='bond')Object.assign(a,{act:'bond',cost:2,rep:0,inc:[0,0,0,8,0,6]});
+      const newborns=[];
       let win=null,newborn=null,tale='',kind='日常';
       const prev=p.s.map((_,i)=>stat(p,i)),money=cash(g),rep=g.fame;
       const prevApt=trained?talent(p,skill):0;
@@ -2876,7 +2984,8 @@ const Ming = (() => {
         }else{summary='尚无喜讯';tale='郎中劝二人养好身子，来季再试。';mod(p,[0,0,4,3]);}
       }else if(isOnce&&key==='office'){
         kind='仕途';g.route=option;p.examAt=stamp(g)+90;
-        if(random(g,1,100)<=a.odds){
+        const passed=random(g,1,100)<=a.odds;
+        if(passed){
           p.rank[option]++;p.fails[option]=0;
           summary=p.name+'晋为'+a.name;tale=a.exam+'告捷。';
           mod(p,[0,0,0,9,0,3]);
@@ -2893,6 +3002,7 @@ const Ming = (() => {
           summary=p.name+'未能晋升';tale='此次失利，下次成功率提高 16 个百分点。';
           addStat(p,option,3);mod(p,[0,0,0,-3]);
         }
+        if(award)award(passed);
       }
       // 家声对税赋和绸缎铺的影响按季核定，避免拆成逐日操作多领收入。
       g.assessedFame??=g.fame;
@@ -2901,6 +3011,7 @@ const Ming = (() => {
         const entering=birthday(q)+18*360-stamp(g);
         if(entering>0)until=Math.min(until,entering);
       }
+      if(typeof Sea!=='undefined')until=Sea.nextStop(g,until);
       const trading=birthday(p)+16*360-stamp(g);
       if(trading>0)until=Math.min(until,trading);
       const ledger=balance(g),fisc=budget(g);
@@ -2924,9 +3035,10 @@ const Ming = (() => {
       if(seasonEnd){g.day=0;g.t++;}
       const due=g.expect.filter(e=>e.t*90+(e.day||0)<=stamp(g));
       g.expect=g.expect.filter(e=>e.t*90+(e.day||0)>stamp(g));
+      if(newborn)newborns.push(newborn.id);
       for(const e of due){
         const child=birth(g,e.parents,false,e.independent);
-        if(!e.independent)newborn=child;
+        if(!e.independent)newborns.push(child.id);
       }
       if(seasonEnd){
         delete g.assessedFame;
@@ -2935,26 +3047,27 @@ const Ming = (() => {
         relativesAct(g);
         if(g.court&&g.t%4===0)g.court.trust=clamp(g.court.trust-2);
         if(typeof World!=='undefined')World.afterSeason(g);
-        if(typeof Sea!=='undefined')Sea.afterSeason(g);
       }
+      if(typeof Sea!=='undefined')Sea.arrive(g);
       settle(g);
       if(!g.end&&win&&!g.endless)g.end=win;
       if(seasonEnd&&typeof Legacy!=='undefined')Legacy.afterTurn(g);
       if(!g.end&&!win){
-        const pending=(seasonEnd||isOnce)?pendingOffice(g):[];
-        const seaEv=(seasonEnd&&typeof Sea!=='undefined')?Sea.voyageEvent(g):null;
-        const riskEv=(seasonEnd&&typeof World!=='undefined')?World.riskEvent(g):null;
-        const specEv=(seasonEnd&&p.death==null&&typeof SpecialEvents!=='undefined')?SpecialEvents.roll(g,p,key):null;
-        if(newborn)g.event=keepsake(g,newborn);
-        else if(seaEv)g.event=seaEv;
-        else if(riskEv)g.event=riskEv;
-        else if(pending.length){
-          const next=pending.find(o=>o.route===g.route)||pending[0];
-          openOffice(g,next.route,next.level);
-        }else if(specEv){
-          g.event=specEv;
-        }else if(seasonEnd&&p.death==null&&!['office','love'].includes(key)&&g.t>1&&g.t-(g.lastEvent||0)>=3&&random(g,1,100)<=43+tier(p,3)*3+[0,3,6,10][geneTier(p,'fortune')]){
-          g.event=encounter(g,p,key);
+        // 保存待判定的类型和人物，轮到展示时才掷骰、登记冷却、消费伏笔。
+        const queue=newborns.map(id=>'gift:'+id);
+        if(seasonEnd)queue.push('sea','risk');
+        if(seasonEnd||isOnce)queue.push('office');
+        if(seasonEnd&&typeof SpecialEvents!=='undefined')queue.push('hooks');
+        if(queue.length){
+          g.inbox={actor:p.id,queue};
+          deliver(g);
+        }
+        if(!g.event&&seasonEnd&&p.death==null){
+          if(typeof SpecialEvents!=='undefined')g.event=SpecialEvents.roll(g,p,key);
+          if(!g.event&&!['office','love'].includes(key)&&g.t>1&&g.t-(g.lastEvent||0)>=3&&random(g,1,100)<=43+tier(p,3)*3+[0,3,6,10][geneTier(p,'fortune')]){
+            g.event=encounter(g,p,key);
+          }
+          ensureChoice(g);
         }
         if(g.event){
           g.lastEvent=g.t;
@@ -2976,6 +3089,10 @@ const Ming = (() => {
     return true;
   }
   function autoEvent(g) {
+    while(g.event)if(!autoChoice(g))return false;
+    return true;
+  }
+  function autoChoice(g){
     const options=g.event.opts;
     const p=byId(g,g.event.id);
     const scores=options.map(c=>{
@@ -2998,7 +3115,7 @@ const Ming = (() => {
     });
     let best=0;
     for(let idx=1;idx<scores.length;idx++)if(scores[idx]>scores[best])best=idx;
-    resolve(g,best);
+    return resolve(g,best);
   }
   function bot(g,mode='civil',days=g.unit){
     if(isReal(g)||g.end||!Number.isInteger(days)||days<1||days>360)return false;
@@ -3059,7 +3176,7 @@ const Ming = (() => {
     return go(['trade','study','train','tour'][g.t%4]);
   }
   return {CAP,specials,talent,tier,addStat,difficulties,rule,isReal,setDifficulty,setUnit,
-    attrs,seasons,surnames,traits,geneDefs,geneKeys,geneTier,geneInfo,rollGene,inheritGenes,applyGeneBorn,
+    attrs,seasons,surnames,traits,geneDefs,geneKeys,geneTier,geneInfo,rollGene,inheritGenes,applyGeneBorn,awaken,sitExam,
     validSurname,validGiven,splitName,randomSurname,randomGiven,rename,makePerson,random,pick,clamp,choice,
     offices,businesses,passive,keys,chinese,date,log,byId,alive,current,age,spouse,children,
     title,income,create,price,yieldOf,balance,deal,succession,proposal,familyPlan,nextRank,plan,advance,resolve,bot,sign,
@@ -3067,7 +3184,6 @@ const Ming = (() => {
     relation,spouses,successors,ruler,royal,budget,edicts,decree,migrate,validCalendar,familyStatus};
 })();
 if(typeof module!=='undefined')module.exports=Ming;
-
 
 
 const strokes={
@@ -3593,10 +3709,11 @@ globalThis.World = (Ming => {
     return 30+maxRankOf(g,1)*50+maxRankOf(g,0)*25;
   }
 
+  const escorts=g=>(g.sea?.voyages||[]).reduce((n,v)=>n+v.escort,0);
   function freeSoldiers(g){
     const w=init(g);
     const stationed=w.regions.reduce((s,r)=>s+(r.garrison||0),0);
-    return Math.max(0,w.soldiers-stationed);
+    return Math.max(0,w.soldiers-stationed-escorts(g));
   }
 
   function upkeep(g){
@@ -3656,13 +3773,56 @@ globalThis.World = (Ming => {
     const w=init(g);
     let n=0;
     for(const rv of w.rivals){
-      if(rv.status==='active'&&rv.bastards.some(b=>!b.ascended&&b.clout>=50))n++;
+      if(rv.status==='active'&&rv.bastards.some(b=>canRule(g,b)))n++;
     }
     return n;
   }
 
   function alerts(g){return mapAlerts(g)+intrigueAlerts(g);}
 
+  function expecting(g,p){
+    return !!p?.sex&&init(g).rivals.some(rv=>rv.ladies.some(L=>L.pregnant?.parentId===p.id));
+  }
+  const grown=(g,b)=>g.t-b.bornT>=72;
+  const canRule=(g,b)=>b.death==null&&!b.ascended&&grown(g,b)&&(b.regency||b.clout>=50);
+  function syncKin(g){
+    for(const rv of init(g).rivals)for(const b of rv.bastards){
+      const p=byId(g,b.personId),parent=byId(g,b.parentId);
+      b.motherName=parent.sex?parent.name:b.otherName;
+      b.fatherName=parent.sex?b.otherName:parent.name;
+      if(p){
+        Object.assign(b,{name:p.name,s:p.s,face:p.face,genes:p.genes,death:p.death,life:p.life});
+        p.foreignKin={key:b.id,house:rv.title,name:b.otherName,sex:1-parent.sex};
+      }
+      if(b.ascended&&rv.status==='puppet')rv.puppetName=rv.headName=b.name;
+    }
+  }
+  function migrate(g){
+    const w=init(g);
+    rebalanceGarrisons(g);
+    const linked=new Set();
+    for(const rv of w.rivals){
+      for(const L of rv.ladies)if(L.pregnant){
+        L.pregnant.parentId??=L.pregnant.fatherId;
+        delete L.pregnant.fatherId;
+      }
+      for(const b of rv.bastards){
+        b.parentId??=b.fatherId;b.otherId??=b.motherId;b.otherName??=b.motherName;
+        delete b.fatherId;delete b.motherId;
+        b.life??=76;
+        if(b.claimed&&!b.personId){
+          // 老存档未保存认亲编号，按血亲、出生季和性别对应，避免重复入谱。
+          const p=g.people.find(q=>q.bastard&&!linked.has(q.id)&&q.sex===b.sex&&q.born===b.bornT&&q.parents.includes(b.parentId));
+          if(p){b.personId=p.id;p.bornDay=0;}
+        }
+        if(b.personId)linked.add(b.personId);
+        if(b.ascended&&rv.status==='puppet'&&!grown(g,b)){
+          b.ascended=false;b.regency=true;rv.status='active';rv.tribute=0;rv.headName='族老摄政';
+        }
+      }
+    }
+    syncKin(g);
+  }
   function afterSeason(g){
     const w=init(g);
     const rd=riskDelta(g);
@@ -3686,40 +3846,51 @@ globalThis.World = (Ming => {
     }
     for(const rv of w.rivals){
       for(const L of rv.ladies){
-        if(g.t%4===0)L.age=Math.min(62,L.age+1);
-        if(L.pregnant&&g.t>=L.pregnant.dueT){
-          const father=byId(g,L.pregnant.fatherId)||byId(g,g.head);
-          const sex=random(g,0,1);
-          const name=rv.surname+pick(g,bastardGiven[sex]);
-          const parentObjs=[father,{s:L.s,genes:L.genes,face:L.face,traits:[]}];
-          const inh=inheritGenes(g,parentObjs,false);
-          const s=[0,1,2,3,4,5].map(i=>{
-            const avg=(father.s[i]+L.s[i])/2;
-            if(i===2||i===3)return clamp(random(g,76,94),10,Ming.CAP);
-            if(i===4)return clamp(Math.round(36+avg*.48+random(g,-3,6)),10,Ming.CAP);
-            return clamp(Math.round(8+avg*.2+random(g,2,10)),10,Ming.CAP);
-          });
-          const b={
-            id:'b'+(w.nextBastard++),name,sex,bornT:g.t,
-            face:random(g,0,1)?father.face??0:L.face,
-            motherId:L.id,motherName:L.name,fatherId:father.id,
-            s,genes:inh.genes,
-            clout:L.role.includes('夫人')||L.role.includes('主母')?34:24,
-            actAt:-1,claimed:false,ascended:false
-          };
-          applyGeneBorn(b);
-          rv.bastards.push(b);
-          L.pregnant=null;
-          const gStr=b.genes.length?' 天生血脉「'+b.genes.map(x=>geneInfo(x).name).join('、')+'」。':'';
-          log(g,'宗族','暗脉诞子 · '+b.name,rv.title+'的'+L.name+'诞下一名'+(sex?'女':'男')+'婴「'+b.name+'」，实为'+father.name+'骨血，暂以'+rv.surname+'氏子弟名义养在敌府。'+gStr);
-          for(const u of inh.upgrades){
-            g.fame+=4;
-            log(g,'宗族','暗脉升阶 · '+u.toName,'私生子'+b.name+'融汇两族血脉，遗传特质由「'+u.fromName+'」升阶为「'+u.toName+'」！家声 +4。');
+        if(g.t%4===0)L.age++;
+        if(L.age>=78&&!L.pregnant){
+          const seq=(L.seq||0)+1;
+          Object.assign(L,{id:L.id.split('-')[0]+'-'+seq,seq,age:23,role:L.sex?'族女':'族子',
+            name:rv.surname+pick(g,bastardGiven[L.sex]),face:random(g,0,8),
+            affection:0,loverId:0,seduced:false,seduceAt:-1});
+        }
+        if(!L.pregnant)continue;
+        const parent=byId(g,L.pregnant.parentId);
+        if(!parent||parent.sex&&parent.death!=null){L.pregnant=null;continue;}
+        if(g.t<L.pregnant.dueT)continue;
+        const sex=random(g,0,1),name=rv.surname+pick(g,bastardGiven[sex]);
+        const baby=makePerson(g,sex,rv.surname,parent.gen+1,0,[parent.id],true,false,[parent,{...L,traits:parent.traits}]);
+        const b={id:'b'+(w.nextBastard++),name,sex,bornT:g.t,parentId:parent.id,
+          otherId:L.id,otherName:L.name,face:baby.face,s:baby.s,genes:baby.genes,life:baby.life,
+          traits:baby.traits,apt:baby.apt,clout:L.role.includes('夫人')||L.role.includes('主母')?34:24,
+          actAt:-1,claimed:false,ascended:false};
+        if(parent.sex)parent.familyAt=Ming.stamp(g)+180;
+        rv.bastards.push(b);
+        L.pregnant=null;
+        const mother=parent.sex?parent:L,father=parent.sex?L:parent;
+        log(g,'宗族','暗脉诞子 · '+name,mother.name+'诞下一名'+(sex?'女':'男')+'婴，生父为'+father.name+'，由'+rv.title+'抚养。');
+        for(const u of baby._geneUpgrades||[]){
+          g.fame+=4;log(g,'宗族','暗脉升阶 · '+u.toName,name+'承袭双亲血脉，家声 +4。');
+        }
+      }
+      for(const b of rv.bastards){
+        if(b.personId)b.death=byId(g,b.personId).death;
+        else if(b.death==null){
+          const years=Math.floor((g.t-b.bornT)/4);
+          if(years>=b.life)b.death=g.t;
+          else if(years<=18&&(g.t-b.bornT)%4===0&&years>0){
+            for(const i of [0,1,5])Ming.addStat(b,i,2);
           }
         }
+        if(b.death!=null&&(b.ascended||b.regency)&&rv.status!=='annexed'){
+          b.ascended=false;b.regency=false;
+          rv.status='active';rv.tribute=0;rv.puppetName='';rv.headName=rv.heirName;
+          log(g,'宗族',b.name+'辞世',rv.title+'另立家主，贡银中止。');
+        }
+        if(b.regency&&g.t-b.bornT===72)log(g,'宗族',b.name+'成年','可在世家暗谋中结束摄政，选择亲政或放归。');
       }
       if(rv.status==='puppet'&&g.t%4===0&&random(g,1,100)<=40)g.fame+=1;
     }
+    syncKin(g);
     const ctrl=controlledRegions(g);
     if(ctrl.length>=2&&g.t%4===0)g.fame+=Math.min(3,Math.floor(ctrl.length/2));
   }
@@ -3735,11 +3906,11 @@ globalThis.World = (Ming => {
       const bribe=Math.min(160,Math.max(40,Math.floor(g.money*0.6)));
       const canBribe=g.money>=bribe;
       const cut=Math.min(w.soldiers,Math.max(60,Math.floor(w.soldiers*0.4)));
-      const forceOdds=w.soldiers>=300?clamp(38+Math.floor(h.s[1]*0.28+w.training*0.32),42,92):clamp(28+Math.floor(h.s[0]*0.3+h.s[5]*0.25),25,80);
+      const forceOdds=freeSoldiers(g)>=300?clamp(38+Math.floor(h.s[1]*0.28+w.training*0.32),42,92):clamp(28+Math.floor(h.s[0]*0.3+h.s[5]*0.25),25,80);
       const opt1=canBribe
         ?{...Ming.choice('厚贿裁兵以避诏狱',[0,0,0,-8],-bribe,-4),world:{soldiers:-cut,risk:-35}}
         :{...Ming.choice('尽数裁撤私兵谢罪',[0,0,0,-10],0,-6),world:{soldiers:-Math.min(w.soldiers,Math.max(80,Math.floor(w.soldiers*0.65))),risk:-38}};
-      const opt2=w.soldiers>=300
+      const opt2=freeSoldiers(g)>=300
         ?{...Ming.choice('密陈精兵震慑言官',[0,2,0,4,0,2],0,8,forceOdds,'言官死谏不止，朝廷震怒，削职降阶。'),world:{risk:-18,failDemote:true}}
         :{...Ming.choice('上疏申辩称系乡勇',[2,0,0,-4],0,2,forceOdds,'辩词未获采信，朝廷下旨申斥贬官。'),world:{risk:-16,failDemote:true}};
       return {
@@ -3826,8 +3997,9 @@ globalThis.World = (Ming => {
   function rebalanceGarrisons(g){
     const w=init(g);
     let total=w.regions.reduce((s,r)=>s+r.garrison,0);
-    if(total<=w.soldiers)return;
-    let over=total-w.soldiers;
+    if(typeof Sea!=='undefined'&&escorts(g)>w.soldiers)Sea.limitEscorts(g,w.soldiers);
+    let over=total+escorts(g)-w.soldiers;
+    if(over<=0)return;
     for(const reg of w.regions){
       if(!over)break;
       const take=Math.min(reg.garrison,over);
@@ -3854,8 +4026,8 @@ globalThis.World = (Ming => {
 
   function dismiss(g,count){
     if(g.end||g.event)return '请先处理当前事件。';
-    const w=init(g),n=Math.min(count,w.soldiers);
-    if(n<=0)return '当前并无私兵可遣散。';
+    const w=init(g),n=Math.min(count,freeSoldiers(g));
+    if(n<=0)return '只能遣散机动私兵，请先撤防或等待护航归队。';
     w.soldiers-=n;
     rebalanceGarrisons(g);
     const drop=Math.max(2,Math.round(n/10));
@@ -3867,7 +4039,7 @@ globalThis.World = (Ming => {
   function drill(g){
     if(g.end||g.event)return '请先处理当前事件。';
     const w=init(g);
-    if(w.soldiers<20)return '至少需有 20 名私兵方可开营操练。';
+    if(freeSoldiers(g)<20)return '至少需有 20 名私兵方可开营操练。';
     if(w.drillAt===g.t)return '本季已操练过私兵，来季再行演武。';
     const cost=24;
     if(g.money<cost)return '家银不足，操练需 '+cost+' 两。';
@@ -3901,7 +4073,7 @@ globalThis.World = (Ming => {
     if(g.end||g.event)return '请先处理当前事件。';
     const w=init(g);
     if(w.donateAt===g.t)return '本季已报效过朝廷。';
-    if(w.soldiers>=50){
+    if(freeSoldiers(g)>=50){
       w.soldiers-=50;rebalanceGarrisons(g);w.donateAt=g.t;
       w.risk=clamp(w.risk-24,0,100);g.fame+=6;
       log(g,'仕途','献兵报效','将 50 名私兵编入边军卫所，朝廷嘉许，家声 +6，风险度 -24。');
@@ -3939,11 +4111,11 @@ globalThis.World = (Ming => {
     const rv=reg.rivalId?rivalOf(g,reg.rivalId):null;
     const insider=rv&&rv.ladies.some(L=>L.seduced)?1:0;
     if(byForce){
-      if(w.soldiers<50)return '派兵震慑至少需拥有 50 名私兵。';
+      if(freeSoldiers(g)<50)return '派兵震慑至少需有机动兵力 50 名私兵。';
       const cost=28;
       if(g.money<cost)return '军费不足，需 '+cost+' 两。';
       g.money-=cost;reg.actAt=g.t;
-      const gain=clamp(14+Math.floor(w.soldiers/45)+Math.floor(w.training/14)+Math.floor(p.s[1]/25)+(insider?6:0),14,32);
+      const gain=clamp(14+Math.floor(freeSoldiers(g)/45)+Math.floor(w.training/14)+Math.floor(p.s[1]/25)+(insider?6:0),14,32);
       const wasCtrl=reg.player>=50;
       reg.player=clamp(reg.player+gain,0,100);
       if(reg.rivalCtrl>0)reg.rivalCtrl=clamp(reg.rivalCtrl-Math.round(gain*0.85),0,100);
@@ -3999,7 +4171,7 @@ globalThis.World = (Ming => {
     const w=init(g),rv=rivalOf(g,rivalId);
     if(!rv||rv.status!=='active')return '该敌族已无需勾引。';
     const L=rv.ladies.find(x=>x.id===ladyId);
-    if(!L)return '未找到目标人物。';
+    if(!L||L.age<18)return '未找到成年目标人物。';
     if(L.seduced)return L.name+'早已暗中归心。';
     if(L.seduceAt===g.t)return '本季已密会过'+L.name+'，切忌操之过急以免露馅。';
     const agent=pickAgent(g,agentId);
@@ -4037,13 +4209,16 @@ globalThis.World = (Ming => {
     if(L.pregnant)return '对方已有身孕，预计 '+(L.pregnant.dueT-g.t)+' 季后暗中诞子。';
     if(rv.bastards.length>=2)return rv.title+'府中已有两位暗脉私生子，不宜再冒险。';
     const agent=pickAgent(g,agentId||L.loverId);
-    if(!agent||agent.sex===L.sex)return '请选择异性成年族人。';
+    if(!agent||agent.id!==L.loverId||agent.sex===L.sex||L.age<18)return '请由原先结缘的成年族人赴约。';
+    if((agent.sex?age(g,agent):L.age)>45)return '女方已过生育年龄。';
+    if(agent.sex&&(expecting(g,agent)||g.expect.some(e=>e.parents.includes(agent.id))))return '本人已有身孕。';
+    if(rv.ladies.filter(l=>l.pregnant).length+rv.bastards.length>=2)return '本府已有两位在册或待产子女。';
     const cost=22;
     if(g.money<cost)return '买通心腹稳婆需 '+cost+' 两。';
     g.money-=cost;L.seduceAt=g.t;
     const odds=clamp(68+Math.floor((agent.s[2]+L.s[2])*0.12)+(geneTier(agent,'vital')===3?15:0),60,96);
     if(random(g,1,100)<=odds){
-      L.pregnant={dueT:g.t+3,fatherId:agent.id};
+      L.pregnant={dueT:g.t+3,parentId:agent.id};
       log(g,'宗族','暗结珠胎',agent.name+'与'+rv.title+'的'+L.name+'暗度陈仓，已怀上'+g.house+'氏骨血，预计三季后诞子！');
       return '暗结珠胎成功！三季后将在'+rv.title+'府中诞下私生子。';
     }
@@ -4056,14 +4231,14 @@ globalThis.World = (Ming => {
     const w=init(g),rv=rivalOf(g,rivalId);
     if(!rv||rv.status!=='active')return '该族已完成易主。';
     const b=rv.bastards.find(x=>x.id===bastardId);
-    if(!b||b.ascended)return '未找到该私生子。';
+    if(!b||b.ascended||b.death!=null)return '未找到该私生子。';
     if(b.actAt===g.t)return '本季已为'+b.name+'运作过，须防打草惊蛇。';
     const cost=sabotage?45:32;
     if(g.money<cost)return '家银不足，需 '+cost+' 两。';
     const h=byId(g,g.head);
     g.money-=cost;b.actAt=g.t;
     if(sabotage){
-      const hit=clamp(18+Math.floor(h.s[0]/12)+Math.floor(w.soldiers/120),18,36);
+      const hit=clamp(18+Math.floor(h.s[0]/12)+Math.floor(freeSoldiers(g)/120),18,36);
       rv.heirStrength=clamp(rv.heirStrength-hit,0,100);
       b.clout=clamp(b.clout+10,0,100);
       rv.hostility=clamp(rv.hostility+6,0,100);
@@ -4072,7 +4247,7 @@ globalThis.World = (Ming => {
       log(g,'宗族','离间敌族嫡嗣','暗中散播'+rv.title+'原嫡嗣'+rv.heirName+'失德流言，嫡嗣稳固度 -'+hit+'，私生子'+b.name+'声望 +10。');
       return '离间奏效！敌族原嫡嗣稳固度 -'+hit+'，'+b.name+'声望 +10'+(addRisk?'，风险 +'+addRisk:'')+'。';
     }
-    const motherSeduced=rv.ladies.some(L=>L.id===b.motherId&&L.seduced);
+    const motherSeduced=rv.ladies.some(L=>L.id===b.otherId&&L.seduced);
     const inc=clamp(18+Math.floor(h.s[5]/14)+(motherSeduced?8:0),18,34);
     b.clout=clamp(b.clout+inc,0,100);
     rv.heirStrength=clamp(rv.heirStrength-8,0,100);
@@ -4082,8 +4257,8 @@ globalThis.World = (Ming => {
 
   function usurpOdds(g,rv,b,useArmy=false){
     const w=init(g),h=byId(g,g.head);
-    const motherSeduced=rv.ladies.some(L=>L.id===b.motherId&&L.seduced);
-    const armyBonus=useArmy&&w.soldiers>=120?Math.min(28,16+Math.floor(w.training/8)):0;
+    const motherSeduced=rv.ladies.some(L=>L.id===b.otherId&&L.seduced);
+    const armyBonus=useArmy&&freeSoldiers(g)>=120?Math.min(28,16+Math.floor(w.training/8)):0;
     return clamp(Math.floor(22+b.clout*0.55+(100-rv.heirStrength)*0.35+(motherSeduced?12:0)+h.s[0]*0.12-rv.hostility*0.14+armyBonus),15,98);
   }
 
@@ -4092,26 +4267,26 @@ globalThis.World = (Ming => {
     const w=init(g),rv=rivalOf(g,rivalId);
     if(!rv||rv.status!=='active')return '该族早已在掌控之中。';
     const b=rv.bastards.find(x=>x.id===bastardId);
-    if(!b||b.ascended)return '未找到可推上位的私生子。';
+    if(!b||b.ascended||b.death!=null)return '未找到可推上位的私生子。';
+    if(rv.bastards.some(q=>q!==b&&q.regency))return '府中已有摄政继承人。';
+    if(b.regency){
+      if(!grown(g,b))return '族老摄政至年满十八。';
+      return install(g,rv,b);
+    }
     if(b.clout<50)return b.name+'在敌族中支持度不足 50，请先「暗中造势」或「离间嫡嗣」。';
-    if(useArmy&&w.soldiers<120)return '私兵护驾夺位至少需拥有 120 名私兵。';
+    if(useArmy&&freeSoldiers(g)<120)return '私兵护驾夺位至少需有机动兵力 120 名私兵。';
     const cost=75;
     if(g.money<cost)return '买通族老与安排夺位需 '+cost+' 两。';
     g.money-=cost;
     const odds=usurpOdds(g,rv,b,useArmy);
     if(useArmy&&!g.court)w.risk=clamp(w.risk+10,0,100);
     if(random(g,1,100)<=odds){
-      b.ascended=true;
-      rv.status='puppet';
-      rv.headName=b.name;
-      rv.puppetName=b.name;
-      rv.hostility=0;
-      rv.tribute=26+Math.round(rv.power*0.35);
-      const reg=regionOf(g,rv.region);
-      if(reg){reg.player=Math.max(reg.player,72);reg.rivalCtrl=Math.min(reg.rivalCtrl,18);}
-      g.fame+=16;
-      log(g,'宗族','推私生子上位 · '+rv.title+'易主','暗脉私生子'+b.name+(useArmy?'在私兵暗助下':'借族老拥戴')+'一举登顶'+rv.title+'家主！该族暗中归附'+g.house+'氏，每季进贡 '+rv.tribute+' 两，'+regionName(rv.region)+'尽入我族势力范围！家声 +16。');
-      return '大功告成！私生子'+b.name+'已登上'+rv.title+'家主之位，每季贡银 '+rv.tribute+' 两！';
+      if(!grown(g,b)){
+        b.regency=true;rv.headName='族老摄政';rv.tribute=0;
+        log(g,'宗族',b.name+'受拥立','未满十八，由族老摄政，成年前无贡银。');
+        return '拥立成功，族老摄政至十八岁，暂不进贡。';
+      }
+      return install(g,rv,b);
     }
     b.clout=clamp(b.clout-20,10,100);
     rv.hostility=clamp(rv.hostility+16,0,100);
@@ -4121,6 +4296,23 @@ globalThis.World = (Ming => {
     return '夺位失手，风波暂起（支持度 -20，敌意 +16），重整旗鼓后可再谋。';
   }
 
+  function install(g,rv,b){
+    b.regency=false;b.ascended=true;
+    rv.status='puppet';rv.headName=rv.puppetName=b.name;
+    rv.hostility=0;rv.tribute=26+Math.round(rv.power*.35);
+    const reg=regionOf(g,rv.region);
+    if(reg){reg.player=Math.max(reg.player,72);reg.rivalCtrl=Math.min(reg.rivalCtrl,18);}
+    g.fame+=16;
+    log(g,'宗族',b.name+'亲政',rv.title+'归附，每季贡银 '+rv.tribute+' 两，家声 +16。');
+    return b.name+'亲政，每季贡银 '+rv.tribute+' 两。';
+  }
+  function releaseRegent(g,id,kid){
+    const rv=rivalOf(g,id),b=rv?.bastards.find(q=>q.id===kid);
+    if(g.event||g.end||!b?.regency||!grown(g,b))return '尚未成年。';
+    b.regency=false;b.independent=true;rv.status='independent';rv.headName=b.name;g.fame+=20;
+    log(g,'宗族',b.name+'自立门户','两家平等往来，不收贡银，家声 +20。');
+    return '尊其自立，家声 +20。';
+  }
   function claimBastard(g,rivalId,bastardId){
     if(g.end||g.event)return '请先处理当前事件。';
     const rv=rivalOf(g,rivalId);
@@ -4128,10 +4320,14 @@ globalThis.World = (Ming => {
     const b=rv.bastards.find(x=>x.id===bastardId);
     if(!b)return '未找到该私生子。';
     if(b.claimed)return b.name+'已认祖归宗入谱。';
-    const parent=byId(g,b.fatherId)||byId(g,g.head);
-    const years=Math.max(0,Math.floor((g.t-b.bornT)/4));
+    if(b.death!=null)return '此人已故。';
+    const parent=byId(g,b.parentId);
+    if(!parent)return '找不到本族血亲。';
     const givenPart=b.name.slice(rv.surname.length);
-    const p=makePerson(g,b.sex,g.house,parent.gen+1,years,[parent.id],false,false,[parent]);
+    const p={id:g.next++,name:b.name,kin:true,sex:b.sex,parents:[parent.id],gen:parent.gen+1,
+      born:b.bornT,bornDay:0,surnameLen:rv.surname.length,life:b.life,death:null,rank:[0,0],fails:[0,0],
+      mate:0,pref:b.s[0]>=b.s[1]?0:1,adopt:false,traits:b.traits||parent.traits.slice(),apt:b.apt||parent.apt.slice()};
+    if(parent.side)p.side=parent.side;
     let full=g.house+givenPart;
     if(!alive(g).some(q=>q.name===full)){p.name=full;p.surnameLen=g.house.length;}
     p.born=b.bornT;p.face=b.face;
@@ -4140,7 +4336,9 @@ globalThis.World = (Ming => {
     p.bastard=true;
     delete p._geneUpgrades;
     g.people.push(p);
-    b.claimed=true;
+    b.claimed=true;b.personId=p.id;
+    if(b.regency){b.regency=false;b.clout=0;rv.headName=rv.heirName;}
+    syncKin(g);
     log(g,'宗族','私生子认祖归宗',rv.title+'暗脉所出之子'+b.name+'改回'+g.house+'姓，更名'+p.name+'正式录入'+g.house+'氏族谱！');
     return p.name+'已认祖归宗，可切换至「宗族世系」查看圆形头像并亲自培养！';
   }
@@ -4233,21 +4431,23 @@ globalThis.World = (Ming => {
     const seaRoutesSvg=typeof Sea!=='undefined'?Sea.ROUTES.map(r=>{
       const [sx,sy]=portXY[r.port]||[732,494];
       const mx=Math.round((sx+r.x)/2+26),my=Math.round((sy+r.y)/2-14);
-      const hasFleet=voyages.some(vo=>vo.route===r.id);
+      const fleet=voyages.filter(vo=>vo.route===r.id),hasFleet=fleet.length>0;
+      const left=hasFleet?Math.min(...fleet.map(vo=>vo.dueDay-Ming.stamp(g))):0;
       return `<g class="wm-searoute" opacity="${hasFleet?1:seaOpacity}">
         <path d="M${sx},${sy} Q${mx},${my} ${r.x},${r.y}" fill="none" stroke="${hasFleet?'#b63726':'#2d6c6d'}" stroke-width="${hasFleet?2.6:1.4}" stroke-dasharray="5 4"/>
         <circle cx="${r.x}" cy="${r.y}" r="${hasFleet?4.5:3.2}" fill="${hasFleet?'#b63726':'#2d6c6d'}" stroke="#fff8e3" stroke-width="1"/>
-        <text x="${r.x}" y="${r.y+13}" text-anchor="middle" class="wm-port-lbl">${r.name.split(' · ')[0]}</text>
+        <text x="${r.x}" y="${r.y+13}" text-anchor="middle" class="wm-port-lbl">${r.name.split(' · ')[0]}${hasFleet?' · '+left+'天':''}</text>
         ${hasFleet?`<g transform="translate(${mx-11},${my-13})"><path d="M2,11 L20,11 L17,15 L5,15 Z" fill="#7c4724"/><path d="M11,1 L11,11 M11,2 L19,8 L11,9 Z M10,4 L4,9 L10,10 Z" fill="#fff3d2" stroke="#8a4b22" stroke-width="0.9"/></g>`:''}
       </g>`;
     }).join(''):'';
 
     const ctrlN=controlledRegions(g).length;
-    const zoom=clamp(v.zoom||1,1,2.2);
+    const zoom=clamp(v.zoom||1,1,3);
     const camStyle=`width:${Math.round(zoom*100)}%`;
 
     return `<div class="wm-wrap">
       <div class="wm-toolbar">
+        <select id="wm-select" aria-label="按名称选择省镇">${REGIONS.map(d=>`<option value="${d.id}" ${d.id===selectedId?'selected':''}>${d.prov} · ${d.name}</option>`).join('')}</select>
         <div class="wm-lenses" role="group" aria-label="舆图图层">
           ${[['realm','势力版图'],['trade','海贸商路'],['military','军防风险']].map(([k,lbl])=>`<button type="button" data-act="world:lens:${k}" class="${lens===k?'on':''}">${lbl}</button>`).join('')}
         </div>
@@ -4259,7 +4459,7 @@ globalThis.World = (Ming => {
           <span class="wm-zoom-grp">
             <button type="button" data-act="world:zoom:-" aria-label="缩小地图"${zoom<=1?' disabled':''}>−</button>
             <b>${Math.round(zoom*100)}%</b>
-            <button type="button" data-act="world:zoom:+" aria-label="放大地图"${zoom>=2.2?' disabled':''}>＋</button>
+            <button type="button" data-act="world:zoom:+" aria-label="放大地图"${zoom>=3?' disabled':''}>＋</button>
           </span>
         </div>
       </div>
@@ -4459,12 +4659,13 @@ globalThis.World = (Ming => {
 
     const summary=`<div class="wm-kpi">
       <div><span>掌控省镇</span><b>${ctrlCount} / ${REGIONS.length} 省镇</b><small>每季地盘贡银 +${income(g)} 两</small></div>
-      <div><span>家族私兵</span><b>${w.soldiers} / ${cap} 人</b><small>操练 ${w.training} · 军饷 −${upkeep(g)} 两/季</small></div>
+      <div><span>家族私兵</span><b>${w.soldiers} / ${cap} 人</b><small>机动 ${free} · 护航 ${escorts(g)} · 操练 ${w.training} · 军饷 −${upkeep(g)} 两/季</small></div>
       <div class="wm-risk-${risk.cls}"><span>朝廷风险度</span><b>${w.risk} / 100 · ${risk.label}</b><small>${g.court?'皇室禁军无猜忌':'每季变化 '+sign(rd)+' · 容忍 '+safe+' 人'}</small></div>
       <div><span>大明声势</span><b>${puppets(g).length} 傀儡 / ${w.rivals.filter(r=>r.status==='annexed').length} 吞并</b><small>${btn('clanSub:intrigue','前往「族谱·世家暗谋」 →','plainLink wm-jump-link')}</small></div>
     </div>`;
 
-    const regionCard=`<section class="wm-card wm-region-box">
+    const regionCard=`<section class="wm-card wm-region-box${v.drawer?' wm-drawer':''}">
+      ${v.drawer?btn('world:fold','收起省镇 ×','wm-fold'):''}
       <div class="wm-card-head">
         <div><h3>${def.prov} · ${def.name} <small>${def.alias}</small></h3>
           <span class="wm-pill ${isCtrl?'is-mine':rv&&rv.status==='active'?'is-enemy':''}">${rv&&rv.status==='puppet'?'暗脉掌控 · '+rv.title:isCtrl?g.house+'氏掌控':rv&&rv.status==='active'?rv.title+'盘踞':'朝廷管辖'}</span>
@@ -4478,10 +4679,10 @@ globalThis.World = (Ming => {
         <div><span>${g.house}氏影响力 <b>${reg.player}%</b></span><i class="wm-bar"><b style="width:${reg.player}%;background:#215d55"></b></i></div>
         ${rv?`<div><span>${rv.title}影响力 <b>${reg.rivalCtrl}%</b></span><i class="wm-bar"><b style="width:${reg.rivalCtrl}%;background:${rv.color}"></b></i></div>`:''}
       </div>
-      <p class="wm-perk"><b>掌控收益（需达 50%）</b>：每季地盘进账 +${def.income} 两 · ${def.bonusText}${isCtrl?' <strong class="wm-active-tag">已生效</strong>':'（未掌控）'}</p>
+      <p class="wm-perk"><b>掌控收益${isCtrl?'':'（还差 '+(50-reg.player)+'%）'}</b>：每季地盘进账 +${def.income} 两 · ${def.bonusText}${isCtrl?' <strong class="wm-active-tag">已生效</strong>':'（未掌控）'}</p>
       <div class="wm-actions">
         ${btn('world:expand:'+reg.id,'商脉经略（'+expandCost+'两）','solid',reg.actAt===g.t||reg.player>=100||g.money<expandCost?'disabled':'')}
-        ${btn('world:force:'+reg.id,'私兵震慑（28两 · 风险+5）','redBtn',reg.actAt===g.t||reg.player>=100||w.soldiers<50||g.money<28?'disabled':'')}
+        ${btn('world:force:'+reg.id,'私兵震慑（28两 · 风险+5）','redBtn',reg.actAt===g.t||reg.player>=100||freeSoldiers(g)<50||g.money<28?'disabled':'')}
       </div>
       <div class="wm-garrison">
         <span>当地驻防私兵：<b>${reg.garrison} 人</b>（机动可用 ${free} 人，驻兵每季自动稳固势力）</span>
@@ -4502,11 +4703,11 @@ globalThis.World = (Ming => {
       <div class="wm-army-grid">
         ${btn('world:recruit:30','招募 30 私兵<small>36 两 · 涨风险</small>','solid',w.soldiers>=cap||g.money<36?'disabled':'')}
         ${btn('world:recruit:100','招募 100 私兵<small>120 两 · 大涨风险</small>','solid',w.soldiers>=cap||g.money<120?'disabled':'')}
-        ${btn('world:dismiss:30','遣散 30 私兵<small>降风险 −3</small>','light',w.soldiers<=0?'disabled':'')}
-        ${btn('world:dismiss:100','遣散 100 私兵<small>降风险 −10</small>','light',w.soldiers<=0?'disabled':'')}
-        ${btn('world:drill:0','督练私兵<small>24 两 · 操练提升</small>','light',w.soldiers<20||w.drillAt===g.t||g.money<24?'disabled':'')}
+        ${btn('world:dismiss:30','遣散 30 私兵<small>降风险 −3</small>','light',free<=0?'disabled':'')}
+        ${btn('world:dismiss:100','遣散 100 私兵<small>降风险 −10</small>','light',free<=0?'disabled':'')}
+        ${btn('world:drill:0','督练私兵<small>24 两 · 操练提升</small>','light',freeSoldiers(g)<20||w.drillAt===g.t||g.money<24?'disabled':'')}
         ${btn('world:appease:0','打点厂卫<small>'+bribeCost+' 两 · 降风险</small>','light',w.risk<=0||w.bribeAt===g.t||g.money<bribeCost?'disabled':'')}
-        ${btn('world:donate:0',w.soldiers>=50?'献兵 50 报效<small>家声+6 · 风险−24</small>':'捐饷 70 两报效<small>家声+4 · 风险−16</small>','light',w.donateAt===g.t||(w.soldiers<50&&g.money<70)?'disabled':'')}
+        ${btn('world:donate:0',freeSoldiers(g)>=50?'献兵 50 报效<small>家声+6 · 风险−24</small>':'捐饷 70 两报效<small>家声+4 · 风险−16</small>','light',w.donateAt===g.t||(freeSoldiers(g)<50&&g.money<70)?'disabled':'')}
       </div>
       <p class="muted wm-army-note">私兵每季耗银 0.16 两/人，可助武试晋升（至多 +12%）、震慑夺地、协助私生子夺位。超过朝廷容忍上限（当前 ${safe} 人）将按季累积风险，达 60 以上易触发锦衣暗访与诏狱风波。</p>
     </section>`;
@@ -4527,7 +4728,7 @@ globalThis.World = (Ming => {
     const rivalPicker=`<div class="wm-rival-tabs">${w.rivals.map(r=>{
       const d=regionDef(r.region);
       const tag=r.status==='puppet'?'暗脉傀儡':r.status==='annexed'?'已吞并':'敌意 '+r.hostility;
-      const ready=r.status==='active'&&r.bastards.some(b=>!b.ascended&&b.clout>=50);
+      const ready=r.status==='active'&&r.bastards.some(b=>canRule(g,b));
       return btn('world:rival:'+r.id,`<b>${r.title}${ready?' <em class="wm-dot"></em>':''}</b><small>${d?d.prov:''} · ${tag}</small>`,r.id===rv.id?'on':'');
     }).join('')}</div>`;
 
@@ -4536,7 +4737,7 @@ globalThis.World = (Ming => {
       <label>切换族人<select id="wm-agent-select" aria-label="选择执行勾引的成年族人">${adults.map(p=>`<option value="${p.id}" ${p.id===agent.id?'selected':''}>${p.name}（${p.sex?'女':'男'} · ${age(g,p)}岁 · 容${p.s[4]}/缘${p.s[5]}）</option>`).join('')}</select></label>
     </div>`:`<div class="hint">当前暂无成年族人，需满十八岁方可开展世家暗谋。</div>`;
 
-    const statusDesc=rv.status==='annexed'
+    const statusDesc=rv.status==='independent'?'<p class="wm-victory-note">'+rv.headName+'自立门户，两家互不纳贡。</p>':rv.status==='annexed'
       ?`<p class="wm-victory-note">该族已被我族彻底吞并，${regDef.prov}·${regDef.name}尽入版图。</p>`
       :rv.status==='puppet'
       ?`<div class="wm-puppet-box"><p><b>暗脉执掌</b>：私生子 <strong>${rv.puppetName}</strong> 已登上${rv.title}家主之位！每季秘密进贡 <b>${rv.tribute} 两</b>。</p>
@@ -4560,7 +4761,7 @@ globalThis.World = (Ming => {
         const sameSex=agent&&agent.sex===L.sex;
         const odds=agent?seduceOdds(g,rv,L,agent):0;
         const actBtn=L.pregnant
-          ?`<span class="wm-preg-tag">暗怀珠胎 · 余 ${Math.max(1,L.pregnant.dueT-g.t)} 季诞子</span>`
+          ?`<span class="wm-preg-tag">两府待产 · 余 ${Math.max(1,L.pregnant.dueT-g.t)} 季诞子</span>`
           :L.seduced
           ?btn('world:tryst:'+rv.id+':'+L.id,'暗结珠胎（22两）','redBtn',!agent||sameSex||g.money<22||rv.bastards.length>=2?'disabled':'')
           :btn('world:seduce:'+rv.id+':'+L.id,'勾引暗会（18两 · '+odds+'%）','solid',!agent||sameSex||L.seduceAt===g.t||g.money<18?'disabled':'');
@@ -4577,25 +4778,25 @@ globalThis.World = (Ming => {
         </article>`;
       }).join('')}</div>`:'';
 
-    const bastardCards=`<h4 class="wm-subhead">暗脉私生子与推上位谋划 <small>支持度满 50 可推上位执掌敌族，或一键认祖归宗纳入「宗族世系」族谱树</small></h4>
+    const bastardCards=`<h4 class="wm-subhead">暗脉私生子与推上位谋划 <small>支持度满 50 可拥立，未满十八由族老摄政，不收贡银。归宗可结束摄政。</small></h4>
       ${rv.bastards.length?`<div class="wm-bastards">${rv.bastards.map(b=>{
         const bAge=Math.max(0,Math.floor((g.t-b.bornT)/4));
-        const father=byId(g,b.fatherId);
+        const parent=byId(g,b.parentId),adult=grown(g,b);
         const genesHtml=(b.genes||[]).map(x=>{const gi=geneInfo(x);return `<span class="gene-tag tier-${gi.tier}" title="${gi.desc}">${gi.name}（${chinese(gi.chain)}代）</span>`;}).join('');
         const uOdds=usurpOdds(g,rv,b,false),fOdds=usurpOdds(g,rv,b,true);
         return `<article class="wm-bastard${b.ascended?' is-ascended':''}">
           <div class="wm-b-head">
-            <div><strong>${b.name}</strong> <span class="mark">${b.ascended?'已登家主位':'潜伏敌府'}</span>${b.claimed?' <span class="mark">已入本谱</span>':''}</div>
-            <small>${bAge} 岁 · 生母 ${b.motherName} · 本族血亲 ${father?father.name:'先人'}</small>
+            <div><strong>${b.name}</strong> <span class="mark">${b.death!=null?'已故':b.independent?'自立':b.ascended?'已登家主位':b.regency?'族老摄政':b.claimed?'本族抚养':'潜伏敌府'}</span>${b.claimed?' <span class="mark">已入本谱</span>':''}</div>
+            <small>${bAge} 岁 · 生母 ${b.motherName} · 生父 ${b.fatherName} · 本族血亲 ${parent?.name||'先人'}</small>
           </div>
           ${genesHtml?`<div class="wm-genes">${genesHtml}</div>`:'<small class="muted">无显性血脉特质</small>'}
-          ${!b.ascended&&rv.status==='active'?`
+          ${b.death!=null?'':b.regency?`<div class="wm-b-actions">${adult?btn('world:usurp:'+rv.id+':'+b.id,'亲政收贡','solid')+btn('world:release:'+rv.id+':'+b.id,'尊其自立 · 家声 +20','light'):'成年后方可亲政'}${!b.claimed?btn('world:claim:'+rv.id+':'+b.id,'归宗并放弃摄政','light'):''}</div>`:!b.ascended&&rv.status==='active'?`
           <div class="wm-aff"><span>敌族支持度 <b>${b.clout}/100</b>（原嫡嗣稳固 ${rv.heirStrength}%）</span><i class="wm-bar"><b style="width:${b.clout}%;background:#215d55"></b></i></div>
           <div class="wm-b-actions">
             ${btn('world:boost:'+rv.id+':'+b.id,'暗中造势（32两）','light',b.actAt===g.t||g.money<32?'disabled':'')}
             ${btn('world:sabotage:'+rv.id+':'+b.id,'离间嫡嗣（45两 · 风险+4）','light',b.actAt===g.t||g.money<45?'disabled':'')}
-            ${btn('world:usurp:'+rv.id+':'+b.id,'推上位（75两 · '+uOdds+'%）','solid',b.clout<50||g.money<75?'disabled':'')}
-            ${btn('world:usurpForce:'+rv.id+':'+b.id,'私兵助威上位（'+fOdds+'% · 风险+10）','redBtn',b.clout<50||w.soldiers<120||g.money<75?'disabled':'')}
+            ${btn('world:usurp:'+rv.id+':'+b.id,(adult?'推上位':'拥立摄政')+'（75两 · '+uOdds+'%）','solid',b.clout<50||g.money<75?'disabled':'')}
+            ${btn('world:usurpForce:'+rv.id+':'+b.id,'私兵助威上位（'+fOdds+'% · 风险+10）','redBtn',b.clout<50||freeSoldiers(g)<120||g.money<75?'disabled':'')}
             ${!b.claimed?btn('world:claim:'+rv.id+':'+b.id,'认祖归宗入谱','light'):''}
           </div>`:`<div class="wm-b-actions">${!b.claimed?btn('world:claim:'+rv.id+':'+b.id,'同步录入本族族谱','light'):''}</div>`}
         </article>`;
@@ -4615,10 +4816,12 @@ globalThis.World = (Ming => {
     init(g);
     const v=viewOf(g);
     switch(cmd){
-      case 'region':v.region=a;return '';
+      case 'region':v.region=a;v.drawer=true;return '';
+      case 'fold':v.drawer=false;return '';
       case 'lens':v.lens=['realm','trade','military'].includes(a)?a:'realm';return '';
-      case 'zoom':v.zoom=clamp(Math.round(((v.zoom||1)+(a==='+'?0.4:-0.4))*10)/10,1,2.2);v.cam='';return '';
+      case 'zoom':v.zoom=clamp(Math.round(((v.zoom||1)+(a==='+'?0.4:-0.4))*10)/10,1,3);v.cam='';return '';
       case 'cam':
+        v.position=null;
         if(a==='all'){v.zoom=1;v.cam='all';}
         else{v.zoom=1.7;v.cam=a;}
         return '';
@@ -4640,6 +4843,7 @@ globalThis.World = (Ming => {
       case 'sabotage':return boostBastard(g,a,b,true);
       case 'usurp':return usurp(g,a,b,false);
       case 'usurpForce':return usurp(g,a,b,true);
+      case 'release':return releaseRegent(g,a,b);
       case 'claim':return claimBastard(g,a,b);
       case 'annex':return annexRival(g,a);
       default:return '';
@@ -4647,7 +4851,7 @@ globalThis.World = (Ming => {
   }
 
   return {REGIONS,regionName,init,maxSoldiers,safeSoldiers,freeSoldiers,upkeep,income,regionBonus,officeBonus,riskDelta,riskStage,
-    alerts,mapAlerts,intrigueAlerts,afterSeason,riskEvent,applyEvent,mapPanel,intriguePanel,handle,controlledRegions,puppets,cameraState};
+    migrate,expecting,syncKin,rebalanceGarrisons,alerts,mapAlerts,intrigueAlerts,afterSeason,riskEvent,applyEvent,mapPanel,intriguePanel,handle,controlledRegions,puppets,cameraState};
 })(typeof module!=='undefined'?require('./engine.js'):Ming);
 if(typeof module!=='undefined')module.exports=globalThis.World;
 
@@ -4683,10 +4887,39 @@ globalThis.Sea = (Ming => {
   }
 
   function init(g){
+    if(!g.sea)g.sea={ships:[],voyages:[],completed:0,nextId:1};
     const s=g.sea;
-    if(s&&Array.isArray(s.ships)&&Array.isArray(s.voyages))return s;
-    g.sea={ships:[],voyages:[],completed:0,totalProfit:0,nextId:1};
-    return g.sea;
+    if(s.ledger==null){
+      // 老版只记录顺利返港的总回款，不能将其当作净利。保留旧预计到港日。
+      s.legacyGross=s.totalProfit||0;
+      s.ledger=[];s.gross=0;s.totalProfit=0;s.repairs=0;
+      for(const v of s.voyages){
+        v.startDay=v.startT*90;v.dueDay=v.dueT*90;
+        v.cost=cargoCost(g,v.cargo);v.estimatedCost=true;
+      }
+    }
+    return s;
+  }
+  function valid(g){
+    if(!g.sea)return true;
+    const s=g.sea,n=Number.isSafeInteger;
+    if(!Array.isArray(s.ships)||!Array.isArray(s.voyages)||s.ships.length>5||!n(s.nextId))return false;
+    if(!s.ships.every(sh=>sh&&shipDef(sh.type)&&n(sh.id)&&typeof sh.name==='string'&&n(sh.trips))||
+      new Set(s.ships.map(sh=>sh.id)).size!==s.ships.length)return false;
+    if(s.ledger!=null&&(!Array.isArray(s.ledger)||s.ledger.length>8||!s.ledger.every(e=>e&&['name','port'].every(k=>typeof e[k]==='string')&&[e.day,e.gain,e.net,e.cost,e.repair].every(n))||
+      ![s.totalProfit,s.gross,s.repairs].every(n)))return false;
+    return new Set(s.voyages.map(v=>v.shipId)).size===s.voyages.length&&s.voyages.every(v=>
+      v&&s.ships.some(sh=>sh.id===v.shipId&&sh.type===v.shipType)&&routeDef(v.route)&&cargoDef(v.cargo)&&
+      [v.escort,v.expected,v.safeOdds].every(n)&&v.escort>=0&&v.escort<=60&&v.safeOdds>=0&&v.safeOdds<=100&&
+      (s.ledger==null?n(v.startT)&&n(v.dueT)&&v.dueT>g.t:
+        [v.startDay,v.dueDay,v.cost].every(n)&&v.startDay<=Ming.stamp(g)&&v.dueDay>Ming.stamp(g)&&v.cost>=0));
+  }
+  function nextStop(g,days){
+    return Math.min(days,...init(g).voyages.map(v=>v.dueDay-Ming.stamp(g)).filter(n=>n>0));
+  }
+  function returnDate(g,d){
+    const [year,season]=date(g,Math.floor(d/90));
+    return year+season+'第'+(d%90+1)+'日';
   }
 
   function policy(g){
@@ -4747,7 +4980,8 @@ globalThis.Sea = (Ming => {
     if(!rDef||!cDef)return '请选择航线与货物。';
     const w=typeof World!=='undefined'?World.init(g):null;
     const free=w?World.freeSoldiers(g):0;
-    const guard=Math.min(Math.max(0,escort||0),free);
+    if(![0,30,60].includes(escort)||escort>free)return '机动私兵不足，请重新选择护航人数。';
+    const guard=escort;
     const est=estimateVoyage(g,ship,routeId,cargoId,guard);
     if(g.money<est.cost)return '采买货本不足，需 '+est.cost+' 两。';
     g.money-=est.cost;
@@ -4755,48 +4989,56 @@ globalThis.Sea = (Ming => {
     s.voyages.push({
       id:s.nextId++,shipId:ship.id,shipName:ship.name,shipType:ship.type,
       route:routeId,cargo:cargoId,escort:guard,
-      startT:g.t,dueT:g.t+rDef.turns,
+      startDay:Ming.stamp(g),dueDay:Ming.stamp(g)+rDef.turns*90,cost:est.cost,
       expected:est.profit,safeOdds:est.safeOdds,eventDone:false
     });
     log(g,'家业','扬帆出海 · '+rDef.name,ship.name+'满载'+cDef.name+'（本银 '+est.cost+' 两'+(guard?'，私兵 '+guard+' 人护航':'')+'）启程前往'+rDef.name+'，预计 '+rDef.turns+' 季返港。'+(est.riskAdd?'海禁风险 +'+est.riskAdd+'。':''));
     return ship.name+'已启航前往'+rDef.name+'！'+(est.riskAdd?'（海禁风险 +'+est.riskAdd+'）':'');
   }
 
-  function afterSeason(g){
-    const s=init(g);
-    const done=s.voyages.filter(v=>g.t>=v.dueT);
-    s.voyages=s.voyages.filter(v=>g.t<v.dueT);
-    for(const v of done){
-      const ship=s.ships.find(x=>x.id===v.shipId);
-      const rDef=routeDef(v.route);
-      const ok=random(g,1,100)<=v.safeOdds;
-      if(ok){
-        const bonus=random(g,92,118)/100;
-        const gain=Math.round(v.expected*bonus);
-        g.money+=gain;
-        const rep=rDef.turns>=2?5:3;
-        g.fame+=rep;
-        s.completed++;s.totalProfit+=gain;
-        if(ship)ship.trips++;
-        let extra='';
-        if(v.route==='malacca'&&typeof World!=='undefined'&&random(g,1,100)<=45){
-          const w=World.init(g);w.training=clamp(w.training+6,0,100);
-          extra=' 顺带购回西洋火器，私兵操练 +6！';
-        }
-        log(g,'家业','海舶凯旋 · '+rDef.name,v.shipName+'平安返港，售货净回银 '+gain+' 两，家声 +'+rep+'。'+extra);
-      }else{
-        const salvage=Math.round(v.expected*0.35);
-        g.money+=salvage;
-        if(ship)ship.trips++;
-        log(g,'家业','海上风浪 · '+rDef.name,v.shipName+'返航途中遭台风与海盗骚扰，勉强保住部分货银 '+salvage+' 两脱险归港。');
+  // 强制裁军时按出航先后保留护航，不能靠裁军后再招募追补在途护卫。
+  function limitEscorts(g,available){
+    for(const v of init(g).voyages){
+      if(v.escort>available){
+        v.escort=available;
+        const ship=g.sea.ships.find(sh=>sh.id===v.shipId);
+        v.safeOdds=Math.min(v.safeOdds,estimateVoyage(g,ship,v.route,v.cargo,v.escort).safeOdds);
       }
+      available-=v.escort;
+    }
+  }
+  function arrive(g){
+    const s=init(g),now=Ming.stamp(g);
+    const done=s.voyages.filter(v=>now>=v.dueDay);
+    if(!done.length)return;
+    s.voyages=s.voyages.filter(v=>now<v.dueDay);
+    for(const v of done){
+      const ship=s.ships.find(x=>x.id===v.shipId),r=routeDef(v.route);
+      const ok=random(g,1,100)<=v.safeOdds;
+      // 失事残货按投入货本折价，不能按远洋售价获利。困难、现实追加修缮费。
+      const salvage=g.difficulty==='easy'?.85:.45;
+      const repair=!ok&&['hard','real'].includes(g.difficulty)?Math.round(shipDef(v.shipType).cost*.15):0;
+      const gain=Math.round(ok?v.expected*random(g,92,118)/100:v.cost*salvage);
+      const rep=ok?(r.turns>=2?5:3):0,net=gain-v.cost-repair;
+      g.money+=gain-repair;g.fame+=rep;
+      if(ship)ship.trips++;
+      s.completed++;s.gross+=gain;s.repairs+=repair;s.totalProfit+=net;
+      s.ledger.unshift({day:now,name:v.shipName,port:r.name,cost:v.cost,gain,repair,net,ok,estimated:!!v.estimatedCost});
+      s.ledger.length=Math.min(8,s.ledger.length);
+      let extra='';
+      if(ok&&v.route==='malacca'&&typeof World!=='undefined'&&random(g,1,100)<=45){
+        const w=World.init(g);w.training=clamp(w.training+6,0,100);
+        extra=' 购回西洋火器，私兵操练 +6。';
+      }
+      log(g,'家业',(ok?'海舶凯旋':'海上风浪')+' · '+r.name,
+        v.shipName+(ok?'平安返港，家声 +'+rep:'遇险保住残货')+'。货本 '+v.cost+' 两，回款 '+gain+' 两，修缮 '+repair+' 两，净利 '+sign(net)+' 两。'+extra);
     }
   }
 
   // 航行中途偶发海上奇遇（海盗截船 / 佛郎机黑市交易）
   function voyageEvent(g){
     const s=init(g);
-    const v=s.voyages.find(x=>!x.eventDone&&x.dueT>g.t);
+    const v=s.voyages.find(x=>!x.eventDone&&x.dueDay>Ming.stamp(g)&&Ming.stamp(g)-x.startDay>=45);
     if(!v||random(g,1,100)>32)return null;
     v.eventDone=true;
     const p=byId(g,g.head),rDef=routeDef(v.route);
@@ -4837,11 +5079,12 @@ globalThis.Sea = (Ming => {
     if(!idleShips.some(sh=>sh.id===v.shipId))v.shipId=idleShips[0]?.id||0;
     const selShip=idleShips.find(sh=>sh.id===v.shipId);
     const freeArmy=typeof World!=='undefined'?World.freeSoldiers(g):0;
+    if(v.escort>freeArmy)v.escort=0;
     const est=selShip?estimateVoyage(g,selShip,v.route,v.cargo,Math.min(v.escort,freeArmy)):null;
 
     const statusBar=`<div class="sea-banner ${pol.open?'is-open':''}">
       <div><b>${pol.label}</b><p>${pol.desc}</p></div>
-      <div class="sea-kpi"><span>船队 <b>${s.ships.length}/5</b></span><span>航行中 <b>${s.voyages.length}</b></span><span>累计海利 <b>${s.totalProfit} 两</b></span></div>
+      <div class="sea-kpi"><span>船队 <b>${s.ships.length}/5</b></span><span>航行中 <b>${s.voyages.length}</b></span><span>回款 <b>${s.gross} 两</b></span><span>航次净利 <b>${sign(s.totalProfit)} 两</b></span></div>
     </div>`;
 
     const buildSection=`<h3 class="divider">船厂造舶（不耗回合）</h3>
@@ -4863,18 +5106,21 @@ globalThis.Sea = (Ming => {
         </div>
         ${est?`<div class="sea-summary">
           <div><span><b>${routeDef(v.route).name}</b>：${routeDef(v.route).desc}</span>
-          <small>货本 <b>${est.cost} 两</b> · 预计返银 <b>${est.profit} 两</b> · 平安率 <b>${est.safeOdds}%</b>${est.riskAdd?' · 海禁风险 <b>+'+est.riskAdd+'</b>':' · 合法无风险'}${est.ctrlPort?' · 已控母港收益+20%':''}</small></div>
+          <small>货本 <b>${est.cost} 两</b> · 预计返港 ${returnDate(g,Ming.stamp(g)+routeDef(v.route).turns*90)} · 预计返银 <b>${est.profit} 两</b> · 平安率 <b>${est.safeOdds}%</b>${est.riskAdd?' · 海禁风险 <b>+'+est.riskAdd+'</b>':' · 合法无风险'}${est.ctrlPort?' · 已控母港收益+20%':''}</small></div>
           ${btn('sea:go:'+selShip.id,'扬帆出海（'+est.cost+'两）','redBtn',g.money<est.cost?'disabled':'')}
         </div>`:'<p class="muted">当前船队均在海上航行，请推进季度等待回港结算。</p>'}
       </div>`:`<div class="hint">${icon('world')}<span>尚未拥有海船。先在下方船厂造一艘江南沙船或福船，即可满载丝茶瓷器下西洋，并在「舆图 → 海贸商路」中实时查看船队航迹！</span></div>`;
 
-    const activeSection=s.voyages.length?`<h3 class="divider">在航船队（推进季度自动返港）</h3>
+    const activeSection=s.voyages.length?`<h3 class="divider">在航船队（到期当日返港）</h3>
       <div class="sea-voyages">${s.voyages.map(vo=>{
         const r=routeDef(vo.route),c=cargoDef(vo.cargo);
-        return `<div class="sea-v-row"><div><strong>${vo.shipName} → ${r.name}</strong><small>载货：${c.name}${vo.escort?' · 私兵护航 '+vo.escort+' 人':''} · 预计返银 ${vo.expected} 两 · 平安率 ${vo.safeOdds}%</small></div><span class="wm-pill is-mine">余 ${Math.max(1,vo.dueT-g.t)} 季返港</span></div>`;
+        return `<div class="sea-v-row"><div><strong>${vo.shipName} → ${r.name}</strong><small>载货：${c.name}${vo.escort?' · 私兵护航 '+vo.escort+' 人':''} · 预计返银 ${vo.expected} 两 · 平安率 ${vo.safeOdds}%</small></div><span class="wm-pill is-mine">${returnDate(g,vo.dueDay)} · 余 ${vo.dueDay-Ming.stamp(g)} 天</span></div>`;
       }).join('')}</div>`:'';
 
-    return `<div class="sea-panel">${statusBar}${activeSection}${dispatchSection}${buildSection}</div>`;
+    const receipts=`<details class="voyage-book" ${s.ledger.length?'open':''}><summary>海贸账簿 · 最近八航</summary>
+      <p>净利按已返港航次的回款减去货本与修缮。造船、军饷与途中奇遇另记。遇险回收货本的 ${g.difficulty==='easy'?85:45}%${['hard','real'].includes(g.difficulty)?'，另付船价 15% 修缮':''}。${s.legacyGross?'旧账记载回款 '+s.legacyGross+' 两，不并入新账。':''}</p>
+      ${s.ledger.map(e=>`<div><b>${e.name} · ${e.port} · 净利 ${sign(e.net)} 两</b><small>${returnDate(g,e.day)}　${e.ok?'平安':'遇险'} · 货本${e.estimated?'约':''} ${e.cost} · 回款 ${e.gain} · 修缮 ${e.repair}</small></div>`).join('')}</details>`;
+    return `<div class="sea-panel">${statusBar}${activeSection}${dispatchSection}${receipts}${buildSection}</div>`;
   }
 
   function handle(g,cmd,arg){
@@ -4891,7 +5137,7 @@ globalThis.Sea = (Ming => {
     }
   }
 
-  return {SHIPS,CARGOS,ROUTES,init,policy,activeVoyages,afterSeason,voyageEvent,panel,handle};
+  return {SHIPS,CARGOS,ROUTES,init,policy,activeVoyages,valid,nextStop,limitEscorts,arrive,afterSeason:arrive,voyageEvent,panel,handle};
 })(typeof module!=='undefined'?require('./engine.js'):Ming);
 if(typeof module!=='undefined')module.exports=globalThis.Sea;
 
@@ -4967,7 +5213,7 @@ globalThis.Exam = (Ming => {
 
   function start(g,p){
     const step=Ming.nextRank(g,p,0);
-    if(!step||!step.ready||step.lv>2)return null;
+    if(g.event||g.end||p.id!==g.focus||!step||!step.ready||step.lv>2)return null;
     const seed=(g.seed^Math.imul(g.t+7,2654435761)^p.id*97)>>>0;
     const cIdx=seed%CLASSICS.length;
     const eIdx=((seed>>>8)+step.lv)%ESSAYS.length;
@@ -5034,22 +5280,17 @@ globalThis.Exam = (Ming => {
     const p=byId(g,s.personId);
     if(!p)return null;
     const styleCost=s.style?.cost||0;
-    if(styleCost){g.money=Math.max(0,g.money-styleCost);}
-    if(s.style?.risk&&typeof World!=='undefined'&&!g.court){
-      const w=World.init(g);w.risk=clamp(w.risk+s.style.risk,0,100);
-    }
+    if(g.money<s.cost+styleCost||g.event||g.end)return null;
     const finalScore=clamp(s.score+random(g,-4,6),30,115);
     const boostedOdds=clamp(Math.round(s.odds+(finalScore-72)*0.75),25,100);
-    // 手动推进考场结果，保持与 engine.js 晋升机制完全一致
-    g.route=0;
-    g.money-=s.cost;
-    p.examAt=Ming.stamp(g)+90;
-    const pass=random(g,1,100)<=boostedOdds;
     let honor='',honorBonus=0,triple=false;
-    if(pass){
-      p.rank[0]++;p.fails[0]=0;
-      g.fame+=s.rep+extraFame;
-      addStat(p,3,10);addStat(p,5,4);
+    const completed=Ming.sitExam(g,s,boostedOdds,pass=>{
+      if(s.style.risk&&typeof World!=='undefined'&&!g.court){
+        const w=World.init(g);w.risk=clamp(w.risk+s.style.risk,0,100);
+      }
+      s.result={pass,finalScore,boostedOdds};
+      if(!pass)return;
+      g.fame+=extraFame;
       p.honors??=[];
       if(s.lv===0&&finalScore>=86){honor='案首';honorBonus=5;}
       else if(s.lv===1&&finalScore>=88){honor='解元';honorBonus=10;}
@@ -5063,26 +5304,20 @@ globalThis.Exam = (Ming => {
         if(!p.honors.includes(honor))p.honors.push(honor);
         g.fame+=honorBonus;
         addStat(p,0,honor==='状元'?6:3);
-        if(honor==='状元'&&p.honors.includes('解元')){
+        if(honor==='状元'&&p.honors.includes('解元')&&p.honors.includes('案首')&&!p.honors.includes('三元及第')){
           triple=true;
           if(!p.honors.includes('三元及第'))p.honors.push('三元及第');
           g.fame+=30;
           // 三元及第绝世奇才，额外触发一次血脉觉醒/升阶！
           p.genes??=[];
-          const up=p.genes.find(x=>x.tier<3);
-          if(up){up.tier++;Ming.applyGeneBorn(p);}
-          else if(p.genes.length<2){p.genes.push({id:'genius',tier:2,chain:1});Ming.applyGeneBorn(p);}
+          Ming.awaken(p,p.genes.some(x=>x.id==='genius')?'martial':'genius',2);
         }
       }
       log(g,'仕途',p.name+s.exam+'高中'+(honor?' · '+honor:''),
         s.exam+'放榜！墨卷评定 '+finalScore+' 分，成功晋为「'+s.targetName+'」'+(honor?'，荣膺「'+honor+'」加家声 +'+honorBonus:'')+(triple?'！更成就大明稀世「三元及第」，名动天下、血脉跃升！':'。'));
-    }else{
-      p.fails[0]++;
-      addStat(p,0,4);addStat(p,3,-3);
-      log(g,'仕途',p.name+s.exam+'名落孙山','墨卷评定 '+finalScore+' 分，惜未中式。苦读获益智慧 +4，下次应试成功率提高 16%。');
-    }
-    // 推进一个时间步长的日常经济结算（按单日/步长不重复扣考费，只走时间）
-    active.result={pass,finalScore,boostedOdds,honor,honorBonus,triple};
+    });
+    if(!completed)return null;
+    Object.assign(s.result,{honor,honorBonus,triple});
     active.stage=3;
     return active.result;
   }
@@ -5093,14 +5328,14 @@ globalThis.Exam = (Ming => {
     const p=byId(g,s.personId);
     if(s.stage===0){
       return `<div class="ex-box">
-        <div class="ex-head"><b>${p.name} · 赴${s.exam}</b><span>晋升目标：${s.targetName} · 盘缠 ${s.cost} 两</span></div>
+        <div class="ex-head"><b>${p.name} · 赴${s.exam}</b><span>晋升目标：${s.targetName} · 盘缠 ${s.cost} 两 · 两种方式均耗时 ${g.unit} 天</span></div>
         ${s.grand?'<div class="ex-grand">适逢明代三年大比正科吉年！本届应试墨卷额外 +8 分</div>':''}
         <p>贡院号舍已备妥。请先选定本届应试风范，随后作答经义与明代策论两题定甲第名次（高分可夺<strong>${s.lv===0?'案首':s.lv===1?'解元':'状元 / 榜眼 / 探花'}</strong>！）。</p>
         <div class="choices">${STYLES.map(st=>{
           const lack=g.money<s.cost+st.cost;
           return btn('exam:style:'+st.id,`<strong>${st.name}${st.cost?' · 另需 '+st.cost+' 两':''}</strong><small>${st.desc}</small>`,'choice',lack?'disabled':'');
         }).join('')}</div>
-        <div class="row buttons">${btn('exam:quick','跳过笔试直接放榜（'+s.odds+'%）','light')}${btn('close','暂缓赴考','light')}</div>
+        <div class="row buttons">${btn('exam:quick','快捷应试（'+s.odds+'%）','light')}${btn('close','暂缓赴考','light')}</div>
       </div>`;
     }
     if(s.stage===1){
@@ -5662,22 +5897,50 @@ globalThis.SpecialEvents = (Ming => {
     }
   ];
 
-  function roll(g,p,key){
-    if(g.t<2||['office','love'].includes(key))return null;
-    // 1. 优先结算已到期的延迟伏笔事件（跨季因果爆发！）
+  function takeDue(g,p){
     const hooks=g.hooks||[];
-    const dueIdx=hooks.findIndex(h=>g.t>=h.dueT);
-    if(dueIdx>=0){
-      const hook=hooks.splice(dueIdx,1)[0];
-      const ev=resolveHook(g,p,hook);
+    while(hooks.length){
+      const i=hooks.reduce((best,h,j)=>h.dueT<hooks[best].dueT?j:best,0);
+      if(hooks[i].dueT>g.t)break;
+      const ev=resolveHook(g,p,hooks.splice(i,1)[0]);
       if(ev)return ev;
     }
+    return null;
+  }
+  // 沿用同一年代窗口和史册编号，新朝的诏令由在位君主裁定。
+  const council=[
+    ['鱼鳞图册','江南隐田积弊，户部请核田亩。','丈量田亩','减赋劝耕'],
+    ['南巡之议','江南连岁丰收，地方官奏请御驾南巡。','轻骑巡察','遣使访民'],
+    ['藩镇异动','江西有密疏告警，宗藩私募部曲。','水师戒备','派使安抚'],
+    ['宗庙议礼','礼部为新朝宗庙祀典争执不休。','亲定新仪','集议修典'],
+    ['方士进言','有方士进献金丹，太医院请先查明来历。','查禁妄言','拨资修医书'],
+    ['沿海告急','东南海商上书，请朝廷整饬海防。','扩充水师','筑垒安民'],
+    ['市舶新政','海贸早已开放，月港船舶日增，商户请求增设市舶司。','增设市舶司','减免港税'],
+    ['赋役新章','新朝财赋渐繁，户部建议简并杂役。','试行折银','宽限三年'],
+    ['辽东军报','边将急奏邻境有警，粮道漫长。','增兵固边','开仓济民'],
+    ['江南税议','织户联名请减机税，商路亟需疏通。','整顿税关','罢征杂税'],
+    ['内廷越权','内廷私发谕令，御史请清查。','收回印信','明定章程'],
+    ['北地旱灾','数府告旱，边军与郡县争相请粮。','调运军粮','开仓赈济']
+  ];
+  function imperialEvent(g,h){
+    const [title,story,a,b]=council[HISTORICAL.indexOf(h)];
+    return {id:g.court.ruler,kind:'大事',era:date(g)[0]+' · 御前',histId:h.id,title,story,opts:[
+      {...choice(a,[3,2,0,-2,0,1],0,8),state:[36000,-2]},
+      {...choice(b,[1,0,0,4,0,4],0,3),state:[-48000,6]}
+    ]};
+  }
+  function roll(g,p,key){
+    const due=takeDue(g,p);
+    if(due)return due;
+    if(g.t<2||['office','love'].includes(key))return null;
     const year=date(g)[2];
     const seenHist=g.seenHist||[];
     // 2. 符合当前明代年份的历史大事件
     const dueHist=HISTORICAL.filter(h=>!seenHist.includes(h.id)&&year>=h.minYear&&year<=h.maxYear);
     if(dueHist.length&&g.t-(g.lastEvent||0)>=2&&random(g,1,100)<=62){
-      const h=dueHist[0],built=h.build(g,p);
+      const h=dueHist[0];
+      if(g.court)return imperialEvent(g,h);
+      const built=h.build(g,p);
       return {id:p.id,kind:'大事',era:h.era,histId:h.id,title:built.title,story:built.story,opts:built.opts.slice(0,4)};
     }
     // 3. 多样化特殊事件（多幕链、破案推演、拍卖博弈、血脉试炼、家人互动）
@@ -5687,6 +5950,13 @@ globalThis.SpecialEvents = (Ming => {
       const list=pool.length?pool:SPECIAL.filter(s=>s.can(g,p));
       if(!list.length)return null;
       const s=pick(g,list),built=s.build(g,p);
+      if(s.id.startsWith('mystery_')){
+        // 顺序随本案掷骰一次，之后直接存入事件，读档不重新洗牌。
+        for(let i=built.opts.length-1;i>0;i--){
+          const j=random(g,0,i);
+          [built.opts[i],built.opts[j]]=[built.opts[j],built.opts[i]];
+        }
+      }
       return {id:p.id,kind:'大事',era:s.tag,specId:s.id,title:built.title,story:built.story,opts:built.opts.slice(0,4)};
     }
     return null;
@@ -5696,7 +5966,7 @@ globalThis.SpecialEvents = (Ming => {
     return {seen:(g.seenHist||[]).length,total:HISTORICAL.length};
   }
 
-  return {HISTORICAL,SPECIAL,roll,followup,stats};
+  return {HISTORICAL,SPECIAL,takeDue,roll,followup,stats};
 })(typeof module!=='undefined'?require('./engine.js'):Ming);
 if(typeof module!=='undefined')module.exports=globalThis.SpecialEvents;
 
@@ -6144,7 +6414,6 @@ function banner(){
  const g=game,h=M.byId(g,g.head), [year,season,y]=M.date(g),w=World.init(g),rs=World.riskStage(w.risk);
  const res=(tab,k,label,n,suffix)=>btn('tab:'+tab,gem(k)+`<span>${label}</span><strong>${short(n)}</strong>${suffix}`,'res'+(n>999||n%1?' longAmount':''),'title="'+label+' '+fmt(n)+suffix+'"');
  const armyChip=(w.soldiers>0||w.risk>0)?btn('tab:world',icon(w.risk>=60?'alert':'shield',15)+`私兵 ${w.soldiers} · 风险 ${w.risk}`,'res-risk '+rs.cls,'title="'+rs.label+'：'+rs.desc+'"'):'';
- const modsHtml=(g.mods||[]).length?`<div class="mod-strip">${g.mods.map(m=>`<span class="mod-pill${m.id==='famine'?' neg':''}" title="${m.desc}">✦ ${m.name} · 余${Math.max(1,m.until-g.t)}季</span>`).join('')}</div>`:'';
  return `<div class="banner">
  <div class="landscape${tab==='office'?' vista career'+game.route:tab==='world'?' vista career1':tab==='shop'?' vista town':''}"></div><div class="veil"></div>
  <div class="petals" aria-hidden="true">${Array.from({length:9},(_,i)=>`<i style="left:${37+i*7}%;animation-delay:-${i*2.7}s;animation-duration:${7+(i%4)*2.1}s"></i>`).join('')}</div>
@@ -6152,7 +6421,8 @@ function banner(){
  ${tab==='home'?btn('festival','<span class="sealSmall">'+(g.almanac.t===g.t?'赏':'游')+'</span><span>'+Seasons.names[g.t%4]+'</span>','festivalLink','title="四时绘卷 · 本季活动不消耗回合"'):''}
  <div class="house-name">${g.house}氏${({home:'家宅',office:'仕途',shop:'商号',clan:'族谱',world:'疆域',logs:'家史'})[tab]}<span class="chop">${g.endless?'无尽':h.gen===1?'初代':M.chinese(h.gen)+'代'}</span>${btn('difficulty',M.rule(g).name+icon('arrow',12),'levelChip','aria-label="切换难度，当前'+M.rule(g).name+'"')}</div>
  <div class="season" title="公元${y}年">${blossom()}<span>${year} · ${season}　${monthDay(g.t,g.day)}</span><span class="place"><em></em>${icon('pin',17)}${g.court?'京师':'应天府'}</span></div>
- <div class="resources${(short(M.cash(g))+short(g.fame)+family().length).length>11?' slim':''}">${res('shop','gold','家银',M.cash(g),'两')}<em></em>${res('office','fame','家声',g.fame,'')}<em></em>${res('clan','kin','族人',family().length,'人')}${armyChip}</div>${modsHtml}
+ <div class="resources${(short(M.cash(g))+short(g.fame)+family().length).length>11?' slim':''}">${res('shop','gold','家银',M.cash(g),'两')}<em></em>${res('office','fame','家声',g.fame,'')}<em></em>${res('clan','kin','族人',family().length,'人')}</div>
+   ${armyChip||g.mods?.length?`<div class="extra-res">${armyChip}${g.mods.length?btn('effects',g.mods.length>2?'时局 · '+g.mods.length+' 项':g.mods[0].name+(g.mods.length>1?' 等 2 项':'')+' ›','effects'):''}</div>`:''}
  </div></div>`;
 }
 function meters(p,inc){
@@ -6249,15 +6519,41 @@ function attachWorld(){
  if(tab==='world'){
   const vp=root.querySelector('#wm-viewport'),tip=root.querySelector('#wm-hover-tip');
   const cam=World.cameraState(game);
+  root.querySelector('#wm-select')?.addEventListener('change',e=>{
+   World.handle(game,'region',e.target.value);render(false);
+  });
   if(vp){
    const scrollToCam=()=>{
     const w=vp.scrollWidth-vp.clientWidth,h=vp.scrollHeight-vp.clientHeight;
+    if(cam.position){vp.scrollTo(cam.position.x,cam.position.y);return;}
     if(cam.cam==='jiangnan')vp.scrollTo(w*.74,h*.54);
     else if(cam.cam==='north')vp.scrollTo(w*.66,h*.14);
     else if(cam.cam==='sea')vp.scrollTo(w*.9,h*.72);
     else if(cam.cam==='all')vp.scrollTo(0,0);
    };
    requestAnimationFrame(scrollToCam);
+   vp.addEventListener('scroll',()=>{if(vp.isConnected)cam.position={x:vp.scrollLeft,y:vp.scrollTop};},{passive:true});
+   const stage=vp.querySelector('.wm-stage');
+   const distance=ts=>Math.hypot(ts[0].clientX-ts[1].clientX,ts[0].clientY-ts[1].clientY);
+   let pinch;
+   vp.addEventListener('touchstart',e=>{
+    if(e.touches.length!==2)return;
+    const box=vp.getBoundingClientRect(),[a,b]=e.touches;
+    const x=(a.clientX+b.clientX)/2-box.left,y=(a.clientY+b.clientY)/2-box.top;
+    pinch={dist:Math.max(1,distance(e.touches)),z:cam.zoom,x,y,left:vp.scrollLeft+x,top:vp.scrollTop+y};
+   },{passive:true});
+   vp.addEventListener('touchmove',e=>{
+    if(!pinch||e.touches.length!==2)return;
+    e.preventDefault();
+    cam.zoom=M.clamp(pinch.z*distance(e.touches)/pinch.dist,1,3);
+    stage.style.width=cam.zoom*100+'%';
+    const ratio=cam.zoom/pinch.z;
+    vp.scrollTo(pinch.left*ratio-pinch.x,pinch.top*ratio-pinch.y);
+    root.querySelector('.wm-zoom-grp b').textContent=Math.round(cam.zoom*100)+'%';
+   },{passive:false});
+   vp.addEventListener('touchend',()=>{if(pinch){
+    pinch=null;cam.position={x:vp.scrollLeft,y:vp.scrollTop};render(false);
+   }});
    let drag=null,moved=false;
    vp.addEventListener('pointerdown',e=>{
     moved=false;
@@ -6318,7 +6614,7 @@ function render(reset=false){
  if(reset)window.scrollTo({top:0,behavior:'instant'});
  if(game.end)endDialog();else if(game.event)eventDialog();
 }
-function initExtensions(g){Legacy.init(g);Seasons.init(g);World.init(g);Sea.init(g);}
+function initExtensions(g){Legacy.init(g);Seasons.init(g);World.init(g);Sea.init(g);World.syncKin(g);}
 function persist(reset=false){initExtensions(game);save();render(reset);}
 function changeTab(next,reset=true){
  if(autoplay)stopAuto(false);
@@ -6490,7 +6786,7 @@ function details(p){
  dialog('人物详情',`<div class="detailTop">${portrait(p)}<div><h3>${p.name} · ${relation(p)}${p.bastard?' <span class="mark">暗脉私生</span>':''}${honorTags}</h3>${identity(p)}<p>第${M.chinese(p.gen)}代　${p.sex?'女':'男'}　${p.id===game.court?.ruler?'御用从内帑支出':p.retired?'退位尊养':'季俸 '+M.income(game,p)+' 两'}</p></div></div>${meters(p)}
  ${genePanel(p)}${talents(p)}<div class="traits">${p.traits.map(tr=>`<p><b>${tr}</b>　${M.traits[tr]}</p>`).join('')}${support?'<p><b>家人</b>　'+support+'</p>':''}</div>
  ${Legacy.note(game,p)}${alive?'<div class="tunePair">'+btn('edit:'+p.id,'更名改姓与相貌','plainLink customize')+btn('editor:'+p.id,icon('tune',16)+'修改数值','plainLink customize')+'</div>':''}
- ${familyLine}${household(p)}
+ ${familyLine}${p.foreignKin?`<p class="muted">另一位生亲 · ${p.foreignKin.house} · ${p.foreignKin.sex?'生母':'生父'} ${p.foreignKin.name}</p>`:''}${household(p)}
  ${alive?`<h4>日常志向</h4><div class="tabs">${Object.entries(M.passive).map(([k,n])=>btn('pref:'+p.id+':'+k,n,p.pref==k?'on':'')).join('')}</div>
  <p class="muted">未受安排时，${['自行读书，成人每年智慧 +1，未成年每两季 +1。','自行练武，成人每年武力 +1，未成年每两季 +1。','成年后每季营生赚银，进账随智慧与人缘提高。','每季恢复 5 点健康与 6 点心情。'][p.pref]}</p>
   <div class="row buttons">${canPass?btn('pass:'+p.id,'交接家业','light'):''}${btn('focus:'+p.id,'亲自安排','solid')}</div>`:`<p>于${when(game,p.death,0)}辞世，享年 ${years} 岁。</p>`}`,'person');
@@ -6586,7 +6882,8 @@ function eventDialog(){
  const eraBadge=e.era?`<span class="era-badge ${e.histId?'':'spec'}">${e.era}</span>`:'';
  dialog(heading,`<div class="eventHead ${kin?'birthScene':''}">${pic}<div>${eraBadge}<small>${when(game)} · ${p.name}</small><h2>${e.title}</h2></div></div><p>${e.story}</p>${game.resume?'<p class="muted">选择后将继续「'+game.resume.label+'」，余 '+game.resume.left+' 天。</p>':''}
  <div class="choices">${e.opts.map((c,i)=>{
- const info=[planDetail({inc:c.attr,cost:-c.money,rep:c.fame}),c.child?M.byId(game,c.child).name+M.attrs[c.course]+' +6':'',M.eventExtra(game,c)].filter(Boolean).join('，');
+ if(e.specId?.startsWith('mystery_'))return btn('event:'+i,'<strong>'+c.label+'</strong>','choice');
+  const info=[planDetail({inc:c.attr,cost:-c.money,rep:c.fame}),c.child?M.byId(game,c.child).name+M.attrs[c.course]+' +6':'',M.eventExtra(game,c)].filter(Boolean).join('，');
  const tagHtml=c.tag?`<span class="choice-tag">${c.tag}</span>`:'';
  return btn('event:'+i,`<strong>${tagHtml}${c.label}${c.odds<100?'　'+c.odds+'%':''}</strong><small>${info}</small>${c.odds<100&&c.fail?'<small>失手时，'+c.fail+'</small>':''}`,'choice',game.money+c.money<0?'disabled':'');
  }).join('')}</div>`,'event'+(e.histId?' is-epic':''),true);
@@ -6663,7 +6960,7 @@ function valid(g){
   if(!g.logs.every(l=>int(l.t)&&l.t>=0&&dayOK(l.day)&&[l.body,l.headline,l.kind].every(x=>typeof x==='string')))return false;
   if(!g.expect.every(e=>int(e.t)&&arr(e.parents,2)&&e.parents.every(id=>M.byId(g,id))))return false;
   if(g.end&&(!['win','loss'].includes(g.end.type)||!int(g.end.t)||g.end.t<0||!dayOK(g.end.day)))return false;
-  if(!M.validExtras(g)||g.people.some(p=>p.outfit!=null&&(!int(p.outfit)||p.outfit<0||p.outfit>8)))return false;
+  if(!Sea.valid(g)||!M.validExtras(g)||g.people.some(p=>p.outfit!=null&&(!int(p.outfit)||p.outfit<0||p.outfit>8)))return false;
   M.migrate(g);
   return M.validCalendar(g);
  }catch{return false;}
@@ -6721,7 +7018,7 @@ function fieldList(){
   add('fame','家声',game.fame,0,9999999,(g,v)=>{g.fame=v;g.renown=0;delete g.assessedFame;});
   M.businesses.forEach((x,i)=>add('shop'+i,x.name+'（'+x.unit+'）',game.property[i],0,20,(g,v)=>{g.property[i]=v;}));
   const w=World.init(game);
-  add('soldiers','私兵人数',w.soldiers,0,2000,(g,v)=>{World.init(g).soldiers=v;});
+  add('soldiers','私兵人数',w.soldiers,0,2000,(g,v)=>{World.init(g).soldiers=v;World.rebalanceGarrisons(g);});
   add('risk','朝廷风险度',w.risk,0,100,(g,v)=>{World.init(g).risk=v;});
   if(game.court){
    add('treasury','国库（两）',game.court.treasury,0,999999999999,(g,v)=>{g.court.treasury=v;g.court.remainder=0;});
@@ -6991,6 +7288,8 @@ document.addEventListener('click',e=>{
  }
  if(k!=='sound')note(660,.012,.18);
  switch(k){
+ case 'effects':
+  dialog('时局',game.mods.map(m=>`<div class="effect-card"><b>${m.name} · 余 ${m.until-game.t} 季</b><p>${m.desc||''}</p></div>`).join(''),'effects');break;
  case 'tree':
    if(v==='news'){tab='logs';filter='宗族';historyN=30;render(true);}
    else pedigree.handle(game,v,+w);
@@ -7016,9 +7315,8 @@ document.addEventListener('click',e=>{
    else if(v==='classic'){if(Exam.answerClassic(Number(w)))examDialog();}
    else if(v==='essay'){if(Exam.answerEssay(game,Number(w))){persist();examDialog();}}
    else if(v==='done'){
-    const lv=person().rank[0];Exam.cancel();closeDialog();
-    if(lv===2||lv===4)M.openOffice(game,0,lv);
-    persist();
+    Exam.cancel();closeDialog();
+   persist();
    }
    break;
  }
@@ -7110,7 +7408,16 @@ document.addEventListener('click',e=>{
    changeTab('home');toast('已选「'+M.plan(game,person(),chosen).label+'」，确认后度过'+M.units[game.unit]+'。');break;
  }
  case 'try':act('office',n);break;
- case 'event':if(M.resolve(game,n)){closeDialog();persist();if(!game.event)toast(game.result);}break;
+ case 'event':{
+  const mystery=game.event?.specId?.startsWith('mystery_');
+  if(M.resolve(game,n)){
+    const result=mystery?game.logs.find(l=>l.headline.includes('失窃案')||l.headline.includes('毒茶疑案')):null;
+    closeDialog();persist();
+    if(result)dialog('案情揭晓','<p>'+result.body+'</p>'+btn('close','继续','solid block'),'verdict');
+    else if(!game.event)toast(game.result);
+  }
+  break;
+ }
  case 'endless':game.end=null;game.endless=true;closeDialog();persist();toast('已进入无尽模式，可继续培养后代。');break;
  case 'auto':autoDialog();break;
  case 'option':autoPrefs[v]=v==='mode'?w:+w;autoDialog();break;
@@ -7146,5 +7453,4 @@ autoPrefs.mode=game.route?'military':'civil';
 if(unreadableAuto!==null){initExtensions(game);render();saveDialog();}
 else persist();
 })();
-
 </script></body></html>

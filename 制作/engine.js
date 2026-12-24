@@ -155,13 +155,23 @@ const Ming = (() => {
     const keptIds=new Set(trimmed.map(x=>x.id));
     return {genes:trimmed,upgrades:upgrades.filter(u=>keptIds.has(u.id))};
   }
-  function applyGeneBorn(p){
-    const gt=geneTier(p,'genius'),mt=geneTier(p,'martial'),bt=geneTier(p,'beauty'),vt=geneTier(p,'vital');
-    if(gt>=2)p.s[0]=clamp(p.s[0]+(gt===3?12:6),0,CAP);
-    if(mt>=2)p.s[1]=clamp(p.s[1]+(mt===3?12:6),0,CAP);
-    if(bt)p.s[4]=clamp(p.s[4]+[0,10,18,28][bt],0,CAP);
-    if(bt===3)p.s[5]=clamp(p.s[5]+8,0,CAP);
-    if(vt)p.life=Math.min(200,p.life+[0,6,12,20][vt]);
+  function applyGeneBorn(p,previous=[]){
+    const gain=(key,levels)=>levels[geneTier(p,key)]-levels[geneTier({genes:previous},key)];
+    addStat(p,0,gain('genius',[0,0,6,12]));
+    addStat(p,1,gain('martial',[0,0,6,12]));
+    addStat(p,4,gain('beauty',[0,10,18,28]));
+    addStat(p,5,gain('beauty',[0,0,0,8]));
+    p.life=Math.min(200,(p.life??76)+gain('vital',[0,6,12,20]));
+  }
+  // 升阶只补两阶之间的差额，另一条血脉保持原状。
+  function awaken(p,id,tier=1){
+    const before=p.genes.map(x=>({...x}));
+    const up=p.genes.find(x=>x.tier<3);
+    if(up)up.tier++;
+    else if(p.genes.length<2&&!p.genes.some(x=>x.id===id))p.genes.push({id,tier,chain:1});
+    else return false;
+    applyGeneBorn(p,before);
+    return true;
   }
   const extraSurnames=['赵','钱','孙','李','王','张','吴','郑','冯','褚','卫','蒋','韩','杨','朱','秦','尤','何','吕','施','张','孔','曹','严','华','魏','陶','姜','欧阳','上官','司马','诸葛','慕容','长孙','公孙'];
   const validSurname=s=>typeof s==='string'&&/^[一-龥]{1,2}$/.test(s);
@@ -187,6 +197,7 @@ const Ming = (() => {
     if(changedName){
       log(g,'宗族','更名改姓',p.name+'更名为'+full+'。');
       p.name=full;
+      if(typeof World!=='undefined')World.syncKin(g);
     }
     p.surnameLen=sn.length;
     if(syncHouse&&sn!==g.house){
@@ -295,7 +306,7 @@ const Ming = (() => {
     return p;
   }
   function create(seed=Date.now(),sex=0,surname='',difficulty='easy',customGiven='') {
-    const g={version:1,calendar:2,kinAuto:true,day:0,unit:90,dust:0,renown:0,court:null,seed:seed>>>0,t:0,money:320,fame:12,property:[1,0,0],people:[],next:1,focus:1,head:1,house:'',route:0,connections:[],
+    const g={version:1,calendar:2,kinAuto:true,day:0,unit:90,dust:0,renown:0,court:null,seed:seed>>>0,t:0,money:320,fame:12,property:[1,0,0],people:[],next:1,focus:1,head:1,house:'',route:0,connections:[],mods:[],hooks:[],
       logs:[],expect:[],wins:[],end:null,event:null,endless:false,reign:null,result:'',transfers:0};
     g.difficulty=Object.hasOwn(difficulties,difficulty)?difficulty:'easy';
     g.money=rule(g).start;
@@ -312,6 +323,7 @@ const Ming = (() => {
     log(g,'家业','祖业入账','祖传一座田庄，家银 '+g.money+' 两。开局难度为「'+rule(g).name+'」。');
     log(g,'宗族',p.name+'接掌家业','年届十八，立户于应天府。天生「'+gInfo.name+'」血脉，自此'+g.house+'氏一脉由你执掌。');
     if(typeof World!=='undefined')World.init(g);
+    if(typeof Sea!=='undefined')Sea.init(g);
     return g;
   }
   // 以谱中父母、婚配的实际连线认亲。再婚后，过去的婚配仍可追溯。
@@ -466,6 +478,7 @@ const Ming = (() => {
     g.hooks??=[];
     if(typeof World!=='undefined')World.init(g);
     if(typeof Sea!=='undefined')Sea.init(g);
+    if(typeof World!=='undefined')World.migrate(g);
     if(g.calendar===2)return g;
     Object.assign(g,{calendar:2,unit:isReal(g)?1:90,day:0,dust:0,renown:0,court:null});
     for(const p of g.people){
@@ -601,6 +614,7 @@ const Ming = (() => {
     if(wait>0)return {act:'bond',label:'陪伴家人',desc:'再等 '+wait+' 天',cost:2};
     if(!q)return {act:'marry',label:'寻觅良缘',desc:'说媒 · 缔结姻亲',cost:32};
     if(children(g,p).filter(x=>x.death==null).length>=3||children(g,q).filter(x=>x.death==null).length>=3)return {act:'bond',label:'天伦之乐',desc:'人缘 +6 · 心情 +8',cost:2};
+    if(typeof World!=='undefined'&&World.expecting(g,p.sex?p:q))return {act:'bond',label:'静候佳音',desc:'已有身孕，安心调养',cost:2};
     if(age(g,p.sex?p:q)>45)return {act:'adopt',label:'收养子女',desc:'迎养幼子 · 30 两',cost:30};
     const vitalBonus=(geneTier(p,'vital')===3||geneTier(q,'vital')===3)?15:0;
     const odds=clamp(Math.floor(40+(p.s[2]+q.s[2])*.2+(p.s[3]+q.s[3])*.12+vitalBonus),55,100);
@@ -784,14 +798,17 @@ const Ming = (() => {
     if(g.hooks!=null&&(!Array.isArray(g.hooks)||g.hooks.length>16||!g.hooks.every(h=>h&&typeof h.id==='string'&&Number.isSafeInteger(h.dueT))))return false;
     const records=g.connections??[];
     if(!Array.isArray(records)||records.length>networks.length)return false;
+    // 官阶只限制初次结交。因案降职不抹去已经结成的世交。
     const unique=new Set();
     for(const c of records){
       if(!c||!Number.isInteger(c.bond)||!Number.isInteger(c.id))return false;
       const i=networkIndex(c.bond),def=networks[i],p=byId(g,c.id);
-      if(!def||!p||p.rank[def.route]<def.level||unique.has(i))return false;
+      if(!def||!p||unique.has(i))return false;
       unique.add(i);
     }
     const e=g.event;
+    if(g.inbox&&(!e||!byId(g,g.inbox.actor)||!Array.isArray(g.inbox.queue)||g.inbox.queue.length>g.people.length+4||
+      !g.inbox.queue.every(t=>['sea','risk','office','hooks'].includes(t)||typeof t==='string'&&/^gift:\d+$/.test(t)&&byId(g,Number(t.slice(5))))))return false;
     if(!e)return true;
     if(g.end||!byId(g,e.id)||typeof e.title!=='string'||typeof e.story!=='string'||!Array.isArray(e.opts)||e.opts.length<2||e.opts.length>4||e.kind&&!['奇遇','宗族','仕途','大事'].includes(e.kind))return false;
     // 强制抉择必须至少有一项可支付，否则读档后会困在不能关闭的弹窗里。
@@ -1025,6 +1042,34 @@ const Ming = (() => {
       choice('随队出船',[0,5,-5,-3],0,6),choice('雇渔船接应',[0,0,0,0,0,4],-12,6));
     return draw();
   }
+  function ensureChoice(g){
+    const ev=g.event;
+    if(ev&&!ev.opts.some(o=>g.money+o.money>=0)){
+      ev.opts=ev.opts.slice(0,3);
+      ev.opts.push(choice('家资不足，婉辞此事',[0,0,0,-2]));
+    }
+  }
+  function deliver(g){
+    const box=g.inbox;
+    if(!box)return;
+    const actor=byId(g,box.actor);
+    while(box.queue.length&&!g.event){
+      const type=box.queue.shift();
+      if(type.startsWith('gift:'))g.event=keepsake(g,byId(g,Number(type.slice(5))));
+      if(type==='sea'&&typeof Sea!=='undefined')g.event=Sea.voyageEvent(g);
+      if(type==='risk'&&typeof World!=='undefined')g.event=World.riskEvent(g);
+      if(type==='office'){
+        const pending=pendingOffice(g),next=pending.find(o=>o.route===g.route)||pending[0];
+        if(next)openOffice(g,next.route,next.level);
+      }
+      if(type==='hooks'&&typeof SpecialEvents!=='undefined'){
+        g.event=SpecialEvents.takeDue(g,actor.death==null?actor:byId(g,g.head));
+        if(g.event&&g.hooks.some(h=>h.dueT<=g.t))box.queue.unshift('hooks');
+      }
+    }
+    if(!box.queue.length)delete g.inbox;
+    ensureChoice(g);
+  }
   function resolve(g,i){
     const ev=g.event;
     if(!ev||![0,1,2,3].includes(i)||!ev.opts[i]||!validExtras(g))return false;
@@ -1034,6 +1079,10 @@ const Ming = (() => {
     if(ok){mod(p,c.attr);g.money+=c.money;g.fame+=c.fame;}
     else mod(p,[0,0,0,-2]);
     let msg=ok?diffs(prev,p,c.money,c.fame).join('，'):c.fail+'心情 -2';
+    if(ev.specId?.startsWith('mystery_')){
+      const truth=ev.opts.find(o=>o.odds===100);
+      msg=(c===truth?'断案得当。':'判断有误。')+'真相是'+(truth?.label||'线索所指之人')+' '+msg;
+    }
     if(ok&&c.state){
       const court=g.court,old=court.trust;
       court.treasury+=c.state[0];court.trust=clamp(old+c.state[1]);
@@ -1057,14 +1106,13 @@ const Ming = (() => {
       const upgradable=target.genes.find(x=>x.tier<3);
       if(upgradable){
         const oldName=geneInfo(upgradable).name;
-        upgradable.tier++;
+        awaken(target);
         const newName=geneInfo(upgradable).name;
-        applyGeneBorn(target);
         msg+=(msg?'，':'')+target.name+'血脉升阶「'+oldName+'→'+newName+'」';
       }else if(target.genes.length<2){
         const pool=geneKeys.filter(k=>!target.genes.some(x=>x.id===k));
         const gNew={id:pick(g,pool.length?pool:geneKeys),tier:1,chain:1};
-        target.genes.push(gNew);applyGeneBorn(target);
+        awaken(target,gNew.id);
         msg+=(msg?'，':'')+target.name+'觉醒血脉「'+geneInfo(gNew).name+'」';
       }else{
         addStat(target,0,6);addStat(target,1,6);
@@ -1103,8 +1151,10 @@ const Ming = (() => {
     // 支持即时多幕续集剧情（例如开古匣第二幕、夜拍加价续幕）
     if(ok&&c.followup&&typeof SpecialEvents!=='undefined'){
       const nextEv=SpecialEvents.followup(g,p,c.followup);
-      if(nextEv){g.event=nextEv;return true;}
+      if(nextEv){g.event=nextEv;ensureChoice(g);return true;}
     }
+    deliver(g);
+    if(g.event)return true;
     if(g.resume&&!isReal(g)){
       const task=g.resume;delete g.resume;
       run(g,task);
@@ -1198,7 +1248,16 @@ const Ming = (() => {
     const task={key,option,id:p.id,left:days,once:a.once,first:true,automatic,act:a.act||'',label:a.label};
     return run(g,task,a);
   }
-  function run(g,task,initial){
+  // 贡院亲答与快捷放榜共用一次性扣款、冷却、晋升和日程结算。
+  function sitExam(g,session,odds,award){
+    const p=current(g),a=plan(g,p,'office',0);
+    if(g.end||g.event||!a||a.why||p.id!==session.personId||a.lv!==session.lv||a.lv>2)return false;
+    a.odds=odds;
+    a.cost+=session.style.cost;
+    if(g.money<a.cost)return false;
+    return run(g,{key:'office',option:0,id:p.id,left:g.unit,once:true,first:true,automatic:false,act:'',label:a.label},a,award);
+  }
+  function run(g,task,initial,award){
     const {key,option,id,automatic}=task,p=byId(g,id);
     const start=cash(g),oldFame=g.fame,prior=p.s.map((_,i)=>stat(p,i)),startDay=stamp(g);
     const skill=keys.indexOf(key),trained=skill>=0&&skill<4,initialApt=trained?talent(p,skill):0;
@@ -1209,6 +1268,7 @@ const Ming = (() => {
       initial=null;
       // 选中陪伴家人后，即使中途迎来孩子或冷却结束，也不会自动说亲或求子。
       if(task.act==='bond'&&a.act!=='bond')Object.assign(a,{act:'bond',cost:2,rep:0,inc:[0,0,0,8,0,6]});
+      const newborns=[];
       let win=null,newborn=null,tale='',kind='日常';
       const prev=p.s.map((_,i)=>stat(p,i)),money=cash(g),rep=g.fame;
       const prevApt=trained?talent(p,skill):0;
@@ -1232,7 +1292,8 @@ const Ming = (() => {
         }else{summary='尚无喜讯';tale='郎中劝二人养好身子，来季再试。';mod(p,[0,0,4,3]);}
       }else if(isOnce&&key==='office'){
         kind='仕途';g.route=option;p.examAt=stamp(g)+90;
-        if(random(g,1,100)<=a.odds){
+        const passed=random(g,1,100)<=a.odds;
+        if(passed){
           p.rank[option]++;p.fails[option]=0;
           summary=p.name+'晋为'+a.name;tale=a.exam+'告捷。';
           mod(p,[0,0,0,9,0,3]);
@@ -1249,6 +1310,7 @@ const Ming = (() => {
           summary=p.name+'未能晋升';tale='此次失利，下次成功率提高 16 个百分点。';
           addStat(p,option,3);mod(p,[0,0,0,-3]);
         }
+        if(award)award(passed);
       }
       // 家声对税赋和绸缎铺的影响按季核定，避免拆成逐日操作多领收入。
       g.assessedFame??=g.fame;
@@ -1257,6 +1319,7 @@ const Ming = (() => {
         const entering=birthday(q)+18*360-stamp(g);
         if(entering>0)until=Math.min(until,entering);
       }
+      if(typeof Sea!=='undefined')until=Sea.nextStop(g,until);
       const trading=birthday(p)+16*360-stamp(g);
       if(trading>0)until=Math.min(until,trading);
       const ledger=balance(g),fisc=budget(g);
@@ -1280,9 +1343,10 @@ const Ming = (() => {
       if(seasonEnd){g.day=0;g.t++;}
       const due=g.expect.filter(e=>e.t*90+(e.day||0)<=stamp(g));
       g.expect=g.expect.filter(e=>e.t*90+(e.day||0)>stamp(g));
+      if(newborn)newborns.push(newborn.id);
       for(const e of due){
         const child=birth(g,e.parents,false,e.independent);
-        if(!e.independent)newborn=child;
+        if(!e.independent)newborns.push(child.id);
       }
       if(seasonEnd){
         delete g.assessedFame;
@@ -1291,26 +1355,27 @@ const Ming = (() => {
         relativesAct(g);
         if(g.court&&g.t%4===0)g.court.trust=clamp(g.court.trust-2);
         if(typeof World!=='undefined')World.afterSeason(g);
-        if(typeof Sea!=='undefined')Sea.afterSeason(g);
       }
+      if(typeof Sea!=='undefined')Sea.arrive(g);
       settle(g);
       if(!g.end&&win&&!g.endless)g.end=win;
       if(seasonEnd&&typeof Legacy!=='undefined')Legacy.afterTurn(g);
       if(!g.end&&!win){
-        const pending=(seasonEnd||isOnce)?pendingOffice(g):[];
-        const seaEv=(seasonEnd&&typeof Sea!=='undefined')?Sea.voyageEvent(g):null;
-        const riskEv=(seasonEnd&&typeof World!=='undefined')?World.riskEvent(g):null;
-        const specEv=(seasonEnd&&p.death==null&&typeof SpecialEvents!=='undefined')?SpecialEvents.roll(g,p,key):null;
-        if(newborn)g.event=keepsake(g,newborn);
-        else if(seaEv)g.event=seaEv;
-        else if(riskEv)g.event=riskEv;
-        else if(pending.length){
-          const next=pending.find(o=>o.route===g.route)||pending[0];
-          openOffice(g,next.route,next.level);
-        }else if(specEv){
-          g.event=specEv;
-        }else if(seasonEnd&&p.death==null&&!['office','love'].includes(key)&&g.t>1&&g.t-(g.lastEvent||0)>=3&&random(g,1,100)<=43+tier(p,3)*3+[0,3,6,10][geneTier(p,'fortune')]){
-          g.event=encounter(g,p,key);
+        // 保存待判定的类型和人物，轮到展示时才掷骰、登记冷却、消费伏笔。
+        const queue=newborns.map(id=>'gift:'+id);
+        if(seasonEnd)queue.push('sea','risk');
+        if(seasonEnd||isOnce)queue.push('office');
+        if(seasonEnd&&typeof SpecialEvents!=='undefined')queue.push('hooks');
+        if(queue.length){
+          g.inbox={actor:p.id,queue};
+          deliver(g);
+        }
+        if(!g.event&&seasonEnd&&p.death==null){
+          if(typeof SpecialEvents!=='undefined')g.event=SpecialEvents.roll(g,p,key);
+          if(!g.event&&!['office','love'].includes(key)&&g.t>1&&g.t-(g.lastEvent||0)>=3&&random(g,1,100)<=43+tier(p,3)*3+[0,3,6,10][geneTier(p,'fortune')]){
+            g.event=encounter(g,p,key);
+          }
+          ensureChoice(g);
         }
         if(g.event){
           g.lastEvent=g.t;
@@ -1332,6 +1397,10 @@ const Ming = (() => {
     return true;
   }
   function autoEvent(g) {
+    while(g.event)if(!autoChoice(g))return false;
+    return true;
+  }
+  function autoChoice(g){
     const options=g.event.opts;
     const p=byId(g,g.event.id);
     const scores=options.map(c=>{
@@ -1354,7 +1423,7 @@ const Ming = (() => {
     });
     let best=0;
     for(let idx=1;idx<scores.length;idx++)if(scores[idx]>scores[best])best=idx;
-    resolve(g,best);
+    return resolve(g,best);
   }
   function bot(g,mode='civil',days=g.unit){
     if(isReal(g)||g.end||!Number.isInteger(days)||days<1||days>360)return false;
@@ -1415,7 +1484,7 @@ const Ming = (() => {
     return go(['trade','study','train','tour'][g.t%4]);
   }
   return {CAP,specials,talent,tier,addStat,difficulties,rule,isReal,setDifficulty,setUnit,
-    attrs,seasons,surnames,traits,geneDefs,geneKeys,geneTier,geneInfo,rollGene,inheritGenes,applyGeneBorn,
+    attrs,seasons,surnames,traits,geneDefs,geneKeys,geneTier,geneInfo,rollGene,inheritGenes,applyGeneBorn,awaken,sitExam,
     validSurname,validGiven,splitName,randomSurname,randomGiven,rename,makePerson,random,pick,clamp,choice,
     offices,businesses,passive,keys,chinese,date,log,byId,alive,current,age,spouse,children,
     title,income,create,price,yieldOf,balance,deal,succession,proposal,familyPlan,nextRank,plan,advance,resolve,bot,sign,
@@ -1423,4 +1492,3 @@ const Ming = (() => {
     relation,spouses,successors,ruler,royal,budget,edicts,decree,migrate,validCalendar,familyStatus};
 })();
 if(typeof module!=='undefined')module.exports=Ming;
-

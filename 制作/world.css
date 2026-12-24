@@ -269,3 +269,51 @@
  .name-row .randBtn{grid-column:1/-1;height:36px}
  .res-risk{font-size:11.5px;padding:2px 7px}
 }
+
+/* 小屏的兵风险与时局独占一行，留出节令签的位置。 */
+.banner:has(.extra-res){min-height:200px}
+.extra-res,.extra-res button{display:flex;gap:6px;align-items:center;white-space:nowrap}
+.extra-res{margin-top:7px;max-width:100%}
+.extra-res button{min-height:30px;margin:0;padding:4px 9px;font-size:13px;line-height:1.35}
+.effects,.wm-fold{background:#23554c;color:#fff5db;border-radius:5px}
+.effect-card,.voyage-book{border:1px solid #d8c8a4;border-radius:8px;background:#faf5e7;padding:14px;margin:12px 0}
+.voyage-book summary{cursor:pointer;font-weight:700;color:#225047}
+.voyage-book div{border-top:1px solid #ded0b4;padding-block:8px}
+.voyage-book small{display:block;margin-top:4px}
+.wm-stage{transition:none}
+.wm-fold{display:none}
+#wm-select{padding:7px 10px;color:#19463f;border:1px solid #b9a57e;background:#fffdf4;border-radius:5px;font:600 15px var(--kai);max-width:100%}
+.wm-panel,.wm-wrap,.wm-stage,.wm-viewport,.wm-card,.wm-kpi>div,.sea-panel{min-width:0}
+@media(max-width:740px){
+ .mainpage .banner:has(.extra-res),.inner .banner:has(.extra-res){height:auto;min-height:0}
+ .banner:has(.extra-res) .intro{padding-block:11px}
+ .banner:has(.extra-res) .intro .resources{margin-top:8px;padding-top:7px}
+ .intro .extra-res{max-width:calc(100% - 37px);flex-wrap:wrap;gap:4px}
+ .extra-res button{font-size:12px;min-height:31px;padding:4px 7px;gap:3px}
+ .intro .resources:after{right:0}
+ .intro .house-name{max-width:calc(100% - 40px);letter-spacing:.025em}
+ .subpage .section-heading h2{font-size:clamp(15px,4.5vw,20px);letter-spacing:.015em}
+ .subpage .section-heading{gap:6px;flex-wrap:wrap}
+ .wm-viewport{max-height:47svh;overscroll-behavior:contain}
+ .wm-toolbar{gap:7px}
+ .wm-toolbar button{min-height:32px}
+ .wm-toolbar #wm-select{width:100%}
+ .wm-card.wm-drawer{position:fixed;z-index:80;bottom:0;left:0;right:0;border-radius:18px 18px 0 0;
+  background:#fffbf0;max-height:56svh;overflow:auto;box-shadow:0 -8px 38px #44361f4a;padding:14px 16px calc(14px + env(safe-area-inset-bottom))}
+ .wm-drawer .wm-fold{display:flex;float:right;padding:7px;font-size:13px;margin:0 0 4px 6px}
+ .wm-card-head h3{flex-wrap:wrap}
+ .wm-card-head{gap:3px}
+ .wm-actions,.wm-garrison,.wm-b-actions,.wm-b-head{flex-wrap:wrap}
+ .wm-zoom-grp b{min-width:38px}
+ .wm-kpi b{overflow-wrap:anywhere}
+}
+@media(max-width:360px){
+ .intro .house-name{font-size:26px}
+ .intro .resources .res .gem,.intro .resources .res span:empty{display:none}
+ .intro .resources .res span{margin:0}
+ .intro .resources .res{font-size:11px}
+ .intro .resources .res strong{font-size:13px}
+ .extra-res button{padding-inline:5px;font-size:11px}
+ .wm-lenses{gap:3px}
+ .wm-toolbar button{padding:4px}
+}

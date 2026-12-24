@@ -3,7 +3,7 @@
 const fs=require('node:fs');
 const path=require('node:path');
 process.chdir(__dirname);
-const read=f=>fs.readFileSync(f,'utf8');
+const read=f=>fs.readFileSync(f,'utf8').replace(/\r\n/g,'\n');
 const sheets=['estate','summer','autumn','winter','people','activities','hills','young','stages','vistas','festivals','faces','mature','royals'];
 const scripts=['engine.js','icons.js','legacy.js','seasons.js','world.js','sea.js','exam.js','events.js','pedigree.js'];
 const styles=['style','legacy','detail','dynasty','pedigree','workshop','world'].map(n=>read(n+'.css')).join('\n');

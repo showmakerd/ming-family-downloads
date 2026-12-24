@@ -525,22 +525,50 @@ globalThis.SpecialEvents = (Ming => {
     }
   ];
 
-  function roll(g,p,key){
-    if(g.t<2||['office','love'].includes(key))return null;
-    // 1. 优先结算已到期的延迟伏笔事件（跨季因果爆发！）
+  function takeDue(g,p){
     const hooks=g.hooks||[];
-    const dueIdx=hooks.findIndex(h=>g.t>=h.dueT);
-    if(dueIdx>=0){
-      const hook=hooks.splice(dueIdx,1)[0];
-      const ev=resolveHook(g,p,hook);
+    while(hooks.length){
+      const i=hooks.reduce((best,h,j)=>h.dueT<hooks[best].dueT?j:best,0);
+      if(hooks[i].dueT>g.t)break;
+      const ev=resolveHook(g,p,hooks.splice(i,1)[0]);
       if(ev)return ev;
     }
+    return null;
+  }
+  // 沿用同一年代窗口和史册编号，新朝的诏令由在位君主裁定。
+  const council=[
+    ['鱼鳞图册','江南隐田积弊，户部请核田亩。','丈量田亩','减赋劝耕'],
+    ['南巡之议','江南连岁丰收，地方官奏请御驾南巡。','轻骑巡察','遣使访民'],
+    ['藩镇异动','江西有密疏告警，宗藩私募部曲。','水师戒备','派使安抚'],
+    ['宗庙议礼','礼部为新朝宗庙祀典争执不休。','亲定新仪','集议修典'],
+    ['方士进言','有方士进献金丹，太医院请先查明来历。','查禁妄言','拨资修医书'],
+    ['沿海告急','东南海商上书，请朝廷整饬海防。','扩充水师','筑垒安民'],
+    ['市舶新政','海贸早已开放，月港船舶日增，商户请求增设市舶司。','增设市舶司','减免港税'],
+    ['赋役新章','新朝财赋渐繁，户部建议简并杂役。','试行折银','宽限三年'],
+    ['辽东军报','边将急奏邻境有警，粮道漫长。','增兵固边','开仓济民'],
+    ['江南税议','织户联名请减机税，商路亟需疏通。','整顿税关','罢征杂税'],
+    ['内廷越权','内廷私发谕令，御史请清查。','收回印信','明定章程'],
+    ['北地旱灾','数府告旱，边军与郡县争相请粮。','调运军粮','开仓赈济']
+  ];
+  function imperialEvent(g,h){
+    const [title,story,a,b]=council[HISTORICAL.indexOf(h)];
+    return {id:g.court.ruler,kind:'大事',era:date(g)[0]+' · 御前',histId:h.id,title,story,opts:[
+      {...choice(a,[3,2,0,-2,0,1],0,8),state:[36000,-2]},
+      {...choice(b,[1,0,0,4,0,4],0,3),state:[-48000,6]}
+    ]};
+  }
+  function roll(g,p,key){
+    const due=takeDue(g,p);
+    if(due)return due;
+    if(g.t<2||['office','love'].includes(key))return null;
     const year=date(g)[2];
     const seenHist=g.seenHist||[];
     // 2. 符合当前明代年份的历史大事件
     const dueHist=HISTORICAL.filter(h=>!seenHist.includes(h.id)&&year>=h.minYear&&year<=h.maxYear);
     if(dueHist.length&&g.t-(g.lastEvent||0)>=2&&random(g,1,100)<=62){
-      const h=dueHist[0],built=h.build(g,p);
+      const h=dueHist[0];
+      if(g.court)return imperialEvent(g,h);
+      const built=h.build(g,p);
       return {id:p.id,kind:'大事',era:h.era,histId:h.id,title:built.title,story:built.story,opts:built.opts.slice(0,4)};
     }
     // 3. 多样化特殊事件（多幕链、破案推演、拍卖博弈、血脉试炼、家人互动）
@@ -550,6 +578,13 @@ globalThis.SpecialEvents = (Ming => {
       const list=pool.length?pool:SPECIAL.filter(s=>s.can(g,p));
       if(!list.length)return null;
       const s=pick(g,list),built=s.build(g,p);
+      if(s.id.startsWith('mystery_')){
+        // 顺序随本案掷骰一次，之后直接存入事件，读档不重新洗牌。
+        for(let i=built.opts.length-1;i>0;i--){
+          const j=random(g,0,i);
+          [built.opts[i],built.opts[j]]=[built.opts[j],built.opts[i]];
+        }
+      }
       return {id:p.id,kind:'大事',era:s.tag,specId:s.id,title:built.title,story:built.story,opts:built.opts.slice(0,4)};
     }
     return null;
@@ -559,6 +594,6 @@ globalThis.SpecialEvents = (Ming => {
     return {seen:(g.seenHist||[]).length,total:HISTORICAL.length};
   }
 
-  return {HISTORICAL,SPECIAL,roll,followup,stats};
+  return {HISTORICAL,SPECIAL,takeDue,roll,followup,stats};
 })(typeof module!=='undefined'?require('./engine.js'):Ming);
 if(typeof module!=='undefined')module.exports=globalThis.SpecialEvents;

@@ -96,7 +96,6 @@ function banner(){
  const g=game,h=M.byId(g,g.head), [year,season,y]=M.date(g),w=World.init(g),rs=World.riskStage(w.risk);
  const res=(tab,k,label,n,suffix)=>btn('tab:'+tab,gem(k)+`<span>${label}</span><strong>${short(n)}</strong>${suffix}`,'res'+(n>999||n%1?' longAmount':''),'title="'+label+' '+fmt(n)+suffix+'"');
  const armyChip=(w.soldiers>0||w.risk>0)?btn('tab:world',icon(w.risk>=60?'alert':'shield',15)+`私兵 ${w.soldiers} · 风险 ${w.risk}`,'res-risk '+rs.cls,'title="'+rs.label+'：'+rs.desc+'"'):'';
- const modsHtml=(g.mods||[]).length?`<div class="mod-strip">${g.mods.map(m=>`<span class="mod-pill${m.id==='famine'?' neg':''}" title="${m.desc}">✦ ${m.name} · 余${Math.max(1,m.until-g.t)}季</span>`).join('')}</div>`:'';
  return `<div class="banner">
  <div class="landscape${tab==='office'?' vista career'+game.route:tab==='world'?' vista career1':tab==='shop'?' vista town':''}"></div><div class="veil"></div>
  <div class="petals" aria-hidden="true">${Array.from({length:9},(_,i)=>`<i style="left:${37+i*7}%;animation-delay:-${i*2.7}s;animation-duration:${7+(i%4)*2.1}s"></i>`).join('')}</div>
@@ -104,7 +103,8 @@ function banner(){
  ${tab==='home'?btn('festival','<span class="sealSmall">'+(g.almanac.t===g.t?'赏':'游')+'</span><span>'+Seasons.names[g.t%4]+'</span>','festivalLink','title="四时绘卷 · 本季活动不消耗回合"'):''}
  <div class="house-name">${g.house}氏${({home:'家宅',office:'仕途',shop:'商号',clan:'族谱',world:'疆域',logs:'家史'})[tab]}<span class="chop">${g.endless?'无尽':h.gen===1?'初代':M.chinese(h.gen)+'代'}</span>${btn('difficulty',M.rule(g).name+icon('arrow',12),'levelChip','aria-label="切换难度，当前'+M.rule(g).name+'"')}</div>
  <div class="season" title="公元${y}年">${blossom()}<span>${year} · ${season}　${monthDay(g.t,g.day)}</span><span class="place"><em></em>${icon('pin',17)}${g.court?'京师':'应天府'}</span></div>
- <div class="resources${(short(M.cash(g))+short(g.fame)+family().length).length>11?' slim':''}">${res('shop','gold','家银',M.cash(g),'两')}<em></em>${res('office','fame','家声',g.fame,'')}<em></em>${res('clan','kin','族人',family().length,'人')}${armyChip}</div>${modsHtml}
+ <div class="resources${(short(M.cash(g))+short(g.fame)+family().length).length>11?' slim':''}">${res('shop','gold','家银',M.cash(g),'两')}<em></em>${res('office','fame','家声',g.fame,'')}<em></em>${res('clan','kin','族人',family().length,'人')}</div>
+   ${armyChip||g.mods?.length?`<div class="extra-res">${armyChip}${g.mods.length?btn('effects',g.mods.length>2?'时局 · '+g.mods.length+' 项':g.mods[0].name+(g.mods.length>1?' 等 2 项':'')+' ›','effects'):''}</div>`:''}
  </div></div>`;
 }
 function meters(p,inc){
@@ -201,15 +201,41 @@ function attachWorld(){
  if(tab==='world'){
   const vp=root.querySelector('#wm-viewport'),tip=root.querySelector('#wm-hover-tip');
   const cam=World.cameraState(game);
+  root.querySelector('#wm-select')?.addEventListener('change',e=>{
+   World.handle(game,'region',e.target.value);render(false);
+  });
   if(vp){
    const scrollToCam=()=>{
     const w=vp.scrollWidth-vp.clientWidth,h=vp.scrollHeight-vp.clientHeight;
+    if(cam.position){vp.scrollTo(cam.position.x,cam.position.y);return;}
     if(cam.cam==='jiangnan')vp.scrollTo(w*.74,h*.54);
     else if(cam.cam==='north')vp.scrollTo(w*.66,h*.14);
     else if(cam.cam==='sea')vp.scrollTo(w*.9,h*.72);
     else if(cam.cam==='all')vp.scrollTo(0,0);
    };
    requestAnimationFrame(scrollToCam);
+   vp.addEventListener('scroll',()=>{if(vp.isConnected)cam.position={x:vp.scrollLeft,y:vp.scrollTop};},{passive:true});
+   const stage=vp.querySelector('.wm-stage');
+   const distance=ts=>Math.hypot(ts[0].clientX-ts[1].clientX,ts[0].clientY-ts[1].clientY);
+   let pinch;
+   vp.addEventListener('touchstart',e=>{
+    if(e.touches.length!==2)return;
+    const box=vp.getBoundingClientRect(),[a,b]=e.touches;
+    const x=(a.clientX+b.clientX)/2-box.left,y=(a.clientY+b.clientY)/2-box.top;
+    pinch={dist:Math.max(1,distance(e.touches)),z:cam.zoom,x,y,left:vp.scrollLeft+x,top:vp.scrollTop+y};
+   },{passive:true});
+   vp.addEventListener('touchmove',e=>{
+    if(!pinch||e.touches.length!==2)return;
+    e.preventDefault();
+    cam.zoom=M.clamp(pinch.z*distance(e.touches)/pinch.dist,1,3);
+    stage.style.width=cam.zoom*100+'%';
+    const ratio=cam.zoom/pinch.z;
+    vp.scrollTo(pinch.left*ratio-pinch.x,pinch.top*ratio-pinch.y);
+    root.querySelector('.wm-zoom-grp b').textContent=Math.round(cam.zoom*100)+'%';
+   },{passive:false});
+   vp.addEventListener('touchend',()=>{if(pinch){
+    pinch=null;cam.position={x:vp.scrollLeft,y:vp.scrollTop};render(false);
+   }});
    let drag=null,moved=false;
    vp.addEventListener('pointerdown',e=>{
     moved=false;
@@ -270,7 +296,7 @@ function render(reset=false){
  if(reset)window.scrollTo({top:0,behavior:'instant'});
  if(game.end)endDialog();else if(game.event)eventDialog();
 }
-function initExtensions(g){Legacy.init(g);Seasons.init(g);World.init(g);Sea.init(g);}
+function initExtensions(g){Legacy.init(g);Seasons.init(g);World.init(g);Sea.init(g);World.syncKin(g);}
 function persist(reset=false){initExtensions(game);save();render(reset);}
 function changeTab(next,reset=true){
  if(autoplay)stopAuto(false);
@@ -442,7 +468,7 @@ function details(p){
  dialog('人物详情',`<div class="detailTop">${portrait(p)}<div><h3>${p.name} · ${relation(p)}${p.bastard?' <span class="mark">暗脉私生</span>':''}${honorTags}</h3>${identity(p)}<p>第${M.chinese(p.gen)}代　${p.sex?'女':'男'}　${p.id===game.court?.ruler?'御用从内帑支出':p.retired?'退位尊养':'季俸 '+M.income(game,p)+' 两'}</p></div></div>${meters(p)}
  ${genePanel(p)}${talents(p)}<div class="traits">${p.traits.map(tr=>`<p><b>${tr}</b>　${M.traits[tr]}</p>`).join('')}${support?'<p><b>家人</b>　'+support+'</p>':''}</div>
  ${Legacy.note(game,p)}${alive?'<div class="tunePair">'+btn('edit:'+p.id,'更名改姓与相貌','plainLink customize')+btn('editor:'+p.id,icon('tune',16)+'修改数值','plainLink customize')+'</div>':''}
- ${familyLine}${household(p)}
+ ${familyLine}${p.foreignKin?`<p class="muted">另一位生亲 · ${p.foreignKin.house} · ${p.foreignKin.sex?'生母':'生父'} ${p.foreignKin.name}</p>`:''}${household(p)}
  ${alive?`<h4>日常志向</h4><div class="tabs">${Object.entries(M.passive).map(([k,n])=>btn('pref:'+p.id+':'+k,n,p.pref==k?'on':'')).join('')}</div>
  <p class="muted">未受安排时，${['自行读书，成人每年智慧 +1，未成年每两季 +1。','自行练武，成人每年武力 +1，未成年每两季 +1。','成年后每季营生赚银，进账随智慧与人缘提高。','每季恢复 5 点健康与 6 点心情。'][p.pref]}</p>
   <div class="row buttons">${canPass?btn('pass:'+p.id,'交接家业','light'):''}${btn('focus:'+p.id,'亲自安排','solid')}</div>`:`<p>于${when(game,p.death,0)}辞世，享年 ${years} 岁。</p>`}`,'person');
@@ -538,7 +564,8 @@ function eventDialog(){
  const eraBadge=e.era?`<span class="era-badge ${e.histId?'':'spec'}">${e.era}</span>`:'';
  dialog(heading,`<div class="eventHead ${kin?'birthScene':''}">${pic}<div>${eraBadge}<small>${when(game)} · ${p.name}</small><h2>${e.title}</h2></div></div><p>${e.story}</p>${game.resume?'<p class="muted">选择后将继续「'+game.resume.label+'」，余 '+game.resume.left+' 天。</p>':''}
  <div class="choices">${e.opts.map((c,i)=>{
- const info=[planDetail({inc:c.attr,cost:-c.money,rep:c.fame}),c.child?M.byId(game,c.child).name+M.attrs[c.course]+' +6':'',M.eventExtra(game,c)].filter(Boolean).join('，');
+ if(e.specId?.startsWith('mystery_'))return btn('event:'+i,'<strong>'+c.label+'</strong>','choice');
+  const info=[planDetail({inc:c.attr,cost:-c.money,rep:c.fame}),c.child?M.byId(game,c.child).name+M.attrs[c.course]+' +6':'',M.eventExtra(game,c)].filter(Boolean).join('，');
  const tagHtml=c.tag?`<span class="choice-tag">${c.tag}</span>`:'';
  return btn('event:'+i,`<strong>${tagHtml}${c.label}${c.odds<100?'　'+c.odds+'%':''}</strong><small>${info}</small>${c.odds<100&&c.fail?'<small>失手时，'+c.fail+'</small>':''}`,'choice',game.money+c.money<0?'disabled':'');
  }).join('')}</div>`,'event'+(e.histId?' is-epic':''),true);
@@ -615,7 +642,7 @@ function valid(g){
   if(!g.logs.every(l=>int(l.t)&&l.t>=0&&dayOK(l.day)&&[l.body,l.headline,l.kind].every(x=>typeof x==='string')))return false;
   if(!g.expect.every(e=>int(e.t)&&arr(e.parents,2)&&e.parents.every(id=>M.byId(g,id))))return false;
   if(g.end&&(!['win','loss'].includes(g.end.type)||!int(g.end.t)||g.end.t<0||!dayOK(g.end.day)))return false;
-  if(!M.validExtras(g)||g.people.some(p=>p.outfit!=null&&(!int(p.outfit)||p.outfit<0||p.outfit>8)))return false;
+  if(!Sea.valid(g)||!M.validExtras(g)||g.people.some(p=>p.outfit!=null&&(!int(p.outfit)||p.outfit<0||p.outfit>8)))return false;
   M.migrate(g);
   return M.validCalendar(g);
  }catch{return false;}
@@ -673,7 +700,7 @@ function fieldList(){
   add('fame','家声',game.fame,0,9999999,(g,v)=>{g.fame=v;g.renown=0;delete g.assessedFame;});
   M.businesses.forEach((x,i)=>add('shop'+i,x.name+'（'+x.unit+'）',game.property[i],0,20,(g,v)=>{g.property[i]=v;}));
   const w=World.init(game);
-  add('soldiers','私兵人数',w.soldiers,0,2000,(g,v)=>{World.init(g).soldiers=v;});
+  add('soldiers','私兵人数',w.soldiers,0,2000,(g,v)=>{World.init(g).soldiers=v;World.rebalanceGarrisons(g);});
   add('risk','朝廷风险度',w.risk,0,100,(g,v)=>{World.init(g).risk=v;});
   if(game.court){
    add('treasury','国库（两）',game.court.treasury,0,999999999999,(g,v)=>{g.court.treasury=v;g.court.remainder=0;});
@@ -943,6 +970,8 @@ document.addEventListener('click',e=>{
  }
  if(k!=='sound')note(660,.012,.18);
  switch(k){
+ case 'effects':
+  dialog('时局',game.mods.map(m=>`<div class="effect-card"><b>${m.name} · 余 ${m.until-game.t} 季</b><p>${m.desc||''}</p></div>`).join(''),'effects');break;
  case 'tree':
    if(v==='news'){tab='logs';filter='宗族';historyN=30;render(true);}
    else pedigree.handle(game,v,+w);
@@ -968,9 +997,8 @@ document.addEventListener('click',e=>{
    else if(v==='classic'){if(Exam.answerClassic(Number(w)))examDialog();}
    else if(v==='essay'){if(Exam.answerEssay(game,Number(w))){persist();examDialog();}}
    else if(v==='done'){
-    const lv=person().rank[0];Exam.cancel();closeDialog();
-    if(lv===2||lv===4)M.openOffice(game,0,lv);
-    persist();
+    Exam.cancel();closeDialog();
+   persist();
    }
    break;
  }
@@ -1062,7 +1090,16 @@ document.addEventListener('click',e=>{
    changeTab('home');toast('已选「'+M.plan(game,person(),chosen).label+'」，确认后度过'+M.units[game.unit]+'。');break;
  }
  case 'try':act('office',n);break;
- case 'event':if(M.resolve(game,n)){closeDialog();persist();if(!game.event)toast(game.result);}break;
+ case 'event':{
+  const mystery=game.event?.specId?.startsWith('mystery_');
+  if(M.resolve(game,n)){
+    const result=mystery?game.logs.find(l=>l.headline.includes('失窃案')||l.headline.includes('毒茶疑案')):null;
+    closeDialog();persist();
+    if(result)dialog('案情揭晓','<p>'+result.body+'</p>'+btn('close','继续','solid block'),'verdict');
+    else if(!game.event)toast(game.result);
+  }
+  break;
+ }
  case 'endless':game.end=null;game.endless=true;closeDialog();persist();toast('已进入无尽模式，可继续培养后代。');break;
  case 'auto':autoDialog();break;
  case 'option':autoPrefs[v]=v==='mode'?w:+w;autoDialog();break;
@@ -1098,4 +1135,3 @@ autoPrefs.mode=game.route?'military':'civil';
 if(unreadableAuto!==null){initExtensions(game);render();saveDialog();}
 else persist();
 })();
-

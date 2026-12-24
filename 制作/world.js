@@ -206,10 +206,11 @@ globalThis.World = (Ming => {
     return 30+maxRankOf(g,1)*50+maxRankOf(g,0)*25;
   }
 
+  const escorts=g=>(g.sea?.voyages||[]).reduce((n,v)=>n+v.escort,0);
   function freeSoldiers(g){
     const w=init(g);
     const stationed=w.regions.reduce((s,r)=>s+(r.garrison||0),0);
-    return Math.max(0,w.soldiers-stationed);
+    return Math.max(0,w.soldiers-stationed-escorts(g));
   }
 
   function upkeep(g){
@@ -269,13 +270,56 @@ globalThis.World = (Ming => {
     const w=init(g);
     let n=0;
     for(const rv of w.rivals){
-      if(rv.status==='active'&&rv.bastards.some(b=>!b.ascended&&b.clout>=50))n++;
+      if(rv.status==='active'&&rv.bastards.some(b=>canRule(g,b)))n++;
     }
     return n;
   }
 
   function alerts(g){return mapAlerts(g)+intrigueAlerts(g);}
 
+  function expecting(g,p){
+    return !!p?.sex&&init(g).rivals.some(rv=>rv.ladies.some(L=>L.pregnant?.parentId===p.id));
+  }
+  const grown=(g,b)=>g.t-b.bornT>=72;
+  const canRule=(g,b)=>b.death==null&&!b.ascended&&grown(g,b)&&(b.regency||b.clout>=50);
+  function syncKin(g){
+    for(const rv of init(g).rivals)for(const b of rv.bastards){
+      const p=byId(g,b.personId),parent=byId(g,b.parentId);
+      b.motherName=parent.sex?parent.name:b.otherName;
+      b.fatherName=parent.sex?b.otherName:parent.name;
+      if(p){
+        Object.assign(b,{name:p.name,s:p.s,face:p.face,genes:p.genes,death:p.death,life:p.life});
+        p.foreignKin={key:b.id,house:rv.title,name:b.otherName,sex:1-parent.sex};
+      }
+      if(b.ascended&&rv.status==='puppet')rv.puppetName=rv.headName=b.name;
+    }
+  }
+  function migrate(g){
+    const w=init(g);
+    rebalanceGarrisons(g);
+    const linked=new Set();
+    for(const rv of w.rivals){
+      for(const L of rv.ladies)if(L.pregnant){
+        L.pregnant.parentId??=L.pregnant.fatherId;
+        delete L.pregnant.fatherId;
+      }
+      for(const b of rv.bastards){
+        b.parentId??=b.fatherId;b.otherId??=b.motherId;b.otherName??=b.motherName;
+        delete b.fatherId;delete b.motherId;
+        b.life??=76;
+        if(b.claimed&&!b.personId){
+          // 老存档未保存认亲编号，按血亲、出生季和性别对应，避免重复入谱。
+          const p=g.people.find(q=>q.bastard&&!linked.has(q.id)&&q.sex===b.sex&&q.born===b.bornT&&q.parents.includes(b.parentId));
+          if(p){b.personId=p.id;p.bornDay=0;}
+        }
+        if(b.personId)linked.add(b.personId);
+        if(b.ascended&&rv.status==='puppet'&&!grown(g,b)){
+          b.ascended=false;b.regency=true;rv.status='active';rv.tribute=0;rv.headName='族老摄政';
+        }
+      }
+    }
+    syncKin(g);
+  }
   function afterSeason(g){
     const w=init(g);
     const rd=riskDelta(g);
@@ -299,40 +343,51 @@ globalThis.World = (Ming => {
     }
     for(const rv of w.rivals){
       for(const L of rv.ladies){
-        if(g.t%4===0)L.age=Math.min(62,L.age+1);
-        if(L.pregnant&&g.t>=L.pregnant.dueT){
-          const father=byId(g,L.pregnant.fatherId)||byId(g,g.head);
-          const sex=random(g,0,1);
-          const name=rv.surname+pick(g,bastardGiven[sex]);
-          const parentObjs=[father,{s:L.s,genes:L.genes,face:L.face,traits:[]}];
-          const inh=inheritGenes(g,parentObjs,false);
-          const s=[0,1,2,3,4,5].map(i=>{
-            const avg=(father.s[i]+L.s[i])/2;
-            if(i===2||i===3)return clamp(random(g,76,94),10,Ming.CAP);
-            if(i===4)return clamp(Math.round(36+avg*.48+random(g,-3,6)),10,Ming.CAP);
-            return clamp(Math.round(8+avg*.2+random(g,2,10)),10,Ming.CAP);
-          });
-          const b={
-            id:'b'+(w.nextBastard++),name,sex,bornT:g.t,
-            face:random(g,0,1)?father.face??0:L.face,
-            motherId:L.id,motherName:L.name,fatherId:father.id,
-            s,genes:inh.genes,
-            clout:L.role.includes('夫人')||L.role.includes('主母')?34:24,
-            actAt:-1,claimed:false,ascended:false
-          };
-          applyGeneBorn(b);
-          rv.bastards.push(b);
-          L.pregnant=null;
-          const gStr=b.genes.length?' 天生血脉「'+b.genes.map(x=>geneInfo(x).name).join('、')+'」。':'';
-          log(g,'宗族','暗脉诞子 · '+b.name,rv.title+'的'+L.name+'诞下一名'+(sex?'女':'男')+'婴「'+b.name+'」，实为'+father.name+'骨血，暂以'+rv.surname+'氏子弟名义养在敌府。'+gStr);
-          for(const u of inh.upgrades){
-            g.fame+=4;
-            log(g,'宗族','暗脉升阶 · '+u.toName,'私生子'+b.name+'融汇两族血脉，遗传特质由「'+u.fromName+'」升阶为「'+u.toName+'」！家声 +4。');
+        if(g.t%4===0)L.age++;
+        if(L.age>=78&&!L.pregnant){
+          const seq=(L.seq||0)+1;
+          Object.assign(L,{id:L.id.split('-')[0]+'-'+seq,seq,age:23,role:L.sex?'族女':'族子',
+            name:rv.surname+pick(g,bastardGiven[L.sex]),face:random(g,0,8),
+            affection:0,loverId:0,seduced:false,seduceAt:-1});
+        }
+        if(!L.pregnant)continue;
+        const parent=byId(g,L.pregnant.parentId);
+        if(!parent||parent.sex&&parent.death!=null){L.pregnant=null;continue;}
+        if(g.t<L.pregnant.dueT)continue;
+        const sex=random(g,0,1),name=rv.surname+pick(g,bastardGiven[sex]);
+        const baby=makePerson(g,sex,rv.surname,parent.gen+1,0,[parent.id],true,false,[parent,{...L,traits:parent.traits}]);
+        const b={id:'b'+(w.nextBastard++),name,sex,bornT:g.t,parentId:parent.id,
+          otherId:L.id,otherName:L.name,face:baby.face,s:baby.s,genes:baby.genes,life:baby.life,
+          traits:baby.traits,apt:baby.apt,clout:L.role.includes('夫人')||L.role.includes('主母')?34:24,
+          actAt:-1,claimed:false,ascended:false};
+        if(parent.sex)parent.familyAt=Ming.stamp(g)+180;
+        rv.bastards.push(b);
+        L.pregnant=null;
+        const mother=parent.sex?parent:L,father=parent.sex?L:parent;
+        log(g,'宗族','暗脉诞子 · '+name,mother.name+'诞下一名'+(sex?'女':'男')+'婴，生父为'+father.name+'，由'+rv.title+'抚养。');
+        for(const u of baby._geneUpgrades||[]){
+          g.fame+=4;log(g,'宗族','暗脉升阶 · '+u.toName,name+'承袭双亲血脉，家声 +4。');
+        }
+      }
+      for(const b of rv.bastards){
+        if(b.personId)b.death=byId(g,b.personId).death;
+        else if(b.death==null){
+          const years=Math.floor((g.t-b.bornT)/4);
+          if(years>=b.life)b.death=g.t;
+          else if(years<=18&&(g.t-b.bornT)%4===0&&years>0){
+            for(const i of [0,1,5])Ming.addStat(b,i,2);
           }
         }
+        if(b.death!=null&&(b.ascended||b.regency)&&rv.status!=='annexed'){
+          b.ascended=false;b.regency=false;
+          rv.status='active';rv.tribute=0;rv.puppetName='';rv.headName=rv.heirName;
+          log(g,'宗族',b.name+'辞世',rv.title+'另立家主，贡银中止。');
+        }
+        if(b.regency&&g.t-b.bornT===72)log(g,'宗族',b.name+'成年','可在世家暗谋中结束摄政，选择亲政或放归。');
       }
       if(rv.status==='puppet'&&g.t%4===0&&random(g,1,100)<=40)g.fame+=1;
     }
+    syncKin(g);
     const ctrl=controlledRegions(g);
     if(ctrl.length>=2&&g.t%4===0)g.fame+=Math.min(3,Math.floor(ctrl.length/2));
   }
@@ -348,11 +403,11 @@ globalThis.World = (Ming => {
       const bribe=Math.min(160,Math.max(40,Math.floor(g.money*0.6)));
       const canBribe=g.money>=bribe;
       const cut=Math.min(w.soldiers,Math.max(60,Math.floor(w.soldiers*0.4)));
-      const forceOdds=w.soldiers>=300?clamp(38+Math.floor(h.s[1]*0.28+w.training*0.32),42,92):clamp(28+Math.floor(h.s[0]*0.3+h.s[5]*0.25),25,80);
+      const forceOdds=freeSoldiers(g)>=300?clamp(38+Math.floor(h.s[1]*0.28+w.training*0.32),42,92):clamp(28+Math.floor(h.s[0]*0.3+h.s[5]*0.25),25,80);
       const opt1=canBribe
         ?{...Ming.choice('厚贿裁兵以避诏狱',[0,0,0,-8],-bribe,-4),world:{soldiers:-cut,risk:-35}}
         :{...Ming.choice('尽数裁撤私兵谢罪',[0,0,0,-10],0,-6),world:{soldiers:-Math.min(w.soldiers,Math.max(80,Math.floor(w.soldiers*0.65))),risk:-38}};
-      const opt2=w.soldiers>=300
+      const opt2=freeSoldiers(g)>=300
         ?{...Ming.choice('密陈精兵震慑言官',[0,2,0,4,0,2],0,8,forceOdds,'言官死谏不止，朝廷震怒，削职降阶。'),world:{risk:-18,failDemote:true}}
         :{...Ming.choice('上疏申辩称系乡勇',[2,0,0,-4],0,2,forceOdds,'辩词未获采信，朝廷下旨申斥贬官。'),world:{risk:-16,failDemote:true}};
       return {
@@ -439,8 +494,9 @@ globalThis.World = (Ming => {
   function rebalanceGarrisons(g){
     const w=init(g);
     let total=w.regions.reduce((s,r)=>s+r.garrison,0);
-    if(total<=w.soldiers)return;
-    let over=total-w.soldiers;
+    if(typeof Sea!=='undefined'&&escorts(g)>w.soldiers)Sea.limitEscorts(g,w.soldiers);
+    let over=total+escorts(g)-w.soldiers;
+    if(over<=0)return;
     for(const reg of w.regions){
       if(!over)break;
       const take=Math.min(reg.garrison,over);
@@ -467,8 +523,8 @@ globalThis.World = (Ming => {
 
   function dismiss(g,count){
     if(g.end||g.event)return '请先处理当前事件。';
-    const w=init(g),n=Math.min(count,w.soldiers);
-    if(n<=0)return '当前并无私兵可遣散。';
+    const w=init(g),n=Math.min(count,freeSoldiers(g));
+    if(n<=0)return '只能遣散机动私兵，请先撤防或等待护航归队。';
     w.soldiers-=n;
     rebalanceGarrisons(g);
     const drop=Math.max(2,Math.round(n/10));
@@ -480,7 +536,7 @@ globalThis.World = (Ming => {
   function drill(g){
     if(g.end||g.event)return '请先处理当前事件。';
     const w=init(g);
-    if(w.soldiers<20)return '至少需有 20 名私兵方可开营操练。';
+    if(freeSoldiers(g)<20)return '至少需有 20 名私兵方可开营操练。';
     if(w.drillAt===g.t)return '本季已操练过私兵，来季再行演武。';
     const cost=24;
     if(g.money<cost)return '家银不足，操练需 '+cost+' 两。';
@@ -514,7 +570,7 @@ globalThis.World = (Ming => {
     if(g.end||g.event)return '请先处理当前事件。';
     const w=init(g);
     if(w.donateAt===g.t)return '本季已报效过朝廷。';
-    if(w.soldiers>=50){
+    if(freeSoldiers(g)>=50){
       w.soldiers-=50;rebalanceGarrisons(g);w.donateAt=g.t;
       w.risk=clamp(w.risk-24,0,100);g.fame+=6;
       log(g,'仕途','献兵报效','将 50 名私兵编入边军卫所，朝廷嘉许，家声 +6，风险度 -24。');
@@ -552,11 +608,11 @@ globalThis.World = (Ming => {
     const rv=reg.rivalId?rivalOf(g,reg.rivalId):null;
     const insider=rv&&rv.ladies.some(L=>L.seduced)?1:0;
     if(byForce){
-      if(w.soldiers<50)return '派兵震慑至少需拥有 50 名私兵。';
+      if(freeSoldiers(g)<50)return '派兵震慑至少需有机动兵力 50 名私兵。';
       const cost=28;
       if(g.money<cost)return '军费不足，需 '+cost+' 两。';
       g.money-=cost;reg.actAt=g.t;
-      const gain=clamp(14+Math.floor(w.soldiers/45)+Math.floor(w.training/14)+Math.floor(p.s[1]/25)+(insider?6:0),14,32);
+      const gain=clamp(14+Math.floor(freeSoldiers(g)/45)+Math.floor(w.training/14)+Math.floor(p.s[1]/25)+(insider?6:0),14,32);
       const wasCtrl=reg.player>=50;
       reg.player=clamp(reg.player+gain,0,100);
       if(reg.rivalCtrl>0)reg.rivalCtrl=clamp(reg.rivalCtrl-Math.round(gain*0.85),0,100);
@@ -612,7 +668,7 @@ globalThis.World = (Ming => {
     const w=init(g),rv=rivalOf(g,rivalId);
     if(!rv||rv.status!=='active')return '该敌族已无需勾引。';
     const L=rv.ladies.find(x=>x.id===ladyId);
-    if(!L)return '未找到目标人物。';
+    if(!L||L.age<18)return '未找到成年目标人物。';
     if(L.seduced)return L.name+'早已暗中归心。';
     if(L.seduceAt===g.t)return '本季已密会过'+L.name+'，切忌操之过急以免露馅。';
     const agent=pickAgent(g,agentId);
@@ -650,13 +706,16 @@ globalThis.World = (Ming => {
     if(L.pregnant)return '对方已有身孕，预计 '+(L.pregnant.dueT-g.t)+' 季后暗中诞子。';
     if(rv.bastards.length>=2)return rv.title+'府中已有两位暗脉私生子，不宜再冒险。';
     const agent=pickAgent(g,agentId||L.loverId);
-    if(!agent||agent.sex===L.sex)return '请选择异性成年族人。';
+    if(!agent||agent.id!==L.loverId||agent.sex===L.sex||L.age<18)return '请由原先结缘的成年族人赴约。';
+    if((agent.sex?age(g,agent):L.age)>45)return '女方已过生育年龄。';
+    if(agent.sex&&(expecting(g,agent)||g.expect.some(e=>e.parents.includes(agent.id))))return '本人已有身孕。';
+    if(rv.ladies.filter(l=>l.pregnant).length+rv.bastards.length>=2)return '本府已有两位在册或待产子女。';
     const cost=22;
     if(g.money<cost)return '买通心腹稳婆需 '+cost+' 两。';
     g.money-=cost;L.seduceAt=g.t;
     const odds=clamp(68+Math.floor((agent.s[2]+L.s[2])*0.12)+(geneTier(agent,'vital')===3?15:0),60,96);
     if(random(g,1,100)<=odds){
-      L.pregnant={dueT:g.t+3,fatherId:agent.id};
+      L.pregnant={dueT:g.t+3,parentId:agent.id};
       log(g,'宗族','暗结珠胎',agent.name+'与'+rv.title+'的'+L.name+'暗度陈仓，已怀上'+g.house+'氏骨血，预计三季后诞子！');
       return '暗结珠胎成功！三季后将在'+rv.title+'府中诞下私生子。';
     }
@@ -669,14 +728,14 @@ globalThis.World = (Ming => {
     const w=init(g),rv=rivalOf(g,rivalId);
     if(!rv||rv.status!=='active')return '该族已完成易主。';
     const b=rv.bastards.find(x=>x.id===bastardId);
-    if(!b||b.ascended)return '未找到该私生子。';
+    if(!b||b.ascended||b.death!=null)return '未找到该私生子。';
     if(b.actAt===g.t)return '本季已为'+b.name+'运作过，须防打草惊蛇。';
     const cost=sabotage?45:32;
     if(g.money<cost)return '家银不足，需 '+cost+' 两。';
     const h=byId(g,g.head);
     g.money-=cost;b.actAt=g.t;
     if(sabotage){
-      const hit=clamp(18+Math.floor(h.s[0]/12)+Math.floor(w.soldiers/120),18,36);
+      const hit=clamp(18+Math.floor(h.s[0]/12)+Math.floor(freeSoldiers(g)/120),18,36);
       rv.heirStrength=clamp(rv.heirStrength-hit,0,100);
       b.clout=clamp(b.clout+10,0,100);
       rv.hostility=clamp(rv.hostility+6,0,100);
@@ -685,7 +744,7 @@ globalThis.World = (Ming => {
       log(g,'宗族','离间敌族嫡嗣','暗中散播'+rv.title+'原嫡嗣'+rv.heirName+'失德流言，嫡嗣稳固度 -'+hit+'，私生子'+b.name+'声望 +10。');
       return '离间奏效！敌族原嫡嗣稳固度 -'+hit+'，'+b.name+'声望 +10'+(addRisk?'，风险 +'+addRisk:'')+'。';
     }
-    const motherSeduced=rv.ladies.some(L=>L.id===b.motherId&&L.seduced);
+    const motherSeduced=rv.ladies.some(L=>L.id===b.otherId&&L.seduced);
     const inc=clamp(18+Math.floor(h.s[5]/14)+(motherSeduced?8:0),18,34);
     b.clout=clamp(b.clout+inc,0,100);
     rv.heirStrength=clamp(rv.heirStrength-8,0,100);
@@ -695,8 +754,8 @@ globalThis.World = (Ming => {
 
   function usurpOdds(g,rv,b,useArmy=false){
     const w=init(g),h=byId(g,g.head);
-    const motherSeduced=rv.ladies.some(L=>L.id===b.motherId&&L.seduced);
-    const armyBonus=useArmy&&w.soldiers>=120?Math.min(28,16+Math.floor(w.training/8)):0;
+    const motherSeduced=rv.ladies.some(L=>L.id===b.otherId&&L.seduced);
+    const armyBonus=useArmy&&freeSoldiers(g)>=120?Math.min(28,16+Math.floor(w.training/8)):0;
     return clamp(Math.floor(22+b.clout*0.55+(100-rv.heirStrength)*0.35+(motherSeduced?12:0)+h.s[0]*0.12-rv.hostility*0.14+armyBonus),15,98);
   }
 
@@ -705,26 +764,26 @@ globalThis.World = (Ming => {
     const w=init(g),rv=rivalOf(g,rivalId);
     if(!rv||rv.status!=='active')return '该族早已在掌控之中。';
     const b=rv.bastards.find(x=>x.id===bastardId);
-    if(!b||b.ascended)return '未找到可推上位的私生子。';
+    if(!b||b.ascended||b.death!=null)return '未找到可推上位的私生子。';
+    if(rv.bastards.some(q=>q!==b&&q.regency))return '府中已有摄政继承人。';
+    if(b.regency){
+      if(!grown(g,b))return '族老摄政至年满十八。';
+      return install(g,rv,b);
+    }
     if(b.clout<50)return b.name+'在敌族中支持度不足 50，请先「暗中造势」或「离间嫡嗣」。';
-    if(useArmy&&w.soldiers<120)return '私兵护驾夺位至少需拥有 120 名私兵。';
+    if(useArmy&&freeSoldiers(g)<120)return '私兵护驾夺位至少需有机动兵力 120 名私兵。';
     const cost=75;
     if(g.money<cost)return '买通族老与安排夺位需 '+cost+' 两。';
     g.money-=cost;
     const odds=usurpOdds(g,rv,b,useArmy);
     if(useArmy&&!g.court)w.risk=clamp(w.risk+10,0,100);
     if(random(g,1,100)<=odds){
-      b.ascended=true;
-      rv.status='puppet';
-      rv.headName=b.name;
-      rv.puppetName=b.name;
-      rv.hostility=0;
-      rv.tribute=26+Math.round(rv.power*0.35);
-      const reg=regionOf(g,rv.region);
-      if(reg){reg.player=Math.max(reg.player,72);reg.rivalCtrl=Math.min(reg.rivalCtrl,18);}
-      g.fame+=16;
-      log(g,'宗族','推私生子上位 · '+rv.title+'易主','暗脉私生子'+b.name+(useArmy?'在私兵暗助下':'借族老拥戴')+'一举登顶'+rv.title+'家主！该族暗中归附'+g.house+'氏，每季进贡 '+rv.tribute+' 两，'+regionName(rv.region)+'尽入我族势力范围！家声 +16。');
-      return '大功告成！私生子'+b.name+'已登上'+rv.title+'家主之位，每季贡银 '+rv.tribute+' 两！';
+      if(!grown(g,b)){
+        b.regency=true;rv.headName='族老摄政';rv.tribute=0;
+        log(g,'宗族',b.name+'受拥立','未满十八，由族老摄政，成年前无贡银。');
+        return '拥立成功，族老摄政至十八岁，暂不进贡。';
+      }
+      return install(g,rv,b);
     }
     b.clout=clamp(b.clout-20,10,100);
     rv.hostility=clamp(rv.hostility+16,0,100);
@@ -734,6 +793,23 @@ globalThis.World = (Ming => {
     return '夺位失手，风波暂起（支持度 -20，敌意 +16），重整旗鼓后可再谋。';
   }
 
+  function install(g,rv,b){
+    b.regency=false;b.ascended=true;
+    rv.status='puppet';rv.headName=rv.puppetName=b.name;
+    rv.hostility=0;rv.tribute=26+Math.round(rv.power*.35);
+    const reg=regionOf(g,rv.region);
+    if(reg){reg.player=Math.max(reg.player,72);reg.rivalCtrl=Math.min(reg.rivalCtrl,18);}
+    g.fame+=16;
+    log(g,'宗族',b.name+'亲政',rv.title+'归附，每季贡银 '+rv.tribute+' 两，家声 +16。');
+    return b.name+'亲政，每季贡银 '+rv.tribute+' 两。';
+  }
+  function releaseRegent(g,id,kid){
+    const rv=rivalOf(g,id),b=rv?.bastards.find(q=>q.id===kid);
+    if(g.event||g.end||!b?.regency||!grown(g,b))return '尚未成年。';
+    b.regency=false;b.independent=true;rv.status='independent';rv.headName=b.name;g.fame+=20;
+    log(g,'宗族',b.name+'自立门户','两家平等往来，不收贡银，家声 +20。');
+    return '尊其自立，家声 +20。';
+  }
   function claimBastard(g,rivalId,bastardId){
     if(g.end||g.event)return '请先处理当前事件。';
     const rv=rivalOf(g,rivalId);
@@ -741,10 +817,14 @@ globalThis.World = (Ming => {
     const b=rv.bastards.find(x=>x.id===bastardId);
     if(!b)return '未找到该私生子。';
     if(b.claimed)return b.name+'已认祖归宗入谱。';
-    const parent=byId(g,b.fatherId)||byId(g,g.head);
-    const years=Math.max(0,Math.floor((g.t-b.bornT)/4));
+    if(b.death!=null)return '此人已故。';
+    const parent=byId(g,b.parentId);
+    if(!parent)return '找不到本族血亲。';
     const givenPart=b.name.slice(rv.surname.length);
-    const p=makePerson(g,b.sex,g.house,parent.gen+1,years,[parent.id],false,false,[parent]);
+    const p={id:g.next++,name:b.name,kin:true,sex:b.sex,parents:[parent.id],gen:parent.gen+1,
+      born:b.bornT,bornDay:0,surnameLen:rv.surname.length,life:b.life,death:null,rank:[0,0],fails:[0,0],
+      mate:0,pref:b.s[0]>=b.s[1]?0:1,adopt:false,traits:b.traits||parent.traits.slice(),apt:b.apt||parent.apt.slice()};
+    if(parent.side)p.side=parent.side;
     let full=g.house+givenPart;
     if(!alive(g).some(q=>q.name===full)){p.name=full;p.surnameLen=g.house.length;}
     p.born=b.bornT;p.face=b.face;
@@ -753,7 +833,9 @@ globalThis.World = (Ming => {
     p.bastard=true;
     delete p._geneUpgrades;
     g.people.push(p);
-    b.claimed=true;
+    b.claimed=true;b.personId=p.id;
+    if(b.regency){b.regency=false;b.clout=0;rv.headName=rv.heirName;}
+    syncKin(g);
     log(g,'宗族','私生子认祖归宗',rv.title+'暗脉所出之子'+b.name+'改回'+g.house+'姓，更名'+p.name+'正式录入'+g.house+'氏族谱！');
     return p.name+'已认祖归宗，可切换至「宗族世系」查看圆形头像并亲自培养！';
   }
@@ -846,21 +928,23 @@ globalThis.World = (Ming => {
     const seaRoutesSvg=typeof Sea!=='undefined'?Sea.ROUTES.map(r=>{
       const [sx,sy]=portXY[r.port]||[732,494];
       const mx=Math.round((sx+r.x)/2+26),my=Math.round((sy+r.y)/2-14);
-      const hasFleet=voyages.some(vo=>vo.route===r.id);
+      const fleet=voyages.filter(vo=>vo.route===r.id),hasFleet=fleet.length>0;
+      const left=hasFleet?Math.min(...fleet.map(vo=>vo.dueDay-Ming.stamp(g))):0;
       return `<g class="wm-searoute" opacity="${hasFleet?1:seaOpacity}">
         <path d="M${sx},${sy} Q${mx},${my} ${r.x},${r.y}" fill="none" stroke="${hasFleet?'#b63726':'#2d6c6d'}" stroke-width="${hasFleet?2.6:1.4}" stroke-dasharray="5 4"/>
         <circle cx="${r.x}" cy="${r.y}" r="${hasFleet?4.5:3.2}" fill="${hasFleet?'#b63726':'#2d6c6d'}" stroke="#fff8e3" stroke-width="1"/>
-        <text x="${r.x}" y="${r.y+13}" text-anchor="middle" class="wm-port-lbl">${r.name.split(' · ')[0]}</text>
+        <text x="${r.x}" y="${r.y+13}" text-anchor="middle" class="wm-port-lbl">${r.name.split(' · ')[0]}${hasFleet?' · '+left+'天':''}</text>
         ${hasFleet?`<g transform="translate(${mx-11},${my-13})"><path d="M2,11 L20,11 L17,15 L5,15 Z" fill="#7c4724"/><path d="M11,1 L11,11 M11,2 L19,8 L11,9 Z M10,4 L4,9 L10,10 Z" fill="#fff3d2" stroke="#8a4b22" stroke-width="0.9"/></g>`:''}
       </g>`;
     }).join(''):'';
 
     const ctrlN=controlledRegions(g).length;
-    const zoom=clamp(v.zoom||1,1,2.2);
+    const zoom=clamp(v.zoom||1,1,3);
     const camStyle=`width:${Math.round(zoom*100)}%`;
 
     return `<div class="wm-wrap">
       <div class="wm-toolbar">
+        <select id="wm-select" aria-label="按名称选择省镇">${REGIONS.map(d=>`<option value="${d.id}" ${d.id===selectedId?'selected':''}>${d.prov} · ${d.name}</option>`).join('')}</select>
         <div class="wm-lenses" role="group" aria-label="舆图图层">
           ${[['realm','势力版图'],['trade','海贸商路'],['military','军防风险']].map(([k,lbl])=>`<button type="button" data-act="world:lens:${k}" class="${lens===k?'on':''}">${lbl}</button>`).join('')}
         </div>
@@ -872,7 +956,7 @@ globalThis.World = (Ming => {
           <span class="wm-zoom-grp">
             <button type="button" data-act="world:zoom:-" aria-label="缩小地图"${zoom<=1?' disabled':''}>−</button>
             <b>${Math.round(zoom*100)}%</b>
-            <button type="button" data-act="world:zoom:+" aria-label="放大地图"${zoom>=2.2?' disabled':''}>＋</button>
+            <button type="button" data-act="world:zoom:+" aria-label="放大地图"${zoom>=3?' disabled':''}>＋</button>
           </span>
         </div>
       </div>
@@ -1072,12 +1156,13 @@ globalThis.World = (Ming => {
 
     const summary=`<div class="wm-kpi">
       <div><span>掌控省镇</span><b>${ctrlCount} / ${REGIONS.length} 省镇</b><small>每季地盘贡银 +${income(g)} 两</small></div>
-      <div><span>家族私兵</span><b>${w.soldiers} / ${cap} 人</b><small>操练 ${w.training} · 军饷 −${upkeep(g)} 两/季</small></div>
+      <div><span>家族私兵</span><b>${w.soldiers} / ${cap} 人</b><small>机动 ${free} · 护航 ${escorts(g)} · 操练 ${w.training} · 军饷 −${upkeep(g)} 两/季</small></div>
       <div class="wm-risk-${risk.cls}"><span>朝廷风险度</span><b>${w.risk} / 100 · ${risk.label}</b><small>${g.court?'皇室禁军无猜忌':'每季变化 '+sign(rd)+' · 容忍 '+safe+' 人'}</small></div>
       <div><span>大明声势</span><b>${puppets(g).length} 傀儡 / ${w.rivals.filter(r=>r.status==='annexed').length} 吞并</b><small>${btn('clanSub:intrigue','前往「族谱·世家暗谋」 →','plainLink wm-jump-link')}</small></div>
     </div>`;
 
-    const regionCard=`<section class="wm-card wm-region-box">
+    const regionCard=`<section class="wm-card wm-region-box${v.drawer?' wm-drawer':''}">
+      ${v.drawer?btn('world:fold','收起省镇 ×','wm-fold'):''}
       <div class="wm-card-head">
         <div><h3>${def.prov} · ${def.name} <small>${def.alias}</small></h3>
           <span class="wm-pill ${isCtrl?'is-mine':rv&&rv.status==='active'?'is-enemy':''}">${rv&&rv.status==='puppet'?'暗脉掌控 · '+rv.title:isCtrl?g.house+'氏掌控':rv&&rv.status==='active'?rv.title+'盘踞':'朝廷管辖'}</span>
@@ -1091,10 +1176,10 @@ globalThis.World = (Ming => {
         <div><span>${g.house}氏影响力 <b>${reg.player}%</b></span><i class="wm-bar"><b style="width:${reg.player}%;background:#215d55"></b></i></div>
         ${rv?`<div><span>${rv.title}影响力 <b>${reg.rivalCtrl}%</b></span><i class="wm-bar"><b style="width:${reg.rivalCtrl}%;background:${rv.color}"></b></i></div>`:''}
       </div>
-      <p class="wm-perk"><b>掌控收益（需达 50%）</b>：每季地盘进账 +${def.income} 两 · ${def.bonusText}${isCtrl?' <strong class="wm-active-tag">已生效</strong>':'（未掌控）'}</p>
+      <p class="wm-perk"><b>掌控收益${isCtrl?'':'（还差 '+(50-reg.player)+'%）'}</b>：每季地盘进账 +${def.income} 两 · ${def.bonusText}${isCtrl?' <strong class="wm-active-tag">已生效</strong>':'（未掌控）'}</p>
       <div class="wm-actions">
         ${btn('world:expand:'+reg.id,'商脉经略（'+expandCost+'两）','solid',reg.actAt===g.t||reg.player>=100||g.money<expandCost?'disabled':'')}
-        ${btn('world:force:'+reg.id,'私兵震慑（28两 · 风险+5）','redBtn',reg.actAt===g.t||reg.player>=100||w.soldiers<50||g.money<28?'disabled':'')}
+        ${btn('world:force:'+reg.id,'私兵震慑（28两 · 风险+5）','redBtn',reg.actAt===g.t||reg.player>=100||freeSoldiers(g)<50||g.money<28?'disabled':'')}
       </div>
       <div class="wm-garrison">
         <span>当地驻防私兵：<b>${reg.garrison} 人</b>（机动可用 ${free} 人，驻兵每季自动稳固势力）</span>
@@ -1115,11 +1200,11 @@ globalThis.World = (Ming => {
       <div class="wm-army-grid">
         ${btn('world:recruit:30','招募 30 私兵<small>36 两 · 涨风险</small>','solid',w.soldiers>=cap||g.money<36?'disabled':'')}
         ${btn('world:recruit:100','招募 100 私兵<small>120 两 · 大涨风险</small>','solid',w.soldiers>=cap||g.money<120?'disabled':'')}
-        ${btn('world:dismiss:30','遣散 30 私兵<small>降风险 −3</small>','light',w.soldiers<=0?'disabled':'')}
-        ${btn('world:dismiss:100','遣散 100 私兵<small>降风险 −10</small>','light',w.soldiers<=0?'disabled':'')}
-        ${btn('world:drill:0','督练私兵<small>24 两 · 操练提升</small>','light',w.soldiers<20||w.drillAt===g.t||g.money<24?'disabled':'')}
+        ${btn('world:dismiss:30','遣散 30 私兵<small>降风险 −3</small>','light',free<=0?'disabled':'')}
+        ${btn('world:dismiss:100','遣散 100 私兵<small>降风险 −10</small>','light',free<=0?'disabled':'')}
+        ${btn('world:drill:0','督练私兵<small>24 两 · 操练提升</small>','light',freeSoldiers(g)<20||w.drillAt===g.t||g.money<24?'disabled':'')}
         ${btn('world:appease:0','打点厂卫<small>'+bribeCost+' 两 · 降风险</small>','light',w.risk<=0||w.bribeAt===g.t||g.money<bribeCost?'disabled':'')}
-        ${btn('world:donate:0',w.soldiers>=50?'献兵 50 报效<small>家声+6 · 风险−24</small>':'捐饷 70 两报效<small>家声+4 · 风险−16</small>','light',w.donateAt===g.t||(w.soldiers<50&&g.money<70)?'disabled':'')}
+        ${btn('world:donate:0',freeSoldiers(g)>=50?'献兵 50 报效<small>家声+6 · 风险−24</small>':'捐饷 70 两报效<small>家声+4 · 风险−16</small>','light',w.donateAt===g.t||(freeSoldiers(g)<50&&g.money<70)?'disabled':'')}
       </div>
       <p class="muted wm-army-note">私兵每季耗银 0.16 两/人，可助武试晋升（至多 +12%）、震慑夺地、协助私生子夺位。超过朝廷容忍上限（当前 ${safe} 人）将按季累积风险，达 60 以上易触发锦衣暗访与诏狱风波。</p>
     </section>`;
@@ -1140,7 +1225,7 @@ globalThis.World = (Ming => {
     const rivalPicker=`<div class="wm-rival-tabs">${w.rivals.map(r=>{
       const d=regionDef(r.region);
       const tag=r.status==='puppet'?'暗脉傀儡':r.status==='annexed'?'已吞并':'敌意 '+r.hostility;
-      const ready=r.status==='active'&&r.bastards.some(b=>!b.ascended&&b.clout>=50);
+      const ready=r.status==='active'&&r.bastards.some(b=>canRule(g,b));
       return btn('world:rival:'+r.id,`<b>${r.title}${ready?' <em class="wm-dot"></em>':''}</b><small>${d?d.prov:''} · ${tag}</small>`,r.id===rv.id?'on':'');
     }).join('')}</div>`;
 
@@ -1149,7 +1234,7 @@ globalThis.World = (Ming => {
       <label>切换族人<select id="wm-agent-select" aria-label="选择执行勾引的成年族人">${adults.map(p=>`<option value="${p.id}" ${p.id===agent.id?'selected':''}>${p.name}（${p.sex?'女':'男'} · ${age(g,p)}岁 · 容${p.s[4]}/缘${p.s[5]}）</option>`).join('')}</select></label>
     </div>`:`<div class="hint">当前暂无成年族人，需满十八岁方可开展世家暗谋。</div>`;
 
-    const statusDesc=rv.status==='annexed'
+    const statusDesc=rv.status==='independent'?'<p class="wm-victory-note">'+rv.headName+'自立门户，两家互不纳贡。</p>':rv.status==='annexed'
       ?`<p class="wm-victory-note">该族已被我族彻底吞并，${regDef.prov}·${regDef.name}尽入版图。</p>`
       :rv.status==='puppet'
       ?`<div class="wm-puppet-box"><p><b>暗脉执掌</b>：私生子 <strong>${rv.puppetName}</strong> 已登上${rv.title}家主之位！每季秘密进贡 <b>${rv.tribute} 两</b>。</p>
@@ -1173,7 +1258,7 @@ globalThis.World = (Ming => {
         const sameSex=agent&&agent.sex===L.sex;
         const odds=agent?seduceOdds(g,rv,L,agent):0;
         const actBtn=L.pregnant
-          ?`<span class="wm-preg-tag">暗怀珠胎 · 余 ${Math.max(1,L.pregnant.dueT-g.t)} 季诞子</span>`
+          ?`<span class="wm-preg-tag">两府待产 · 余 ${Math.max(1,L.pregnant.dueT-g.t)} 季诞子</span>`
           :L.seduced
           ?btn('world:tryst:'+rv.id+':'+L.id,'暗结珠胎（22两）','redBtn',!agent||sameSex||g.money<22||rv.bastards.length>=2?'disabled':'')
           :btn('world:seduce:'+rv.id+':'+L.id,'勾引暗会（18两 · '+odds+'%）','solid',!agent||sameSex||L.seduceAt===g.t||g.money<18?'disabled':'');
@@ -1190,25 +1275,25 @@ globalThis.World = (Ming => {
         </article>`;
       }).join('')}</div>`:'';
 
-    const bastardCards=`<h4 class="wm-subhead">暗脉私生子与推上位谋划 <small>支持度满 50 可推上位执掌敌族，或一键认祖归宗纳入「宗族世系」族谱树</small></h4>
+    const bastardCards=`<h4 class="wm-subhead">暗脉私生子与推上位谋划 <small>支持度满 50 可拥立，未满十八由族老摄政，不收贡银。归宗可结束摄政。</small></h4>
       ${rv.bastards.length?`<div class="wm-bastards">${rv.bastards.map(b=>{
         const bAge=Math.max(0,Math.floor((g.t-b.bornT)/4));
-        const father=byId(g,b.fatherId);
+        const parent=byId(g,b.parentId),adult=grown(g,b);
         const genesHtml=(b.genes||[]).map(x=>{const gi=geneInfo(x);return `<span class="gene-tag tier-${gi.tier}" title="${gi.desc}">${gi.name}（${chinese(gi.chain)}代）</span>`;}).join('');
         const uOdds=usurpOdds(g,rv,b,false),fOdds=usurpOdds(g,rv,b,true);
         return `<article class="wm-bastard${b.ascended?' is-ascended':''}">
           <div class="wm-b-head">
-            <div><strong>${b.name}</strong> <span class="mark">${b.ascended?'已登家主位':'潜伏敌府'}</span>${b.claimed?' <span class="mark">已入本谱</span>':''}</div>
-            <small>${bAge} 岁 · 生母 ${b.motherName} · 本族血亲 ${father?father.name:'先人'}</small>
+            <div><strong>${b.name}</strong> <span class="mark">${b.death!=null?'已故':b.independent?'自立':b.ascended?'已登家主位':b.regency?'族老摄政':b.claimed?'本族抚养':'潜伏敌府'}</span>${b.claimed?' <span class="mark">已入本谱</span>':''}</div>
+            <small>${bAge} 岁 · 生母 ${b.motherName} · 生父 ${b.fatherName} · 本族血亲 ${parent?.name||'先人'}</small>
           </div>
           ${genesHtml?`<div class="wm-genes">${genesHtml}</div>`:'<small class="muted">无显性血脉特质</small>'}
-          ${!b.ascended&&rv.status==='active'?`
+          ${b.death!=null?'':b.regency?`<div class="wm-b-actions">${adult?btn('world:usurp:'+rv.id+':'+b.id,'亲政收贡','solid')+btn('world:release:'+rv.id+':'+b.id,'尊其自立 · 家声 +20','light'):'成年后方可亲政'}${!b.claimed?btn('world:claim:'+rv.id+':'+b.id,'归宗并放弃摄政','light'):''}</div>`:!b.ascended&&rv.status==='active'?`
           <div class="wm-aff"><span>敌族支持度 <b>${b.clout}/100</b>（原嫡嗣稳固 ${rv.heirStrength}%）</span><i class="wm-bar"><b style="width:${b.clout}%;background:#215d55"></b></i></div>
           <div class="wm-b-actions">
             ${btn('world:boost:'+rv.id+':'+b.id,'暗中造势（32两）','light',b.actAt===g.t||g.money<32?'disabled':'')}
             ${btn('world:sabotage:'+rv.id+':'+b.id,'离间嫡嗣（45两 · 风险+4）','light',b.actAt===g.t||g.money<45?'disabled':'')}
-            ${btn('world:usurp:'+rv.id+':'+b.id,'推上位（75两 · '+uOdds+'%）','solid',b.clout<50||g.money<75?'disabled':'')}
-            ${btn('world:usurpForce:'+rv.id+':'+b.id,'私兵助威上位（'+fOdds+'% · 风险+10）','redBtn',b.clout<50||w.soldiers<120||g.money<75?'disabled':'')}
+            ${btn('world:usurp:'+rv.id+':'+b.id,(adult?'推上位':'拥立摄政')+'（75两 · '+uOdds+'%）','solid',b.clout<50||g.money<75?'disabled':'')}
+            ${btn('world:usurpForce:'+rv.id+':'+b.id,'私兵助威上位（'+fOdds+'% · 风险+10）','redBtn',b.clout<50||freeSoldiers(g)<120||g.money<75?'disabled':'')}
             ${!b.claimed?btn('world:claim:'+rv.id+':'+b.id,'认祖归宗入谱','light'):''}
           </div>`:`<div class="wm-b-actions">${!b.claimed?btn('world:claim:'+rv.id+':'+b.id,'同步录入本族族谱','light'):''}</div>`}
         </article>`;
@@ -1228,10 +1313,12 @@ globalThis.World = (Ming => {
     init(g);
     const v=viewOf(g);
     switch(cmd){
-      case 'region':v.region=a;return '';
+      case 'region':v.region=a;v.drawer=true;return '';
+      case 'fold':v.drawer=false;return '';
       case 'lens':v.lens=['realm','trade','military'].includes(a)?a:'realm';return '';
-      case 'zoom':v.zoom=clamp(Math.round(((v.zoom||1)+(a==='+'?0.4:-0.4))*10)/10,1,2.2);v.cam='';return '';
+      case 'zoom':v.zoom=clamp(Math.round(((v.zoom||1)+(a==='+'?0.4:-0.4))*10)/10,1,3);v.cam='';return '';
       case 'cam':
+        v.position=null;
         if(a==='all'){v.zoom=1;v.cam='all';}
         else{v.zoom=1.7;v.cam=a;}
         return '';
@@ -1253,6 +1340,7 @@ globalThis.World = (Ming => {
       case 'sabotage':return boostBastard(g,a,b,true);
       case 'usurp':return usurp(g,a,b,false);
       case 'usurpForce':return usurp(g,a,b,true);
+      case 'release':return releaseRegent(g,a,b);
       case 'claim':return claimBastard(g,a,b);
       case 'annex':return annexRival(g,a);
       default:return '';
@@ -1260,6 +1348,6 @@ globalThis.World = (Ming => {
   }
 
   return {REGIONS,regionName,init,maxSoldiers,safeSoldiers,freeSoldiers,upkeep,income,regionBonus,officeBonus,riskDelta,riskStage,
-    alerts,mapAlerts,intrigueAlerts,afterSeason,riskEvent,applyEvent,mapPanel,intriguePanel,handle,controlledRegions,puppets,cameraState};
+    migrate,expecting,syncKin,rebalanceGarrisons,alerts,mapAlerts,intrigueAlerts,afterSeason,riskEvent,applyEvent,mapPanel,intriguePanel,handle,controlledRegions,puppets,cameraState};
 })(typeof module!=='undefined'?require('./engine.js'):Ming);
 if(typeof module!=='undefined')module.exports=globalThis.World;

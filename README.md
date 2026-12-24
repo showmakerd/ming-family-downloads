@@ -2,7 +2,7 @@
 
 从弘治元年的应天府起家，习文、练武、经营田庄与远洋海贸，经略大明两京十三省，在圆形谱系树中见证血脉遗传升阶与数代兴衰。
 
-## 最新版（v2.0）离线下载
+## 最新版（v2.0.1）离线下载
 
 - **[下载最新电脑版（大明世家.html）](https://github.com/showmakerd/ming-family-downloads/raw/main/%E5%A4%A7%E6%98%8E%E4%B8%96%E5%AE%B6.html)**
 - **[下载最新手机版（大明世家手机版.html）](https://github.com/showmakerd/ming-family-downloads/raw/main/%E5%A4%A7%E6%98%8E%E4%B8%96%E5%AE%B6%E6%89%8B%E6%9C%BA%E7%89%88.html)**
@@ -11,6 +11,10 @@
 下载对应的 HTML 文件，用浏览器打开即可离线游玩。手机请使用支持本地 HTML 和 JavaScript 的浏览器（部分系统自带文件预览无法运行脚本）。
 
 > 进度保存在当前浏览器本地。更新文件、更换浏览器或设备前，请先在游戏右上角「存档与重开」里导出 JSON 备份，再到新版本导入（旧版存档支持自动迁移）。
+
+## v2.0.1 修复
+
+修复降职后读档、剧情冲突、重复派兵、返港日和贡院计时。新增海贸账簿、暗脉摄政与新朝议事，调整手机家宅和舆图。可在 [发行页](https://github.com/showmakerd/ming-family-downloads/releases/tag/v2.0.1) 下载完整配套包。
 
 ## v2.0 主要新增内容
 

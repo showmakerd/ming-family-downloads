@@ -70,7 +70,7 @@ globalThis.Exam = (Ming => {
 
   function start(g,p){
     const step=Ming.nextRank(g,p,0);
-    if(!step||!step.ready||step.lv>2)return null;
+    if(g.event||g.end||p.id!==g.focus||!step||!step.ready||step.lv>2)return null;
     const seed=(g.seed^Math.imul(g.t+7,2654435761)^p.id*97)>>>0;
     const cIdx=seed%CLASSICS.length;
     const eIdx=((seed>>>8)+step.lv)%ESSAYS.length;
@@ -137,22 +137,17 @@ globalThis.Exam = (Ming => {
     const p=byId(g,s.personId);
     if(!p)return null;
     const styleCost=s.style?.cost||0;
-    if(styleCost){g.money=Math.max(0,g.money-styleCost);}
-    if(s.style?.risk&&typeof World!=='undefined'&&!g.court){
-      const w=World.init(g);w.risk=clamp(w.risk+s.style.risk,0,100);
-    }
+    if(g.money<s.cost+styleCost||g.event||g.end)return null;
     const finalScore=clamp(s.score+random(g,-4,6),30,115);
     const boostedOdds=clamp(Math.round(s.odds+(finalScore-72)*0.75),25,100);
-    // 手动推进考场结果，保持与 engine.js 晋升机制完全一致
-    g.route=0;
-    g.money-=s.cost;
-    p.examAt=Ming.stamp(g)+90;
-    const pass=random(g,1,100)<=boostedOdds;
     let honor='',honorBonus=0,triple=false;
-    if(pass){
-      p.rank[0]++;p.fails[0]=0;
-      g.fame+=s.rep+extraFame;
-      addStat(p,3,10);addStat(p,5,4);
+    const completed=Ming.sitExam(g,s,boostedOdds,pass=>{
+      if(s.style.risk&&typeof World!=='undefined'&&!g.court){
+        const w=World.init(g);w.risk=clamp(w.risk+s.style.risk,0,100);
+      }
+      s.result={pass,finalScore,boostedOdds};
+      if(!pass)return;
+      g.fame+=extraFame;
       p.honors??=[];
       if(s.lv===0&&finalScore>=86){honor='案首';honorBonus=5;}
       else if(s.lv===1&&finalScore>=88){honor='解元';honorBonus=10;}
@@ -166,26 +161,20 @@ globalThis.Exam = (Ming => {
         if(!p.honors.includes(honor))p.honors.push(honor);
         g.fame+=honorBonus;
         addStat(p,0,honor==='状元'?6:3);
-        if(honor==='状元'&&p.honors.includes('解元')){
+        if(honor==='状元'&&p.honors.includes('解元')&&p.honors.includes('案首')&&!p.honors.includes('三元及第')){
           triple=true;
           if(!p.honors.includes('三元及第'))p.honors.push('三元及第');
           g.fame+=30;
           // 三元及第绝世奇才，额外触发一次血脉觉醒/升阶！
           p.genes??=[];
-          const up=p.genes.find(x=>x.tier<3);
-          if(up){up.tier++;Ming.applyGeneBorn(p);}
-          else if(p.genes.length<2){p.genes.push({id:'genius',tier:2,chain:1});Ming.applyGeneBorn(p);}
+          Ming.awaken(p,p.genes.some(x=>x.id==='genius')?'martial':'genius',2);
         }
       }
       log(g,'仕途',p.name+s.exam+'高中'+(honor?' · '+honor:''),
         s.exam+'放榜！墨卷评定 '+finalScore+' 分，成功晋为「'+s.targetName+'」'+(honor?'，荣膺「'+honor+'」加家声 +'+honorBonus:'')+(triple?'！更成就大明稀世「三元及第」，名动天下、血脉跃升！':'。'));
-    }else{
-      p.fails[0]++;
-      addStat(p,0,4);addStat(p,3,-3);
-      log(g,'仕途',p.name+s.exam+'名落孙山','墨卷评定 '+finalScore+' 分，惜未中式。苦读获益智慧 +4，下次应试成功率提高 16%。');
-    }
-    // 推进一个时间步长的日常经济结算（按单日/步长不重复扣考费，只走时间）
-    active.result={pass,finalScore,boostedOdds,honor,honorBonus,triple};
+    });
+    if(!completed)return null;
+    Object.assign(s.result,{honor,honorBonus,triple});
     active.stage=3;
     return active.result;
   }
@@ -196,14 +185,14 @@ globalThis.Exam = (Ming => {
     const p=byId(g,s.personId);
     if(s.stage===0){
       return `<div class="ex-box">
-        <div class="ex-head"><b>${p.name} · 赴${s.exam}</b><span>晋升目标：${s.targetName} · 盘缠 ${s.cost} 两</span></div>
+        <div class="ex-head"><b>${p.name} · 赴${s.exam}</b><span>晋升目标：${s.targetName} · 盘缠 ${s.cost} 两 · 两种方式均耗时 ${g.unit} 天</span></div>
         ${s.grand?'<div class="ex-grand">适逢明代三年大比正科吉年！本届应试墨卷额外 +8 分</div>':''}
         <p>贡院号舍已备妥。请先选定本届应试风范，随后作答经义与明代策论两题定甲第名次（高分可夺<strong>${s.lv===0?'案首':s.lv===1?'解元':'状元 / 榜眼 / 探花'}</strong>！）。</p>
         <div class="choices">${STYLES.map(st=>{
           const lack=g.money<s.cost+st.cost;
           return btn('exam:style:'+st.id,`<strong>${st.name}${st.cost?' · 另需 '+st.cost+' 两':''}</strong><small>${st.desc}</small>`,'choice',lack?'disabled':'');
         }).join('')}</div>
-        <div class="row buttons">${btn('exam:quick','跳过笔试直接放榜（'+s.odds+'%）','light')}${btn('close','暂缓赴考','light')}</div>
+        <div class="row buttons">${btn('exam:quick','快捷应试（'+s.odds+'%）','light')}${btn('close','暂缓赴考','light')}</div>
       </div>`;
     }
     if(s.stage===1){

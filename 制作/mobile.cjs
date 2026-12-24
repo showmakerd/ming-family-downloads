@@ -44,8 +44,8 @@ async function main(art){
 <link rel="manifest" href="/app.webmanifest" crossorigin="use-credentials">
 <link rel="apple-touch-icon" href="/ming-180.png">
 <link rel="icon" type="image/png" href="/ming-192.png">
-<link rel="stylesheet" href="/game.css?v=8">
-${[...scripts,'app.js'].map(file=>'<script src="/'+file+'?v=8" defer></script>').join('\n')}
+<link rel="stylesheet" href="/game.css?v=201">
+${[...scripts,'app.js'].map(file=>'<script src="/'+file+'?v=201" defer></script>').join('\n')}
 </head><body>
 <div id="root"></div><dialog id="popup" aria-labelledby="dialogTitle"></dialog>
 <div id="toast" role="status" aria-live="polite"></div>
