@@ -48,7 +48,7 @@ globalThis.Embassy=((M,D)=>{
     const name=l=>{
       const p=M.byId(g,l.personId),mate=p&&M.spouse(g,p),age=p?M.age(g,p):l.age??Math.floor((g.t-l.bornT)/4);
       const label=l.death!=null?'已故':l.id===r.headKey?(l.regency?'族老摄政':'家主'):mate?'配 '+mate.name:p?'已入谱':l.id===r.heirKey?'候嗣':l.regency?'摄政':l.independent?'自立':l.ascended?'亲政':l.bornT!=null?'暗脉':l.seduced?'有私约':l.eligible?'可议亲':l.role;
-      const face=p||{sex:l.sex,id:0,rank:[0,0],born:g.t-age*4,bornDay:0,face:l.face};
+      const face=p||{sex:l.sex,id:0,rank:[0,0],born:g.t-age*4,bornDay:0,face:l.face,visage:l.visage};
       const body=portrait(face)+`<span>${l.name}<small>${age} 岁 · ${label}</small></span>`;
       return p?btn('details:'+p.id,body,'env-person'):`<div class="env-person">${body}</div>`;
     };

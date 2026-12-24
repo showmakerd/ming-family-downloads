@@ -196,6 +196,7 @@ const Ming = (() => {
     const changedName=p.name!==full;
     if(changedName){
       log(g,'宗族','更名改姓',p.name+'更名为'+full+'。');
+      memorial(g,'rename',[p.id],'更名入谱',p.name+'更名为'+full+'。');
       p.name=full;
       if(typeof World!=='undefined')World.syncKin(g);
     }
@@ -257,6 +258,13 @@ const Ming = (() => {
   const title = (g,p) => p.id===g.court?.ruler?'皇帝':p.retired?(p.death==null?'太上皇':'先帝'):p.id===g.court?.heir?'皇储':p.formerChief?'致仕首辅':p.rank[0]+p.rank[1]===0?(age(g,p)<6?'稚子':age(g,p)<18?'学童':'布衣'):offices[+(p.rank[1]>=p.rank[0])][Math.max(...p.rank)-1][1];
   const has = (p,trait) => +p.traits.includes(trait);
   const income = (g,p) => p.death!=null||p.id===g.court?.ruler||p.retired||p.formerChief?0:Math.max(...p.rank.map((lv,i)=>lv?offices[i][lv-1][6]:0));
+  function memorial(g,kind,ids,title,body=''){
+    if(typeof Chronicle!=='undefined')Chronicle.add(g,kind,ids,title,body);
+  }
+  function upgradeArt(g){
+    if(typeof Appearance!=='undefined')Appearance.init(g);
+    if(typeof Chronicle!=='undefined')Chronicle.init(g);
+  }
   function log(g,kind,headline,body='',t=g.t) {
     g.logs.unshift({kind,headline,body,t,day:t===g.t?g.day||0:0});
     if(g.logs.length>360)g.logs.length=360;
@@ -302,6 +310,7 @@ const Ming = (() => {
     s[4]=clamp(s[4]+has(p,'俊秀')*10,0,CAP);
     applyGeneBorn(p);
     p.adopt=adopt;
+    if(!visitor&&typeof Appearance!=='undefined')Appearance.ensure(g,p);
     p.apt=seedSpecials(g,p);
     if(typeof Houses!=='undefined')Houses.initPerson(g,p);
     return p;
@@ -322,6 +331,7 @@ const Ming = (() => {
     p.genes=[rollGene(g,2)];
     applyGeneBorn(p);
     g.people.push(p);
+    if(typeof Chronicle!=='undefined')Chronicle.init(g,true);
     const gInfo=geneInfo(p.genes[0]);
     log(g,'家业','祖业入账','祖传一座田庄，家银 '+g.money+' 两。开局难度为「'+rule(g).name+'」。');
     log(g,'宗族',p.name+'接掌家业','年届十八，立户于'+(era?.place||'应天府')+'。天生「'+gInfo.name+'」血脉，自此'+g.house+'氏一脉由你执掌。');
@@ -404,6 +414,7 @@ const Ming = (() => {
   function cadet(g,h){
     const next=makePerson(g,random(g,0,1),g.house,h.gen+1,18);
     next.branch=true;g.people.push(next);
+    memorial(g,'kin',[next.id],'旁支承嗣','族老推举'+next.name+'入府，延续香火。');
     log(g,'宗族','旁支承嗣','族老推举旁支子弟'+next.name+'入府，延续香火。');
     return next;
   }
@@ -501,6 +512,7 @@ const Ming = (() => {
     if(g.calendar===2){
       if(typeof Council!=='undefined')Council.init(g);
       if(typeof Economy!=='undefined')Economy.init(g);
+      upgradeArt(g);
       return g;
     }
     Object.assign(g,{calendar:2,unit:isReal(g)?1:90,day:0,dust:0,renown:0,court:null});
@@ -528,9 +540,12 @@ const Ming = (() => {
     for(const p of chiefs.slice(0,-1)){p.rank[0]=5;p.formerChief=true;}
     if(typeof Council!=='undefined')Council.init(g);
     if(typeof Economy!=='undefined')Economy.init(g);
+    upgradeArt(g);
     return g;
   }
   function validCalendar(g){
+    if(typeof Appearance!=='undefined'&&!Appearance.valid(g))return false;
+    if(typeof Chronicle!=='undefined'&&!Chronicle.valid(g))return false;
     if(typeof Scenarios!=='undefined'&&!Scenarios.valid(g))return false;
     const int=Number.isSafeInteger,part=n=>int(n)&&n>=0&&n<90;
     if(typeof g.difficulty!=='string'||!Object.hasOwn(difficulties,g.difficulty)||isReal(g)&&(g.unit!==1||g.resume))return false;
@@ -548,6 +563,7 @@ const Ming = (() => {
       if(p.gen<1||p.gen>g.people.length||!int(p.gen))return false;
       if(p.part!=null&&(!Array.isArray(p.part)||p.part.length!==6||!p.part.every(part)))return false;
       if(p.activeDays!=null&&(!int(p.activeDays)||p.activeDays<0||p.activeDays>g.day))return false;
+      if(p.marriageFrom!=null&&![0,1,2].includes(p.marriageFrom))return false;
       if(p.outfitStage!=null&&![2,3,4,5].includes(p.outfitStage))return false;
       if(p.surnameLen!=null&&![1,2].includes(p.surnameLen))return false;
       if(p.genes!=null&&(!Array.isArray(p.genes)||p.genes.length>2||!p.genes.every(x=>x&&Object.hasOwn(geneDefs,x.id)&&int(x.tier)&&x.tier>=1&&x.tier<=3&&int(x.chain||1)&&(x.chain||1)>=1)))return false;
@@ -620,6 +636,7 @@ const Ming = (() => {
     if(!forced&&typeof Council!=='undefined'&&Council.away(g,id))return false;
     if(!forced||current(g).death!=null)g.focus=id;
     g.transfers++;g.head=id;
+    memorial(g,'head',[id,h.id],q.name+'继任家主',h.name+(forced?'身后，':'交出家印，')+'第'+chinese(q.gen)+'代'+q.name+'接掌家业。');
     if(typeof Council!=='undefined')Council.sync(g);
     if(!forced&&typeof Diplomacy!=='undefined')Diplomacy.resume(g);
     log(g,'宗族',q.name+'继任家主','第'+chinese(q.gen)+'代执掌门户，家银、产业与家声悉数承继。');
@@ -630,6 +647,8 @@ const Ming = (() => {
     return [0,1,2].map((i)=>{
       const q=makePerson(r,1-p.sex,pick(r,surnames.filter(x=>x!==g.house&&x!==p.name[0])),p.gen,clamp(age(g,p)+random(r,-5,4),18,78),[],true);
       q.face=age(g,q)<38?(i*3+g.t+p.id)%9:[0,7,6][(i+g.t+p.id)%3];
+      q.marriageFrom=i;
+      if(typeof Appearance!=='undefined')Appearance.ensure(g,q);
       q.life=Math.max(q.life,age(g,q)+5);
       q.pref=i===0?0:i===1?2:1;
       if(i===0)q.s[0]+=14;
@@ -656,12 +675,15 @@ const Ming = (() => {
 
   function wed(g,p,q,independent=false){
     q.id=g.next++;q.mate=p.id;p.mate=q.id;
+    if(typeof Appearance!=='undefined')Appearance.ensure(g,q);
     if(typeof Houses!=='undefined')Houses.initPerson(g,q);
     p.wedAt=q.wedAt=stamp(g);
     q.familyAt=p.familyAt=stamp(g)+90;
     if(independent)p.side=p.id;
     if(p.side)q.side=p.side;
     g.people.push(q);
+    const origin=q.origin?g.world?.rivals.find(r=>r.id===q.origin.rival)?.title:['书香门第','商贾之家','将门之后'][q.marriageFrom];
+    memorial(g,'wed',[p.id,q.id],'两姓结亲',p.name+'与'+q.name+'成婚。'+(origin?'姻亲出自'+origin+'。':''));
     mod(p,[0,0,0,16,0,5]);g.fame+=independent?2:5;
   }
   function familyOptions(g,p,size){
@@ -974,6 +996,7 @@ const Ming = (() => {
     if(independent&&!a.side&&!b.side)a.side=b.side=a.kin?a.id:b.id;
     if(a.side||b.side)baby.side=a.side||b.side;
     g.people.push(baby);
+    memorial(g,'kin',[baby.id,...parents],adopt?'收养入谱':'新丁入谱',a.name+'与'+b.name+(adopt?'收养了':'的孩子')+baby.name+'，列第'+chinese(baby.gen)+'代。');
     g.fame+=3;
     for(const p of [a,b])if(p.death==null)mod(p,[0,0,0,12]);
     const names=[a,b].map(p=>(p.death!=null?'已故的':'')+p.name).join('与');
@@ -1209,7 +1232,7 @@ const Ming = (() => {
       msg+='。结交'+eventExtra(g,c);
     }
     if(!ev.kind||ev.kind==='奇遇')g.recentEvents=[ev.title,...(g.recentEvents||[])].slice(0,4);
-    if(ev.histId)SpecialEvents.remember(g,ev.histId,ev.title,c.label,!!c.state);
+    if(ev.histId)SpecialEvents.remember(g,ev.histId,ev.title,c.label,!!c.state,p.id);
     if(ev.specId){g.seenSpec=[ev.specId,...(g.seenSpec||[]).filter(x=>x!==ev.specId)].slice(0,6);}
     const report=p.name+'选择「'+c.label+'」。'+(msg||'风平浪静。');
     if(ok&&c.state&&typeof Council!=='undefined')Council.note(g,ev.title,report);
@@ -1238,6 +1261,7 @@ const Ming = (() => {
     const a=age(g,p);
     const partner=spouse(g,p);
     p.death=g.t;
+    memorial(g,'death',[p.id],p.name+(reason||'辞世'),'享年'+a+'岁，生前'+title(g,p)+'。');
     if(g.economy){Economy.sync(g);Houses.onDeath(g,p);}
     if(partner){mod(partner,[0,0,0,-14]);partner.familyAt=Math.max(partner.familyAt||0,stamp(g)+360);}
     for(const q of children(g,p))if(q.death==null)mod(q,[0,0,0,-8]);
@@ -1376,6 +1400,7 @@ const Ming = (() => {
         if(passed){
           p.rank[option]++;p.fails[option]=0;
           summary=p.name+'晋为'+a.name;tale=a.exam+'告捷。';
+          if(option===0||p.rank[1]<6)memorial(g,'office',[p.id],summary,tale);
           mod(p,[0,0,0,9,0,3]);
           if(p.rank[option]===6){
             win={type:'win',route:option,name:p.name,t:g.t,day:g.day,gen:p.gen};

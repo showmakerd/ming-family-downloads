@@ -1,7 +1,9 @@
 /* 族谱的房、婚配、连线全部从人物关系推导。视图状态不写入游戏存档。 */
 const Pedigree=(()=>{
  'use strict';
- const W=88,H=106,CY=35,GAP=26,STEP=W+GAP,ROW=168;
+ const W=108,H=170,CY=35,GAP=26,STEP=W+GAP,ROW=230,PAGE=18;
+ const kinds=['全族','主支','旁支','婚配'];
+ const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const clamp=(v,lo,hi)=>Math.min(hi,Math.max(lo,v));
  const born=p=>p.born*90+(p.bornDay||0);
  const byBirth=(a,b)=>born(a)-born(b)||a.id-b.id;
@@ -55,9 +57,44 @@ const Pedigree=(()=>{
      const a=families[i];
      if(a.parent){a.parent.count+=a.count;a.parent.living+=a.living;}
    }
-   const path=new Set();
+   const path=new Set(),direct=new Set([of.get(g.head)]);
    for(let a=of.get(g.head);a;a=a.parent)path.add(a);
-   return {ids,families,roots,of,path,links};
+   // 主支为家主上溯祖辈和下及子孙。养亲照常入线，外家婚配单列。
+   for(const a of families)if(direct.has(a.parent))direct.add(a);
+   const kind=new Map(),heads=new Set();
+   for(const p of g.people){
+     const a=of.get(p.id);
+     kind.set(p.id,!p.kin?3:path.has(a)||direct.has(a)?1:2);
+   }
+   for(const e of g.scrollBook?.entries||[])if(e.kind==='head')for(const id of e.ids)heads.add(id);
+   return {ids,families,roots,of,path,links,kind,heads};
+ }
+ function filter(model,kind,query){
+   return [...model.ids.values()].filter(p=>(!kind||model.kind.get(p.id)===kind)&&p.name.includes(query));
+ }
+ function badges(g,model,p,M){
+   const id=p.id,same=(p.side||0)===(model.ids.get(g.head).side||0),owner=model.ids.get(p.side);
+   const role=id===g.head?'家主':id===g.court?.ruler?'帝':id===g.court?.heir?'皇储':p.retired?(p.death==null?'太上':'先帝'):model.heads.has(id)?'前任':
+     id===g.council?.guide?.id?'培育':p.bastard?'暗':p.adopt?'养':!p.kin?'姻':p.branch?'旁':'';
+   const room=g.housebook?.rooms?.findIndex(r=>r?.lead===id)??-1;
+   const seat=g.council?.seats?.indexOf('p'+id)??-1;
+   const job=seat>=0&&typeof Council!=='undefined'?Council.names[seat]+'尚书':g.council?.regent==='p'+id?'摄政':
+     room>=0&&typeof Houses!=='undefined'?Houses.defs[room].role:'';
+   const origin=p.origin?(g.world?.rivals?.find(r=>r.id===p.origin.rival)?.title||'世家联姻'):p.foreignKin?.house||
+     (!p.kin?['书香门第','商贾之家','将门之后'][p.marriageFrom]||'旧谱未载':'');
+   const title=M.title(g,p);
+   const pledge=g.housebook?.pledge,tea=g.diplomacy?.tea,pacts=[];
+   if(tea&&tea.state!=='declined'&&[tea.signer,tea.decider,tea.settler,tea.reply?.who].includes(id))pacts.push('茶约');
+   if(pledge&&[pledge.signer,pledge.head,pledge.reader].includes(id))pacts.push('粮约');
+   if(g.economy?.orders?.some(o=>o.agent===id&&o.state==='已签'))pacts.push('商单');
+   const branch=model.of.get(id);
+   const rank=branch.order?branchName(branch,M):'';
+   const office=job||title;
+   const home=same?'本房':owner?'分房':'祖房';
+   return {same,home,role,rank,origin,office,pacts,
+     line:origin||office,
+     detail:[same?'家主本房':home,owner?.name,rank,role,id!==g.head&&model.heads.has(id)?'曾掌家业':'',title,job,
+       origin&&(p.foreignKin?'生亲':'婚配')+'出身 · '+origin,...pacts].filter(Boolean).join(' · ')};
  }
  const branchName=(a,M)=>a.anchor.bastard?'暗脉':a.order===1?'长房':a.order?M.chinese(a.order)+'房':a.anchor.branch?'旁支':'始祖';
  const slot=(a,i)=>a.x-(a.members.length-1)*STEP/2+i*STEP;
@@ -72,9 +109,16 @@ const Pedigree=(()=>{
      roots=[grand||parent||pivot];
      near=new Set([...roots,parent,pivot,...(parent?.kids||[]),...pivot.kids,...pivot.kids.flatMap(a=>a.kids)]);
    }
+   // 筛选时只保留匹配者及必要的祖辈连线，不把同姓的人误合为一人。
+   const keep=new Set();
+   if(view.matches){
+     for(const id of view.matches)for(let a=model.of.get(id);a&&!keep.has(a);a=a.parent)keep.add(a);
+     roots=roots.filter(a=>keep.has(a));
+   }
    const nodes=roots.slice();
+   if(!nodes.length)return {nodes,lines:[],width:0,height:0,roots};
    for(const a of nodes){
-     a.visible=view.folded.has(a.id)?[]:a.kids.filter(c=>!near||near.has(c));
+     a.visible=view.folded.has(a.id)?[]:a.kids.filter(c=>(!near||near.has(c))&&(!view.matches||keep.has(c)));
      for(const child of a.visible)nodes.push(child);
    }
    const first=Math.min(...roots.map(a=>a.gen)),last=Math.max(...nodes.map(a=>a.gen));
@@ -94,51 +138,75 @@ const Pedigree=(()=>{
    place(roots,0);
    for(const a of nodes)place(a.visible,a.x-a.below/2);
    const lines=[];
-   for(const a of nodes)for(const child of a.visible){
-     const x=slot(a,child.port),y=a.y+(child.couple.length>1?CY:H);
-     const dest=at(child,child.anchor),top=child.y;
-     const joint=a.y+H+28;
+   for(const a of nodes){
+    const ports=new Map();
+    for(const c of a.visible){
+      if(!ports.has(c.port))ports.set(c.port,[]);
+      ports.get(c.port).push(c);
+    }
+    for(const child of a.visible){
+     const x=slot(a,child.port),hidden=id=>view.matches&&!view.matches.has(id);
+     const y=a.y+(child.couple.length>1?CY:hidden(child.couple[0])?57:H);
+     const dest=at(child,child.anchor),top=child.y+(hidden(child.anchor.id)?13:0);
+     const joint=a.y+H+51;
      // 先从父母之间的婚配结向下，再连到两人共有的孩子。继亲不占亲生父母的端口。
-     const same=a.visible.filter(b=>b.port===child.port);
+     const same=ports.get(child.port);
      // 再婚时各段婚配分开分叉，避免两道水平线重叠在一起。
      const junction=clamp(x,at(same[0],same[0].anchor),at(same.at(-1),same.at(-1).anchor));
      const firstLeg=same.length===a.visible.length?`V${joint}`:`V${a.y+H+4} L${junction},${joint}`;
      const d=`M${x},${y} ${firstLeg} H${dest} V${top}`;
      lines.push({a,child,x,y,d,dest,top,main:model.path.has(child),adopt:!!child.anchor.adopt});
+    }
    }
-   return {nodes,lines,width:width(roots),height:(last-first)*ROW+H+58,first,last,roots};
+   const more=!view.matches&&nodes.some(a=>a.gen===last&&a.kids.length);
+   return {nodes,lines,width:width(roots),height:(last-first)*ROW+H+(more?82:58),first,last,roots};
+ }
+ // 以谱中坐标裁剪。留出半行预绘区，父母和孩子均在屏外时仍可能看见横线。
+ function clip(plan,x,y,w,h){
+   const left=Math.max(0,Math.floor(x-STEP)),right=Math.min(plan.width,Math.ceil(x+w+STEP));
+   const top=Math.max(0,Math.floor(y-ROW/2)),bottom=Math.min(plan.height,Math.ceil(y+h+ROW/2));
+   const nodes=plan.nodes.filter(a=>a.y<=bottom&&a.y+ROW>=top&&a.x+a.width/2>=left&&a.x-a.width/2<=right);
+   const lines=plan.lines.filter(l=>l.y<=bottom&&l.top>=top&&Math.min(l.x,l.dest)<=right&&Math.max(l.x,l.dest)>=left);
+   return {left,right,top,bottom,nodes,lines};
  }
  function create({M,btn,icon,portrait,member,dialog,close,change,persist,toast}){
    const views=new WeakMap();
-   let view,model,plan,canvas,scroll,viewWidth;
+   let view,model,plan,canvas,scroll,viewWidth,viewGame,paintArea,tiles;
    const tools=(kind,label,cls='',attrs='')=>btn('tree:'+kind,label,cls,attrs);
-   const mark=(p,g)=>p.id===g.head?'家主':p.id===g.court?.ruler?'帝':p.id===g.court?.heir?'储':p.retired&&p.death==null?'太上':p.bastard?'暗':p.origin?'姻':p.adopt?'养':p.branch?'旁':'';
+   const history=(p,b)=>btn('scroll:'+p.id,(b.pacts[0]?'<i>'+b.pacts[0]+'</i>':'')+'家史'+icon('arrow',12),'ft-history','aria-label="查看'+p.name+'的家史，谱号'+p.id+'"');
    function prepare(g){
+     viewGame=g;
      view=views.get(g);
      if(!view){
-       view={mode:'tree',target:g.head,scope:g.people.length>28?'near':'all',folded:new Set(),scale:0,head:g.head,stamp:M.stamp(g)};
+       view={mode:'tree',target:g.head,scope:g.people.length>28?'near':'all',folded:new Set(),scale:0,head:g.head,stamp:M.stamp(g),kind:0,query:'',page:0};
        views.set(g,view);
      }
      if(view.head!==g.head||view.stamp!==M.stamp(g)){
-       if(view.head!==g.head){view.target=g.head;view.scope=g.people.length>28?'near':'all';view.folded.clear();}
+       if(view.head!==g.head){view.target=g.head;view.scope=g.people.length>28?'near':'all';view.folded.clear();view.kind=0;view.query='';}
        view.head=g.head;view.stamp=M.stamp(g);view.center=true;
      }
      model=family(g);
+     model.found=filter(model,view.kind,view.query);
+     view.matches=view.kind||view.query?new Set(model.found.map(p=>p.id)):null;
+     if(view.matches?.size&&!view.matches.has(view.target)){view.target=model.found[0].id;view.center=true;}
      return view;
    }
    function nodeCard(g,a,p){
-     const live=p.death==null,role=mark(p,g),name=p.name;
+     const pos=`left:${at(a,p)-W/2}px;top:${a.y}px`;
+     if(view.matches&&!view.matches.has(p.id))return `<span class="ft-guide" style="${pos}" title="只为连线保留的位置">${p.name}</span>`;
+     const b=badges(g,model,p,M),live=p.death==null,role=b.role,name=p.name;
      const state=live?M.age(g,p)+'岁':'故·'+M.age(g,p)+'岁';
      const relation=M.relation(g,p);
-     const who=role||relation;
      const topGene=(p.genes||[])[0];
      const geneInfo=topGene?M.geneInfo(topGene):null;
      const css=(p.id===g.head?' ft-head':'')+(p.id===g.focus&&live?' ft-focus':'')+(p.id===view.target?' ft-picked':'')+(live?'':' ft-past')+(p.bastard?' ft-bastard':'');
      const badge=role?`<i class="ft-badge">${role}</i>`:'';
      const geneDot=geneInfo?`<i class="ft-gene-dot tier-${geneInfo.tier}" title="血脉：${geneInfo.name}"></i>`:'';
-     const tip=`${name} · ${M.title(g,p)} · ${who}${geneInfo?' · 血脉「'+geneInfo.name+'」':''}（点击查看详情）`;
-     const body=`<span class="ft-avatar-wrap"><span class="ft-avatar">${portrait(p)}</span>${badge}${geneDot}${typeof Houses!=='undefined'?Houses.seal(g,p):''}</span><strong>${name}${icon(p.sex?'female':'male',12)}</strong><small>${state}·${relation}</small>`;
-     return `<div class="ft-node${css}" data-person="${p.id}" style="left:${at(a,p)-W/2}px;top:${a.y}px">${btn('details:'+p.id,body,'ft-circle-btn',`title="${tip}" aria-label="${tip}"`)}</div>`;
+     const tip=escape(`${name} · ${state} · ${relation} · ${b.detail}${geneInfo?' · 血脉「'+geneInfo.name+'」':''}（点击查看详情）`);
+     const tag=`<i class="ft-tag ${b.same?'ft-local':''}">${b.home}</i>`;
+     const line=[b.rank,b.line].filter(Boolean).join(' · ');
+     const body=`<span class="ft-avatar-wrap"><span class="ft-avatar">${portrait(p)}</span>${tag}${badge}${geneDot}${typeof Houses!=='undefined'?Houses.seal(g,p):''}</span><strong>${name}${icon(p.sex?'female':'male',12)}</strong><small>${state} · ${relation}</small><span class="ft-caption">${escape(line)}</span>`;
+     return `<div class="ft-node${css}" data-person="${p.id}" style="${pos}">${btn('details:'+p.id,body,'ft-circle-btn',`title="${tip}" aria-label="${tip}"`)}${history(p,b)}</div>`;
    }
    function familyNode(g,a){
      const memberCards=a.members.map(p=>nodeCard(g,a,p)).join('');
@@ -152,31 +220,60 @@ const Pedigree=(()=>{
      const options=visible||collapsed?'fold:':'branch:';
      const count=a.count-a.members.length;
      const fold=a.kids.length?tools(options+a.id,visible?'−':('＋'+count),'ft-fold',`style="left:${a.x}px;top:${a.y+H+1}px" aria-expanded="${visible}" aria-label="${visible?'收起':'展开'}${a.anchor.name}一支，共${count}人"`):'';
-     const label=a.order||a.anchor.branch||a.anchor.bastard?`<span class="ft-order" style="left:${at(a,a.anchor)}px;top:${a.y-20}px">${branchName(a,M)}</span>`:'';
-     return memberCards+unions+fold+label;
+     return unions+memberCards+(view.matches?'':fold);
    }
    function drawing(g){
      plan=layout(model,view);
-     const {nodes,lines,width,height,first,last}=plan;
-     const paths=lines.slice().sort((a,b)=>Number(a.main)-Number(b.main)).map(l=>`<path class="${l.main?'ft-direct ':''}${l.adopt?'ft-adopt':''}" data-parents="${l.child.couple.join('-')}" data-child="${l.child.anchor.id}" d="${l.d}"/>`).join('');
-     const pins=Array.from({length:last-first+1},(_,i)=>`<span data-row="${i}">${M.chinese(first+i)}代</span>`).join('');
+     const {width,height}=plan;
      return `<div class="ft-frame">
       <div class="ft-scroll" tabindex="0" aria-label="家族关系树，可上下左右滑动">
        <div class="ft-extent"><div class="ft-canvas" style="width:${width}px;height:${height}px">
-        <svg class="ft-links" width="${width}" height="${height}" aria-hidden="true">${paths}</svg>
-        ${nodes.map(a=>familyNode(g,a)).join('')}
+        <svg class="ft-links" aria-hidden="true"></svg>
        </div></div>
       </div>
-      <div class="ft-pins" aria-hidden="true">${pins}</div>
+      <div class="ft-pins" aria-hidden="true"></div>
      </div>`;
    }
+   function paint(){
+     const {dx,dy,actual:z}=view,x=(scroll.scrollLeft-dx)/z,y=(scroll.scrollTop-dy)/z;
+     const w=scroll.clientWidth/z,h=scroll.clientHeight/z;
+     if(paintArea&&Math.abs(x-paintArea.x)<STEP*.6&&Math.abs(y-paintArea.y)<ROW*.3)return;
+     paintArea={x,y};
+     const {left,top,right,bottom,nodes,lines}=clip(plan,x,y,w,h);
+     const graph=canvas.querySelector('.ft-links');
+     graph.style.left=left+'px';graph.style.top=top+'px';
+     graph.setAttribute('width',right-left);graph.setAttribute('height',bottom-top);
+     graph.setAttribute('viewBox',[left,top,right-left,bottom-top].join(' '));
+     graph.innerHTML=lines.sort((a,b)=>Number(a.main)-Number(b.main)).map(l=>`<path class="${l.main?'ft-direct ':''}${l.adopt?'ft-adopt':''}" data-parents="${l.child.couple.join('-')}" data-child="${l.child.anchor.id}" d="${l.d}"/>`).join('');
+     // 可视区相交的房沿用原 DOM，拖动、连续按键和键盘焦点不会因移除整棵树而中断。
+     const keep=new Set(nodes.map(a=>a.id));
+     for(const [id,el] of tiles)if(!keep.has(id)&&!el.contains(document.activeElement)){
+       el.remove();tiles.delete(id);
+     }
+     for(const a of nodes)if(!tiles.has(a.id)){
+       const el=document.createElement('div');
+       el.className='ft-group';el.innerHTML=familyNode(viewGame,a);canvas.append(el);tiles.set(a.id,el);
+     }
+     const pins=scroll.parentElement.querySelector('.ft-pins');
+     const rows=new Set(nodes.map(a=>a.gen));
+     for(let i=Math.max(0,Math.floor(top/ROW));i<=Math.min(plan.last-plan.first,Math.floor(bottom/ROW));i++)rows.add(i+plan.first);
+     pins.innerHTML=[...rows].map(gen=>`<span style="top:${dy+(24+(gen-plan.first)*ROW+CY)*z}px">${M.chinese(gen)}代</span>`).join('');
+   }
    function list(g){
-     const groups=new Map();
-     for(const p of g.people){
+     const groups=new Map(),counts=new Map();
+     const entries=model.found.slice().sort((a,b)=>b.gen-a.gen||a.id-b.id);
+     const last=Math.ceil(entries.length/PAGE)-1,page=view.page=clamp(view.page,0,last);
+     for(const p of entries)counts.set(p.gen,(counts.get(p.gen)||0)+1);
+     for(const p of entries.slice(page*PAGE,(page+1)*PAGE)){
        if(!groups.has(p.gen))groups.set(p.gen,[]);
        groups.get(p.gen).push(p);
      }
-     return [...groups].sort((a,b)=>b[0]-a[0]).map(([n,people])=>`<h3 class="divider">第${M.chinese(n)}代 · ${people.length} 人</h3><div class="cards">${people.map(p=>member(p,true)).join('')}</div>`).join('');
+     const pager=last?`<div class="ft-pages">${tools('page:'+(page-1),'上一页','light',page?'':'disabled')}<span>${page+1} / ${last+1}</span>${tools('page:'+(page+1),'下一页','light',page===last?'disabled':'')}</div>`:'';
+     const card=p=>{
+       const b=badges(g,model,p,M);
+       return `<div class="ft-entry">${member(p,true)}<div><small>${escape(b.detail)}</small>${history(p,b)}</div></div>`;
+     };
+     return pager+[...groups].map(([n,people])=>`<h3 class="divider">第${M.chinese(n)}代 · ${counts.get(n)} 人</h3><div class="cards">${people.map(card).join('')}</div>`).join('')+pager;
    }
    function panel(g){
      prepare(g);
@@ -188,18 +285,21 @@ const Pedigree=(()=>{
        ${tools('settings',`<i class="ft-lamp ${enabled?'lit':''}"></i>自主婚育 · ${enabled?'开':'关'}`,'ft-config')}
      </div>`;
      const stats=`<div class="ft-stats"><span>家主 <b>${model.ids.get(g.head).name}</b></span><span>共 <b>${gens}</b> 代</span><span>在世 <b>${M.alive(g).length}</b> 人</span><span>入谱 <b>${g.people.length}</b> 人</span></div>`;
+     const filters=`<div class="ft-filters" role="group" aria-label="筛选族谱">${kinds.map((s,i)=>tools('kind:'+i,s,i===v.kind?'on':'',`aria-pressed="${i===v.kind}"`)).join('')}${tree?'':tools('search',icon('search',16)+'查找','ft-list-search')}</div>`;
      const bar=`<div class="ft-bar">
        ${tools('search',icon('search',16)+'查找','ft-search','title="按姓名或分支查找"')}
        ${tools('head',icon('pin',15)+'家主','ft-home')}
-       ${tools(near||sub?'all':'near',near||sub?'看全族':'看近亲','ft-scope')}
+       ${tools(near||sub||v.matches?'all':'near',near||sub||v.matches?'看全族':'看近亲','ft-scope')}
        <span class="ft-fill"></span>
        <div class="ft-zoom">${tools('out','−','','aria-label="缩小族谱"')}${tools('fit','适应','ft-pct','aria-label="适应窗口或还原缩放" title="适应窗口或还原缩放"')}${tools('in','＋','','aria-label="放大族谱"')}</div>
        ${tools('wide',icon(v.wide?'contract':'expand',17),'ft-wide-button',`title="${v.wide?'退出全屏':'全屏看谱'}" aria-label="${v.wide?'退出全屏':'全屏看谱'}"`)}
      </div>`;
-     const context=sub?`<div class="ft-context">${person.name}一支 · 含婚配共 ${model.of.get(person.id).count} 人${tools('search','切换分支','plainLink')}</div>`:near?`<div class="ft-context">${person.name}的近亲 · 上下两代及手足${tools('branch:'+v.target,'只看此支','plainLink')}</div>`:'';
+     const results=v.matches?`<div class="ft-context ft-result-count"><span>${kinds[v.kind]}${v.query?' · '+escape(v.query):''} · ${v.matches.size} 人</span>${tree&&v.matches.size>1?tools('next','下一位','plainLink'):''}${tools('clear','清除筛选','plainLink')}</div>`:'';
+     const context=results||(sub?`<div class="ft-context">${person.name}一支 · 含婚配共 ${model.of.get(person.id).count} 人${tools('search','切换分支','plainLink')}</div>`:near?`<div class="ft-context">${person.name}的近亲 · 上下两代及手足${tools('branch:'+v.target,'只看此支','plainLink')}</div>`:'');
      const legend=`<div class="ft-key"><span><i></i>家主一脉</span><span><i></i>婚配</span><span><i></i>养亲</span><span>灰像已故</span></div>`;
-     const hint=g.people.length===1?'先到家宅选择「寻觅良缘」。成婚后，配偶与子女会在这里入谱。':'点击圆形头像即可查看人物详情与亲自安排。拖动查看各代，点连线处的加减号收展后人。';
-     const main=tree?`${bar}${context}${drawing(g)}${legend}<div class="ft-tip">${hint}</div>`:tools('search',icon('search',18)+'查找族人或分支','ft-list-search')+list(g);
+     const hint=v.matches?'主支含家主及其直系长辈、子孙。旁支为其余本族成员。灰色姓名只为标明亲缘。':g.people.length===1?'先到家宅选择「寻觅良缘」。成婚后，配偶与子女会在这里入谱。':'点头像看人物，点家史读往事。拖动或按方向键看各代，点连线处的加减号收展后人。';
+     const empty='<p class="empty">未找到相符的族人。可换个姓名或清除筛选。</p>';
+     const main=filters+(tree?`${model.found.length?bar:''}${context}${model.found.length?drawing(g)+legend:empty}<div class="ft-tip">${hint}</div>`:results+(model.found.length?list(g):empty));
      const news=g.logs.filter(l=>l.kind==='宗族'&&/另立门户|一房有喜|一房添丁/.test(l.headline)).slice(0,3);
      const notices=news.length?`<div class="ft-news"><div><b>各房近况</b>${btn('tree:news','更多纪事'+icon('arrow',13),'plainLink')}</div>${news.map(l=>`<div><small>${M.date(g,l.t).slice(0,2).join(' · ')}</small><span>${l.body}</span></div>`).join('')}</div>`:'';
      const story=g.housebook?.pledge&&typeof Houses!=='undefined'?btn('house:open:'+g.housebook.pledge.i,'<strong>粮约</strong> '+Houses.pledgeStory(g),'lineage-letter'):'';
@@ -208,19 +308,27 @@ const Pedigree=(()=>{
    let observer;
    document.addEventListener('keydown',e=>{
      if(e.key==='Escape'&&view?.wide&&scroll&&!document.querySelector('dialog[open]')){
-       view.wide=false;view.center=true;change(false);
+       toggleWide(view);
      }
    });
    function attach(){
-     observer?.disconnect();
+     observer?.disconnect();paintArea=null;tiles=new Map();
      scroll=document.querySelector('.ft-scroll');
      document.body.classList.toggle('ft-open',!!scroll&&!!view.wide);
-     if(!scroll){if(view)view.wide=false;return;}
+     if(!scroll){
+       if(view)view.wide=false;
+       canvas=plan=null;
+       if(!document.querySelector('.ft-panel'))viewGame=model=view=null;
+       return;
+     }
      canvas=scroll.querySelector('.ft-canvas');
      const pins=scroll.parentElement.querySelector('.ft-pins'),v=view;
+     const el=scroll;
      function shift(){
+       if(el!==scroll)return;
        pins.style.transform='translateY('+(-scroll.scrollTop)+'px)';
        v.position=[scroll.scrollLeft,scroll.scrollTop];
+       paint();
      }
      scroll.addEventListener('scroll',shift,{passive:true});
      let drag=null,blockClick=false;
@@ -243,7 +351,7 @@ const Pedigree=(()=>{
      size();
      if(typeof ResizeObserver!=='undefined'){
        observer=new ResizeObserver(()=>{
-         if(scroll&&(scroll.clientWidth!==viewWidth||v.wide&&v.height!==scroll.clientHeight)){v.center=true;size();}
+         if(scroll===el&&(scroll.clientWidth!==viewWidth||v.wide&&v.height!==scroll.clientHeight)){v.center=true;size();}
        });observer.observe(scroll);
      }
    }
@@ -253,9 +361,9 @@ const Pedigree=(()=>{
      const pinMargin=width<520?26:38,oldZ=v.actual||1;
      const prevX=(scroll.scrollLeft+width/2-(v.dx||0))/oldZ;
      const prevY=(scroll.scrollTop+scroll.clientHeight/2-(v.dy||0))/oldZ;
-     const available=v.wide?scroll.clientHeight:clamp(window.innerHeight*.56,340,650);
+     const available=v.wide?scroll.clientHeight:clamp(window.innerHeight*(plan.height<=710?.79:.64),360,710);
      const fit=Math.min((width-pinMargin-18)/plan.width,(available-16)/plan.height);
-     const z=zoom?clamp(Math.round((oldZ+zoom)*100)/100,.29,1.65):v.overview?clamp(fit,.29,1):v.scale||clamp(fit,width<520?.79:.83,1);
+     const z=zoom?clamp(Math.round((oldZ+zoom)*100)/100,.29,1.65):v.overview?clamp(fit,.29,1):v.scale||clamp(fit,.92,1);
      if(zoom){v.scale=z;v.overview=false;}
      const viewportHeight=v.wide?available:Math.min(Math.max(208,Math.round(plan.height*z)+16),available);
      const boxW=Math.max(width,Math.ceil(plan.width*z)+pinMargin+18);
@@ -267,19 +375,21 @@ const Pedigree=(()=>{
      const pct=document.querySelector('.ft-pct');
      pct.textContent=Math.round(z*100)+'%';
      pct.previousElementSibling.disabled=z<=.29;pct.nextElementSibling.disabled=z>=1.65;
-     scroll.parentElement.querySelectorAll('.ft-pins span').forEach(pin=>pin.style.top=(dy+(24+Number(pin.dataset.row)*ROW+CY)*z)+'px');
-     const a=model.of.get(v.locate||v.target);
+     const target=plan.nodes.includes(model.of.get(v.locate||v.target))?v.locate||v.target:plan.nodes[0].anchor.id;
+     const a=model.of.get(target);
      if(zoom)scroll.scrollTo(dx+prevX*z-width/2,dy+prevY*z-viewportHeight/2);
      else if(v.anchor){
        const [id,x,y]=v.anchor,b=model.of.get(id);
        scroll.scrollTo(dx+b.x*z-x,dy+b.y*z-y);v.anchor=null;
      }else if(!v.position||v.center||v.locate){
-       const cx=a.width*z<width-pinMargin-10?a.x:at(a,model.ids.get(v.locate||v.target));
+       const cx=a.width*z<width-pinMargin-10?a.x:at(a,model.ids.get(target));
        const offset=Math.max(viewportHeight/2,Math.min((ROW+H/2+24)*z,viewportHeight-(H/2+18)*z));
        scroll.scrollTo(dx+cx*z-(width+pinMargin)/2,dy+(a.y+H/2)*z-offset);
      }else scroll.scrollTo(...v.position);
      viewWidth=width;
      Object.assign(v,{dx,dy,actual:z,center:false,locate:0,height:scroll.clientHeight,position:[scroll.scrollLeft,scroll.scrollTop]});
+     scroll.parentElement.querySelector('.ft-pins').style.transform='translateY('+(-scroll.scrollTop)+'px)';
+     paintArea=null;paint();
    }
    function search(g){
      const members=g.people.slice().sort((a,b)=>Number(a.death!=null)-Number(b.death!=null)||b.gen-a.gen||a.id-b.id);
@@ -287,16 +397,23 @@ const Pedigree=(()=>{
      const label=p=>M.chinese(p.gen)+'代 · '+p.name;
      const options=branches.map(a=>`<option value="${a.anchor.id}">${label(a.anchor)} · ${branchName(a,M)} · ${a.count} 人</option>`).join('');
      dialog('寻人 · 看分支',`<div class="ft-finder"><label>按房查看<select aria-label="选择分支" id="ft-branches"><option value="">全族各房 · 含配偶与后人</option>${options}</select></label>
-       <label>按姓名查找<input type="search" id="ft-query" placeholder="输入姓名中的任意字" autocomplete="off"></label>
+       <label>按姓名查找<input type="search" id="ft-query" maxlength="6" value="${escape(view.query)}" placeholder="输入姓名中的任意字" autocomplete="off"></label>
+       <div class="ft-finder-bar"><select aria-label="按亲属关系筛选" id="ft-kind">${kinds.map((n,i)=>`<option value="${i}" ${view.kind===i?'selected':''}>${n}</option>`).join('')}</select>${tools('apply','应用筛选','solid')}</div>
        <div class="ft-results"></div></div>`,'finder');
-     const results=document.querySelector('.ft-results'),input=document.querySelector('#ft-query');
-     const show=()=>{
-       const match=members.filter(p=>p.name.includes(input.value.trim()));
-       const entries=match.slice(0,80).map(p=>`<div>${portrait(p)}<div><b>${label(p)}</b><small>${M.relation(g,p)} · ${p.death==null?M.age(g,p)+'岁':'已故'}</small></div>${tools('find:'+p.id,'定位','light')}${tools('branch:'+p.id,'此支','solid')}</div>`).join('');
-       results.innerHTML=(match.length>80?'<small>先列出前 80 位，输入姓名可缩小范围。</small>':'')+(entries||'<p>没有找到这位族人。</p>');
+     const results=document.querySelector('.ft-results'),input=document.querySelector('#ft-query'),kind=document.querySelector('#ft-kind');
+     const show=(start=0)=>{
+       const k=Number(kind.value);
+       const match=members.filter(p=>(!k||model.kind.get(p.id)===k)&&p.name.includes(input.value.trim()));
+       const entries=match.slice(start,start+PAGE).map(p=>`<div>${portrait(p)}<div><b>${label(p)}</b><small>${M.relation(g,p)} · ${p.death==null?M.age(g,p)+'岁':'已故'}<br>谱号 ${p.id}</small></div>${tools('find:'+p.id,'定位','light')}${tools('branch:'+p.id,'此支','solid')}</div>`).join('');
+       const pages=match.length>PAGE?`<div class="ft-pages">${tools('prevHits','上一页','light',start?'':'disabled')}<span>${start+1}–${Math.min(start+PAGE,match.length)} / ${match.length}</span>${tools('nextHits','下一页','light',start+PAGE>=match.length?'disabled':'')}</div>`:'';
+       results.innerHTML=pages+(entries||'<p>没有找到这位族人。</p>');
+       results.querySelector('[data-act="tree:prevHits"]')?.addEventListener('click',e=>{e.stopPropagation();show(start-PAGE);});
+       results.querySelector('[data-act="tree:nextHits"]')?.addEventListener('click',e=>{e.stopPropagation();show(start+PAGE);});
        results.scrollTop=0;
      };
-     input.addEventListener('input',show);
+     input.addEventListener('input',()=>show());
+     input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing)handle(g,'apply');});
+     kind.addEventListener('change',()=>show());
      document.querySelector('#ft-branches').addEventListener('change',e=>{
        if(e.target.value)handle(g,'branch',Number(e.target.value));
      });
@@ -314,6 +431,12 @@ const Pedigree=(()=>{
        ${text?'<h4>待添丁</h4><p>'+text+'</p>':''}
        ${btn('close','回到族谱','solid block')}</div>`,'kinpolicy');
    }
+   function toggleWide(v){
+     if(!v.wide)v.widePageY=window.scrollY;
+     v.wide=!v.wide;v.center=true;v.overview=false;v.scale=0;change(false);
+     if(!v.wide)window.scrollTo({top:v.widePageY,behavior:'instant'});
+     document.querySelector('.ft-wide-button')?.focus({preventScroll:true});
+   }
    function handle(g,cmd,n){
      const v=views.get(g)||prepare(g);
      if(cmd==='settings')return settings(g);
@@ -321,8 +444,22 @@ const Pedigree=(()=>{
        g.kinAuto=!!n;persist();settings(g);return;
      }
      if(cmd==='search')return search(g);
+     if(cmd==='page'){
+       v.page=n;change(false);
+       document.querySelector('.ft-panel')?.scrollIntoView({block:'start',behavior:'instant'});return;
+     }
+     if(cmd==='next'){
+       const ids=[...v.matches];
+       v.target=ids[(ids.indexOf(v.target)+1)%ids.length];v.center=true;return change(false);
+     }
+     if(cmd==='kind'||cmd==='apply'||cmd==='clear'){
+       v.kind=cmd==='apply'?Number(document.querySelector('#ft-kind').value):cmd==='clear'?0:n;
+       if(cmd==='apply')v.query=document.querySelector('#ft-query').value.trim();
+       if(cmd==='clear'||cmd==='kind'&&!n)v.query='';
+       close();v.page=0;v.scope='all';v.center=true;v.folded.clear();v.scale=0;v.overview=false;return change(false);
+     }
      if(cmd==='in'||cmd==='out')return size(cmd==='in'?.15:-.15);
-     if(cmd==='wide'){v.wide=!v.wide;v.center=true;v.overview=false;v.scale=0;return change(false);}
+     if(cmd==='wide')return toggleWide(v);
      if(cmd==='fit'){v.scale=0;v.center=true;v.overview=!v.overview;return size();}
      if(cmd==='fold'){
        const a=model.of.get(n);
@@ -331,16 +468,34 @@ const Pedigree=(()=>{
        if(!v.scale)v.scale=v.actual;
        return change(false);
      }
-     if(cmd==='list'||cmd==='tree'){v.mode=cmd;v.center=true;return change(false);}
+     if(cmd==='list'||cmd==='tree'){v.mode=cmd;return change(false);}
      close();
      const id=cmd==='head'?g.head:n||v.target;
-     v.mode='tree';v.target=id;v.locate=id;v.scale=0;v.overview=false;v.folded.clear();
+     v.mode='tree';v.target=id;v.locate=id;v.scale=0;v.overview=false;v.folded.clear();v.kind=0;v.query='';v.page=0;
      v.scope=cmd==='branch'?'branch':cmd==='near'||cmd==='head'&&g.people.length>28?'near':'all';
      change(false);
      document.querySelector('.ft-panel')?.scrollIntoView({block:'nearest',behavior:'instant'});
    }
-   return {panel,attach,handle};
+   function bookmark(g){
+     const v=views.get(g);
+     if(!v)return;
+     v.saved=document.querySelector('.ft-panel')&&viewGame===g?{
+       position:scroll?[scroll.scrollLeft,scroll.scrollTop]:v.position,wide:v.wide,
+       stamp:M.stamp(g),y:window.scrollY,focus:document.activeElement?.dataset?.act
+     }:null;
+   }
+   function back(g,id){
+     const v=views.get(g),s=v?.saved;
+     if(!s||s.stamp!==M.stamp(g))return handle(g,'find',M.byId(g,id)?.id||g.head);
+     close();v.saved=null;v.wide=s.wide;v.position=s.position;v.center=false;
+     change(false);
+     window.scrollTo({top:s.y,behavior:'instant'});
+     if(s.focus)for(const el of document.querySelectorAll('.ft-panel button[data-act]'))if(el.dataset.act===s.focus){
+       el.focus({preventScroll:true});break;
+     }
+   }
+   return {panel,attach,handle,bookmark,back};
  }
- return {family,layout,create};
+ return {family,layout,create,filter,badges,clip};
 })();
 if(typeof module!=='undefined')module.exports=Pedigree;

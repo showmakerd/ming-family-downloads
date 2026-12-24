@@ -122,6 +122,7 @@ globalThis.Council=(M=>{
     const prev=chief(g),q=byId(g,id);
     if(!prev||g.end||g.event||!eligibleChief(g,q)||g.council.case?.phase==='vote')return false;
     prev.formerChief=true;prev.rank[0]=5;q.rank[0]=6;
+    if(typeof Chronicle!=='undefined')Chronicle.add(g,'office',[q.id,prev.id],'首辅交印',prev.name+'致仕，'+q.name+'接印入阁。');
     sync(g);return true;
   }
   // 国库流水以九十分之一两记账，按日切片不会引入多次取整。

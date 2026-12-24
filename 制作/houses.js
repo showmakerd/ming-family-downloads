@@ -159,6 +159,7 @@ globalThis.Houses=(M=>{
     r.lead=p.id;r.from=g.t+Number(!!g.day);r.pupils=[];
     if(g.economy)Economy.sync(g);
     const msg=p.name+'出任'+d.name+d.role+'。';
+    if(typeof Chronicle!=='undefined')Chronicle.add(g,'room',[p.id],d.name+'授印',msg);
     recall(g,p,msg);log(g,'宗族',d.name+'授印',msg);issue(g,r,msg);
     return msg;
   }

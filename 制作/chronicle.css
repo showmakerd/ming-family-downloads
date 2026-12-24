@@ -1,0 +1,91 @@
+/* 门牌在窄屏落到画卷下沿，避免盖住节令签和家银。 */
+.estate-row{position:relative}
+.estate-doors{display:flex;position:absolute;bottom:12px;right:7%;align-items:stretch;gap:6px}
+.estate-doors button{min-height:48px;min-width:86px;color:#543a24;padding:4px 11px;font:700 17px/1.27 var(--kai);border:1px solid #b49359;box-shadow:inset 0 0 0 2px #fff5d9,0 2px 8px #53351338;background:var(--grain),#fff7e5f5;border-radius:4px}
+.estate-doors small{display:block;font:12px/1.4 var(--small);color:#705c42}
+.estate-doors .estate-title{display:grid;background:var(--grain),#194e46;color:#fff2cc;border-color:#765430;box-shadow:inset 0 0 0 2px #194e46,inset 0 0 0 3px #dbc492}
+.estate-doors .estate-title small{color:#f5deb4}
+.estate-door i{font:16px var(--kai);padding:3px;border:1px solid;border-radius:2px;color:#927952}
+.estate-door.active i{background:#9e3629;color:#fff6d9}
+.estate-door.active span{color:var(--jade)}
+.estate-doors button:hover{filter:brightness(1.05);border-color:var(--red)}
+.display-lite .petals,.display-reduced .petals{display:none}
+:is(.display-lite,.display-reduced) *,:is(.display-lite,.display-reduced) *:before,:is(.display-lite,.display-reduced) *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+.scroll-tools{display:flex;gap:8px;align-items:stretch;margin:11px 0;flex-wrap:wrap}
+.scroll-tools button{flex:1;min-height:44px;min-width:100px}
+#popup[open]{position:fixed;overflow-y:auto;overscroll-behavior:contain}
+@media(max-width:1100px){
+ .estate-doors{right:7%;gap:4px}
+ .estate-doors button{min-width:70px;font-size:16px;padding-inline:6px}
+ .estate-door i{display:none}
+}
+@media(max-width:870px){
+ .estate-row{padding-block:2px 9px}
+ .estate-doors{position:relative;inset:auto;display:grid;grid-template-columns:.8fr repeat(3,1fr)}
+ .estate-doors button{padding:4px 1px;min-width:0;min-height:46px;font-size:clamp(14px,3.95vw,17px);overflow-wrap:anywhere}
+ .estate-doors small{font-size:11px}
+}
+
+.bk{margin:16px 0 24px;overflow-wrap:anywhere;background:var(--grain),linear-gradient(100deg,#f0e3c7a8,#fffdf5 22%,#fffdf5 78%,#f2e6c9ae);border-block:4px double #b69966;padding:16px clamp(10px,3vw,40px)}
+.bk-head,.bk-filters,.bk-lead,.bk-actions,.bk-kin,.bk-selected,.bk-picks label{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.bk-head{justify-content:space-between}
+.bk-head h3{font:700 26px var(--kai);letter-spacing:.1em}
+.bk-head h3:before{content:'卷';color:#fdf5dd;background:#ae402a;padding:4px 3px 4px 5px;margin-right:10px;border-radius:3px;font:19px var(--kai)}
+.bk-filters{display:grid;grid-template-columns:minmax(0,2fr) minmax(90px,1fr);margin-top:7px}
+.bk-filters select{min-width:0;width:100%;height:44px;background:#fffaf1;border:1px solid #c9b692;border-radius:4px;font-size:15px;color:var(--jade);padding-inline:5px}
+.bk-lead,.bk small,.bk-contract small{font:13px/1.6 var(--small);color:#766044}
+.bk-lead button:last-child{margin-left:auto}
+.bk-actions{border-block:1px solid #cfb98a;padding-block:6px;margin:4px 0 8px}
+.bk-actions button:last-child{margin-left:auto}
+.bk button,.bk-contract button,.bk-picks label,.popup-souvenir summary{min-height:44px}
+.bk button{font-size:15px}
+.bk-list{position:relative;max-width:850px;margin-inline:auto}
+.bk-item{display:grid;grid-template-columns:42px 1fr;gap:6px;padding:12px 0 9px;position:relative}
+.bk-item+.bk-item{border-top:1px dashed #dccaad}
+.bk h4,.bk .bk-tea,.bk-contract h4{margin:2px 0 0;font:700 21px/1.4 var(--kai);color:var(--jade)}
+.bk .bk-tea{color:var(--red)}
+.bk .bk-item p,.bk-contract p{font-size:15px;line-height:1.65;margin:3px 0}
+.bk-tick{display:grid;place-items:center;height:44px;cursor:pointer;background:#efe3cb;border-radius:50%;align-self:start}
+.bk input,.bk-picks input{width:19px;height:19px;accent-color:var(--jade)}
+.bk-kin .portrait,.bk-selected .portrait,.bk-picks .portrait{width:34px;height:41px;display:inline-block;flex:none;border-radius:50%}
+.bk-kin button{font-size:14px}
+.bk-contract article{padding:12px 0 4px;border-bottom:1px dashed var(--line)}
+.bk-picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(176px,1fr));gap:6px}
+.bk-picks label{border:1px solid var(--line);padding:5px;border-radius:5px;cursor:pointer}
+@media(max-width:500px){
+ .bk{margin-inline:-8px;padding:8px}
+ .bk .bk-actions{gap:7px}
+ .bk .bk-actions button{font-size:14px;padding-inline:0}
+ .bk .bk-actions .solid{padding-inline:8px}
+ .bk-item{grid-template-columns:34px 1fr}
+ .bk-tick{height:44px;background:none}
+ .bk h3{font-size:22px}
+}
+
+/* 三幅同宽宅院共用一张画稿，皇宫借用仕途原画。保留旧四时庭院作两侧近景。 */
+.mainpage:not(.manor-2) .landscape:before{
+ content:"";position:absolute;inset:0;background:var(--manors) 50% 0.6% / max(100%,calc(3 * var(--heroH) + 120px)) 308% no-repeat;
+ mask-image:linear-gradient(to right,#000 84%,#000c 92%,transparent 99.8%);
+}
+.mainpage.manor-1 .landscape:before{background-position-y:50%}
+.mainpage.manor-3 .landscape:before{background-position-y:99.4%}
+.mainpage.manor-4 .landscape:before{background-image:var(--vistas)}
+.mainpage.season0 .landscape:before{filter:saturate(1.14) brightness(1.03)}
+.mainpage.season1 .landscape:before{filter:hue-rotate(12deg) saturate(1.25)}
+.mainpage.season2 .landscape:before{filter:hue-rotate(-14deg) saturate(1.22)}
+.mainpage.season3 .landscape:before{filter:grayscale(.66) brightness(1.15)}
+.mainpage.season3 .landscape:after{content:"";position:absolute;inset:0;background:linear-gradient(#deecf977,#e3f0ff3b 54%,#dceaff88)}
+@media(max-width:870px){
+ .mainpage:not(.manor-2) .landscape:before{background-position-x:65%;mask-image:linear-gradient(to right,black 85%,transparent)}
+}
+@media(max-width:740px){
+ .mainpage .banner{height:auto;min-height:var(--heroH);display:grid}
+ .mainpage .intro{min-height:var(--heroH);height:auto;padding-block:9px}
+ .mainpage .veil{background:linear-gradient(90deg,#fff8eaf7 0%,#f9f4e4cc 38%,#fcf6e84d 70%,transparent),linear-gradient(0deg,#fcf6e8c2,transparent 47%)}
+}
+.estate-row .estate-doors button{overflow-wrap:anywhere}
+.estate-doors .estate-door small{font-variant-numeric:tabular-nums}
+@media(max-width:350px){.estate-doors .estate-door small{font-size:10.5px}}
+
+.bk-nav{display:flex;flex-wrap:wrap;align-items:center;gap:16px}
+@media(max-width:500px){.bk-head{gap:0}.bk-nav{width:100%;justify-content:space-between}}

@@ -397,6 +397,7 @@ globalThis.Diplomacy=(M=>{
       update(g,'r1',i?'婉拒'+r.title+'的春茶订单。':head(g).name+'与'+r.title+'签下春茶订单，公账付 30 两，'+when(g,now+90)+'交割。');
     }else if(id==='rain'){
       if(i===2){finishTea(g,true);return;}
+      if(typeof Chronicle!=='undefined')Chronicle.add(g,'rain',[g.head],'雨打茶篓',i?'延期':'补货');
       Object.assign(t,{state:i?'delay':'repair',decision:i?'延期':'补货',decider:g.head,decided:now});
       if(i)t.due+=30;else t.paid+=12;
       if(g.economy&&!i)Economy.post(g,'茶约',-12,'一纸茶约 · 雨损补茶');

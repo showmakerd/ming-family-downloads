@@ -115,6 +115,7 @@ globalThis.Campaign=(M=>{
       '边防 '+sign(w.border-prev)+'，本族影响 '+sign(actual)+'，民心 '+sign(c.trust-trust)+'。';
     w.last={...a,won,at:stamp(g),odds,loss,back,actual,line};w.active=null;w.again=g.t+4;
     if(!won&&g.council.chief)g.council.prestige=clamp(g.council.prestige-3);
+    if(typeof Chronicle!=='undefined')Chronicle.add(g,'war',[a.emperor,...(/^p\d+$/.test(a.general)?[+a.general.slice(1)]:[])],'辽东战报 · '+verdict,line);
     Council.note(g,'辽东战报 · '+verdict,line);
   }
   function settle(g){

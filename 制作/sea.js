@@ -201,6 +201,7 @@ globalThis.Sea = (Ming => {
       s.ledger.unshift({id:v.id,day:now,name:v.shipName,port:r.name,cost:v.cost,gain,freight,repair,net,ok,
         cargo:v.cargo,boxes:v.boxes||0,loss:v.loss||0,action:v.action||'',estimated:!!v.estimatedCost});
       if(g.economy)Economy.dock(g,v,s.ledger[0]);
+      if(typeof Chronicle!=='undefined')Chronicle.landfall(g,v,r,cargoDef(v.cargo),net);
       s.ledger.length=Math.min(8,s.ledger.length);
       let extra='';
       if(ok&&v.route==='malacca'&&typeof World!=='undefined'&&random(g,1,100)<=45){

@@ -12,7 +12,13 @@ const attrIcons=['book','sword','heart','smile','flower','users'], attrDesc=[
   '有助结亲、行商、官职晋升，也带来更多合作机会。'
 ];
 const routeNames=['文官拜相','武将称帝'], autoNames={civil:'文官拜相',military:'武将称帝',family:'养育后代',wealth:'经商置业'};
-let houseIndex=0;
+let houseIndex=0,displayMode='standard';
+const modes={standard:'标准',lite:'精简',reduced:'减少动态'};
+try{
+ const mode=localStorage.getItem(prefix+'display');
+ if(Object.hasOwn(modes,mode))displayMode=mode;
+ else if(matchMedia('(prefers-reduced-motion: reduce)').matches)displayMode='reduced';
+}catch{}
 let game,tab='home',clanSub='tree',shopSub='land',chosen='study',filter='全部',historyN=30, saving=true, sound=false,autoplay=null,autoTimer,toastTimer,openType='',lock=false,previousFocus=null;
 let unreadableAuto=null,firstEntry=false;
 let autoPrefs={mode:'civil',speed:780,length:0},lastTouched=0;
@@ -32,7 +38,7 @@ function get(slot){
   let data;
   try {
     data=localStorage.getItem(prefix+slot);if(data==null)return null;
-    const obj=JSON.parse(data),old=obj?.calendar!==2||!obj?.diplomacy||!obj?.council||!obj?.economy||!obj?.scenarioId;
+    const obj=JSON.parse(data),old=obj?.calendar!==2||!obj?.diplomacy||!obj?.council||!obj?.economy||!obj?.scenarioId||!obj?.scrollBook;
     if(valid(obj)){
       if(slot==='auto'&&old){
         try{if(!localStorage.getItem(prefix+'previous'))localStorage.setItem(prefix+'previous',data);}catch{}
@@ -58,7 +64,7 @@ const looks=p=>{
    ['常服','银发 · 长脸','花白 · 圆脸']
  ][lifeStage(p)];
 };
-const portrait=(p,cls='')=>{
+const oldPortrait=(p,cls='')=>{
   const stage=lifeStage(p),f=p.sex,face=p.face??0;
   const custom=Number.isInteger(p.outfit)&&(p.outfitStage??3)===stage;
   const n=custom?p.outfit:face;
@@ -76,8 +82,10 @@ const portrait=(p,cls='')=>{
   }else if(!custom&&p.rank[0]>=5){sheet='stages';x=4+f;}
   else if(n>=5){sheet='faces';x=n-5+4*f;}
   else if(n>0){sheet='young';x=n-1+4*f;}
+  globalThis.mingArt?.(sheet);
   return `<span aria-hidden="true" class="portrait ${cls}" style="background-image:var(--${sheet});background-position:${(x%4)*100/3}% ${x>=4?100:0}%"></span>`;
 };
+const portrait=(p,cls='')=>Appearance.portrait(game,p,cls,oldPortrait,displayMode);
 const art=i=>`<span aria-hidden="true" class="art" style="background-position:${(i%3)*50}% ${i>=3?100:0}%"></span>`;
 const geneTags=p=>(p.genes||[]).map(g=>{const gi=M.geneInfo(g);return gi?`<span class="gene-tag tier-${gi.tier}" title="${gi.family}血脉 · ${['','一','二','三'][gi.tier]}阶（第${M.chinese(gi.chain)}代遗传）：${gi.desc}">${gi.name}</span>`:'';}).join('');
 const ribbons=p=>`<div class="tags">${p.traits.map(tr=>`<span title="${M.traits[tr]}">${tr}</span>`).join('')}${geneTags(p)}</div>`;
@@ -182,13 +190,13 @@ function side(p){
  const g=game,step=M.nextRank(g,p,g.route);
  const target=g.court?'皇帝 · '+M.ruler(g).name:!step?'功业已成':step.ready?step.exam+' · 可尝试':step.exam+' · '+step.lack[0][0]+' '+step.lack[0][1]+'/'+step.lack[0][2];
  const goal=btn('tab:office',`<div class="targetIcon">${icon('office',28)}</div><div><small>${g.court?'第'+M.chinese(g.court.history.length)+'任 · 朝政与传位':routeNames[g.route]}</small><strong>${target}</strong></div>${right}`,'target'+(step?.ready?' ready':''));
- return box(`${head('logs','家族纪事',btn('tab:logs','全部'+right,'plainLink tiny'))}
+ return box(`${head('logs','家族纪事',btn('scroll:0','家史'+right,'plainLink tiny'))}
  ${game.opening&&M.stamp(game)<360?btn('opening',icon('logs',18)+'<span><b>'+Scenarios.get(g.scenarioId).name+'</b><small>'+esc(Scenarios.status(g)[0])+'</small></span>'+icon('arrow',16),'sc-shortcut'):''}
  <div class="recent">${timeline(g.logs.slice(0,3))}</div>${goal}`,'diary');
 }
 function home(p){
  const plans=dayPlans(p);
- return `<main class="wrap dashboard">${profile(p,plans.inc)}${schedule(plans)}${side(p)}</main>`;
+ return `${Chronicle.plaques(game,btn,displayMode)}<main class="wrap dashboard">${profile(p,plans.inc)}${schedule(plans)}${side(p)}</main>`;
 }
 function goHome(){return btn('tab:home','返回家宅','plainLink tiny');}
 function page(p){
@@ -201,86 +209,7 @@ function page(p){
  return `<main class="wrap submain">${box(head(tab,['','宗族世系与世家','家族产业','功名仕途','大明两京十三省舆图','家族纪事'][screens.indexOf(tab)],goHome())+content,'subpage')}</main>`;
 }
 function attachWorld(){
- if(tab==='world'){
-  const vp=root.querySelector('#wm-viewport'),tip=root.querySelector('#wm-hover-tip');
-  const cam=World.cameraState(game);
-  root.querySelector('#wm-select')?.addEventListener('change',e=>{
-   World.handle(game,'region',e.target.value);render(false);
-  });
-  if(vp){
-   const scrollToCam=()=>{
-    const w=vp.scrollWidth-vp.clientWidth,h=vp.scrollHeight-vp.clientHeight;
-    if(cam.position){vp.scrollTo(cam.position.x,cam.position.y);return;}
-    if(cam.cam==='jiangnan')vp.scrollTo(w*.74,h*.54);
-    else if(cam.cam==='north')vp.scrollTo(w*.66,h*.14);
-    else if(cam.cam==='sea')vp.scrollTo(w*.9,h*.72);
-    else if(cam.cam==='all')vp.scrollTo(0,0);
-   };
-   requestAnimationFrame(scrollToCam);
-   vp.addEventListener('scroll',()=>{if(vp.isConnected)cam.position={x:vp.scrollLeft,y:vp.scrollTop};},{passive:true});
-   const stage=vp.querySelector('.wm-stage');
-   const distance=ts=>Math.hypot(ts[0].clientX-ts[1].clientX,ts[0].clientY-ts[1].clientY);
-   let pinch;
-   vp.addEventListener('touchstart',e=>{
-    if(e.touches.length!==2)return;
-    const box=vp.getBoundingClientRect(),[a,b]=e.touches;
-    const x=(a.clientX+b.clientX)/2-box.left,y=(a.clientY+b.clientY)/2-box.top;
-    pinch={dist:Math.max(1,distance(e.touches)),z:cam.zoom,x,y,left:vp.scrollLeft+x,top:vp.scrollTop+y};
-   },{passive:true});
-   vp.addEventListener('touchmove',e=>{
-    if(!pinch||e.touches.length!==2)return;
-    e.preventDefault();
-    cam.zoom=M.clamp(pinch.z*distance(e.touches)/pinch.dist,1,3);
-    stage.style.width=cam.zoom*100+'%';
-    const ratio=cam.zoom/pinch.z;
-    vp.scrollTo(pinch.left*ratio-pinch.x,pinch.top*ratio-pinch.y);
-    root.querySelector('.wm-zoom-grp b').textContent=Math.round(cam.zoom*100)+'%';
-   },{passive:false});
-   vp.addEventListener('touchend',()=>{if(pinch){
-    pinch=null;cam.position={x:vp.scrollLeft,y:vp.scrollTop};render(false);
-   }});
-   let drag=null,moved=false;
-   vp.addEventListener('pointerdown',e=>{
-    moved=false;
-    if(e.pointerType!=='mouse'||e.button!==0||vp.scrollWidth<=vp.clientWidth+4)return;
-    drag=[e.clientX,e.clientY,vp.scrollLeft,vp.scrollTop];
-   });
-   vp.addEventListener('pointermove',e=>{
-    if(!drag||!(e.buttons&1))return;
-    const dx=e.clientX-drag[0],dy=e.clientY-drag[1];
-    if(!moved&&Math.abs(dx)+Math.abs(dy)<5)return;
-    moved=true;vp.classList.add('dragging');
-    vp.scrollTo(drag[2]-dx,drag[3]-dy);
-   });
-   const stopDrag=()=>{drag=null;vp.classList.remove('dragging');};
-   vp.addEventListener('pointerup',stopDrag);
-   vp.addEventListener('pointercancel',stopDrag);
-   vp.addEventListener('click',e=>{if(moved){e.preventDefault();e.stopPropagation();moved=false;}},true);
-  }
-  root.querySelectorAll('.wm-prov[data-region],.wm-node[data-region]').forEach(el=>{
-   const pickRegion=()=>{World.handle(game,'region',el.dataset.region);render(false);};
-   el.addEventListener('click',pickRegion);
-   el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pickRegion();}});
-   if(tip&&vp){
-    el.addEventListener('pointerenter',e=>{
-     const parts=(el.dataset.tip||'').split('|');
-     if(!parts[0])return;
-     tip.innerHTML=`<b>${parts[0]}</b>${parts.slice(1).join('<br>')}`;
-     tip.hidden=false;
-     const r=vp.getBoundingClientRect();
-     tip.style.left=Math.min(vp.clientWidth-220,Math.max(8,e.clientX-r.left+vp.scrollLeft+14))+'px';
-     tip.style.top=Math.max(8,e.clientY-r.top+vp.scrollTop-12)+'px';
-    });
-    el.addEventListener('pointermove',e=>{
-     if(tip.hidden)return;
-     const r=vp.getBoundingClientRect();
-     tip.style.left=Math.min(vp.scrollWidth-230,Math.max(8,e.clientX-r.left+vp.scrollLeft+14))+'px';
-     tip.style.top=Math.max(8,e.clientY-r.top+vp.scrollTop-12)+'px';
-    });
-    el.addEventListener('pointerleave',()=>{tip.hidden=true;});
-   }
-  });
- }
+ if(tab==='world')Atlas.attach(game,root,render);
  if(tab==='clan'&&clanSub==='intrigue'){
   root.querySelector('#wm-agent-select')?.addEventListener('change',e=>{
    World.handle(game,'agent',e.target.value);render(false);
@@ -292,16 +221,20 @@ function attachWorld(){
  }
 }
 function render(reset=false){
- const p=person();document.body.className=(tab==='home'?'mainpage':'inner')+' season'+game.t%4;
+ const manor=Chronicle.estate(game);
+ globalThis.mingArt?.('hills','activities',['estate','summer','autumn','winter'][game.t%4],
+   tab==='home'&&manor!==2&&manor!==4?'manors':'',manor===4||['office','world','shop'].includes(tab)?'vistas':'');
+ const p=person();document.body.className=(tab==='home'?'mainpage':'inner')+' season'+game.t%4+' display-'+displayMode+' manor-'+manor;
  root.innerHTML=navigation()+banner()+(tab==='home'?home(p):page(p))+(saving?'':'<div class="warning">浏览器未能保存进度，请使用右上角存档导出。</div>');
  pedigree.attach();
  attachWorld();
+ if(tab==='logs')scrollView.attach(game);
  if(tab==='office')Palace.attach(game,render);
  if(tab==='shop')Market.attach(game,()=>persist());
  if(reset)window.scrollTo({top:0,behavior:'instant'});
  if(!firstEntry){if(game.end)endDialog();else if(game.event)eventDialog();}
 }
-function initExtensions(g){Legacy.init(g);Seasons.init(g);World.init(g);Sea.init(g);World.syncKin(g);Houses.init(g);Diplomacy.init(g);Council.init(g);Economy.init(g);}
+function initExtensions(g){Legacy.init(g);Seasons.init(g);World.init(g);Sea.init(g);World.syncKin(g);Houses.init(g);Diplomacy.init(g);Council.init(g);Economy.init(g);Appearance.init(g);Chronicle.init(g);}
 function persist(reset=false){initExtensions(game);save();render(reset);}
 function changeTab(next,reset=true){
  if(autoplay)stopAuto(false);
@@ -426,6 +359,7 @@ function chronicle(){
  </section>`;
 }
 function openingDialog(){
+ globalThis.mingArt?.('estate','autumn','vistas');
  const g=game,s=Scenarios.get(g.scenarioId);
  dialog(s.name+' · 首年家书',`<div class="sc-art sc-${s.id}"><div><small>${s.year} 年　·　${s.place}</small><h2>${g.house}氏</h2><span>立户已过 ${M.stamp(g)} 天</span></div></div>
   <p>${s.goal}。${s.load}。</p>
@@ -433,9 +367,10 @@ function openingDialog(){
   <p class="muted">立户条款 · ${Scenarios.rules(g.opening?.level||g.difficulty)}${g.opening?.rescued?'急援已用。':''}</p>
   <div class="row buttons">${btn('archive','查看史册','light')}${btn('openingGo',({hongzhi:'前往仕途',jiajing:'前往舆图',longqing:'核对账本',wanli:'前往行市',chongzhen:'查看仓库'})[s.id],'solid')}</div>`,'opening');
 }
+const scrollView=Chronicle.viewer({btn,portrait,dialog,closeDialog,render,toast,oldPortrait});
 function records(){
  const logs=game.logs.filter(l=>filter==='全部'||l.kind===filter);
- return `${chronicle()}<div class="tabs pad">${['全部','大事','日常','宗族','家业','仕途','奇遇','节令'].map(k=>btn('filter:'+k,k,k===filter?'on':'')).join('')}</div>
+ return `${scrollView.panel(game)}${chronicle()}<div class="tabs pad">${['全部','大事','日常','宗族','家业','仕途','奇遇','节令'].map(k=>btn('filter:'+k,k,k===filter?'on':'')).join('')}</div>
  ${logs.length?timeline(logs.slice(0,historyN),true):'<p class="empty">尚无此类纪事。</p>'}
  ${logs.length>historyN?btn('more','查看更早的记录','light'):''}<p class="muted">家族纪事保留最近 360 条，历代人物另存于族谱。</p>`;
 }
@@ -495,6 +430,7 @@ function details(p){
  const familyLine=kinLines(p);
  const honorTags=(p.honors||[]).map(x=>`<span class="honor-seal">${x}</span>`).join('');
  dialog('人物详情',`<div class="detailTop">${portrait(p)}<div><h3>${p.name} · ${relation(p)}${p.bastard?' <span class="mark">暗脉私生</span>':''}${honorTags}</h3>${identity(p)}<p>第${M.chinese(p.gen)}代　${p.sex?'女':'男'}　${p.id===game.court?.ruler?'御用从内帑支出':p.retired?'退位尊养':'季俸 '+M.income(game,p)+' 两'}</p></div></div>${meters(p)}
+ <div class="scroll-tools">${alive?btn('atelier:'+p.id,'绘制小像','light'):''}${btn('scroll:'+p.id,'查阅家史','solid')}</div>
  ${p.origin?btn('env:detail:'+p.origin.rival,'联姻出身 · '+Diplomacy.house(game,p.origin.rival).title+'　查看本家 ›','house-link'):''}
  ${Houses.note(game,p,btn)}${genePanel(p)}${talents(p)}<div class="traits">${p.traits.map(tr=>`<p><b>${tr}</b>　${M.traits[tr]}</p>`).join('')}${support?'<p><b>家人</b>　'+support+'</p>':''}</div>
  ${Legacy.note(game,p)}${alive?'<div class="tunePair">'+btn('edit:'+p.id,'更名改姓与相貌','plainLink customize')+btn('editor:'+p.id,icon('tune',16)+'修改数值','plainLink customize')+'</div>':''}
@@ -513,6 +449,7 @@ function marriage(){
 
 
 function scene(index,vista=false){
+ globalThis.mingArt?.(vista?'vistas':'festivals');
  return '<div aria-hidden="true" class="painting '+(vista?'vista':'seasonPrint')+'" style="--row:'+index+'"></div>';
 }
 function preview(){
@@ -538,7 +475,7 @@ function editPerson(p){
  ${p.kin?`<label class="sync-house"><input id="syncHouse" type="checkbox" ${p.id===game.head?'checked':''}>同步变更家族堂号（当前「${game.house}氏」）</label>`:''}
  <small id="nameNote">姓氏 1–2 个汉字（支持复姓），名字 1–3 个汉字。</small>
  ${outfits?'<div class="outfits">'+choices.map((label,i)=>`<label><input name="look" type="radio" value="${i-1}" ${currentLook===i-1?'checked':''}><span>${portrait({...p,outfitStage:lifeStage(p),outfit:i===0?null:i-1})}<small>${label}</small></span></label>`).join('')+'</div>':'<p>孩童满六岁后可自选相貌。</p>'}
- <p class="muted">发型、发色和脸型随整套立绘变化。换到下个年龄阶段会自动更新，装扮不改变长相数值。</p>
+ <p class="muted">这里可沿用整幅旧画，换龄后恢复小像。选「随年龄与身份」可重新显示已设定的部件。装扮不改变长相数值。</p>
  ${btn('identity:'+p.id,'确认修改','solid block')}`,'edit');
 }
 function applyIdentity(p){
@@ -636,7 +573,8 @@ function tick(){
  }catch(e){stopAuto();console.error(e);toast('托管已中止，当前进度已保留。');}
 }
 function help(){
- dialog('玩法说明 · v2.5',`<div class="help">
+ dialog('玩法说明 · v3.0',`<div class="help">
+ <h3>山河家谱</h3><p>点家宅下的门牌进三房，点景别选显示方式。点人物头像可绘制小像、查看此人家史或定位族谱。族谱可按姓名、房支、婚配查人。进舆图搜索省镇和船名。纪事里的家史长卷可按人和年份查阅，在「一纸茶约」中翻看每笔损益。勾选想留下的条目，再导出纪念页。</p>
  <h3>百业兴隆</h3><p>产业 → 田庄商铺可按数量安排下季自营，余下照常收租。自营水田和茶庄满一季后收获，绸缎铺用生丝加工。仓库能查看批次、焙茶、织造、赈济与供军。在行市购销，去接单预留、交货，或从远洋海贸装船。账本可核对收付和船单。</p>
  <h3>心愿与谈心</h3><p>点击人物头像可查看性情、心愿、记忆和信任。日程上的「愿」标出当下心愿。累计安排 30 天，季末兑现。长期违愿可能收到家书。点击「围炉谈心」可缓和关系。</p>
  <h3>分房经营</h3><p>在「族谱 → 分房经营」选一名成年族人授印。每房拨银 40 两，满一季结账。先开商号可求稳，镖局能为海船派将，书院能栽培晚辈。三房独立记账，分红在季末另结，不计入日常预估。遇到周转困难可调回房银。</p>
@@ -882,6 +820,7 @@ function saveDialog(){
  dialog(firstEntry?'读取或导入存档':recovering?'自动存档无法读取':'存档与重开',`<p>${notice}</p>${recovering||firstEntry?'':'<div class="sc-slot">'+Scenarios.get(game.scenarioId).name+' · '+M.date(game)[2]+' 年 · '+when(game)+'</div>'}
  ${recovering||firstEntry||game.end||game.event?'':'<div class="row buttons tunePair">'+btn('difficulty','难度 · '+M.rule(game).name,'light')+btn('editor',icon('tune',17)+'专属修改器','light')+'</div>'}
  ${readUndo()?btn('undoEdit','恢复修改前的进度'+right,'plainLink undoEntry'):''}
+ ${recovering||firstEntry?'':btn('display','显示方式 · '+modes[displayMode]+' ›','house-link')}
  <div class="slots">${[1,2,3].map(n=>{const s=get(n);return `<div class="slot"><b>${M.chinese(n)}</b><div class="flex">${slotText(s)}</div>
  ${recovering||firstEntry?'':btn('write:'+n,'存入','light')}${btn('read:'+n,'读取','solid',!s?'disabled':'')}</div>`;}).join('')}</div>
  ${get('previous')?'<div class="row spread"><p class="muted">已在本机保留更新前的自动存档。</p>'+btn('previous','恢复旧进度','plainLink')+'</div>':''}
@@ -933,6 +872,7 @@ function keepDraft(){
  draft.level=readLevel();draft.story=$('#eraStory').checked;
 }
 function drawEra(){
+ globalThis.mingArt?.('estate','autumn','vistas');
  const s=Scenarios.get(draft.id),level=readLevel();
  for(const b of pop.querySelectorAll('.sc-era'))b.setAttribute('aria-pressed',b.dataset.act==='era:'+s.id);
  $('#eraDetail').innerHTML=`<div class="sc-art sc-${s.id}">
@@ -1053,6 +993,23 @@ document.addEventListener('click',e=>{
  }
  if(k!=='sound')note(660,.012,.18);
  switch(k){
+ case 'display':{
+   const house=Chronicle.homes[Chronicle.estate(game)];
+   dialog('宅院与显示',`<p>当前为「${house}」。家产决定私宅大小，家银不足六十两时回到小院。亲自安排在任高官或当朝天子，可进入官邸或宫苑。</p>
+    <div class="scroll-tools">${Object.entries(modes).map(([id,s])=>btn('showMode:'+id,s,displayMode===id?'solid':'light','aria-pressed="'+(displayMode===id)+'"')).join('')}</div>
+    <p>标准保留四季飘落效果。减少动态保留完整小像，精简还会省去部分纹样。三种模式均可查看航程、战报和事件结果。</p><p class="muted">选项仅保存在本浏览器中，不影响日程和存档。</p>`,'display');break;
+ }
+ case 'showMode':if(Object.hasOwn(modes,v)){
+   displayMode=v;try{localStorage.setItem(prefix+'display',v);}catch{toast('仅在本次打开期间有效');}
+   closeDialog();render();
+ }break;
+ case 'atelier':Appearance.open(game,M.byId(game,n),{btn,dialog,persist,details,oldPortrait,mode:displayMode});break;
+ case 'scroll':
+   if(tab==='clan'&&clanSub==='tree')pedigree.bookmark(game);
+   closeDialog();scrollView.open(game,v);changeTab('logs');break;
+ case 'scrollBack':pedigree.back(game,n);break;
+ case 'daily':document.querySelector('.sc-archive')?.scrollIntoView({block:'start'});break;
+ case 'book':scrollView.click(game,v,w);break;
  case 'pc':Palace.click(game,parts,{btn,portrait,dialog,confirmDialog,closeDialog,persist,render,toast,meters});break;
  case 'effects':
   dialog('时局',game.mods.map(m=>`<div class="effect-card"><b>${m.name} · 余 ${m.until-game.t} 季</b><p>${m.desc||''}</p></div>`).join(''),'effects');break;

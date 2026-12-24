@@ -590,10 +590,10 @@ globalThis.SpecialEvents = (Ming => {
     return null;
   }
 
-  function remember(g,id,title,label,changed=false){
+  function remember(g,id,title,label,changed=false,who){
     if(!(g.seenHist||=[]).includes(id)){
       g.seenHist.push(id);
-      (g.historyLog||=[]).push({id,day:Ming.stamp(g),title,label,changed});
+      (g.historyLog||=[]).push({id,day:Ming.stamp(g),title,label,changed,...(who?{who}:{})});
     }
   }
   function history(g){

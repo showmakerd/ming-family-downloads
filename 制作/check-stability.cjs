@@ -86,12 +86,14 @@ for(let n=0;n<=260;n++){
 for(const name of ['大明世家','大明世家手机版']){
   const html=fs.readFileSync('../'+name+'.html','utf8');
   const images=[...html.matchAll(/data-art="([a-z]+)" data-size="(\d+)">([^<]+)<\/script>/g)];
-  assert.equal(images.length,14);
-  assert.equal(new Set(images.map(m=>m[1])).size,14);
+  assert.equal(images.length,15);
+  assert(images.some(m=>m[1]==='manors'));
+  assert(Buffer.byteLength(html)<=15000000);
+  assert.equal(new Set(images.map(m=>m[1])).size,15);
   for(const [,key,len,data] of images){
     const img=fs.readFileSync('../手机版/dist/'+key+'.webp');
     assert.equal(data.length,Math.ceil(img.length*8/13)*2);
     assert(img.equals(unpack(data,+len)),key);
   }
-  console.log(name,'14 张 WebP 回读一致');
+  console.log(name,'15 张 WebP 回读一致');
 }

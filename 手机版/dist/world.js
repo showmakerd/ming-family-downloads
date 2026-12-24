@@ -375,6 +375,7 @@ globalThis.World = (Ming => {
           traits:baby.traits,apt:baby.apt,clout:L.role.includes('夫人')||L.role.includes('主母')?34:24,
           actAt:-1,claimed:false,ascended:false};
         if(parent.sex)parent.familyAt=Ming.stamp(g)+180;
+        if(typeof Appearance!=='undefined')Appearance.foreign(g,b,L);
         rv.bastards.push(b);
         L.pregnant=null;
         const mother=parent.sex?parent:L,father=parent.sex?L:parent;
@@ -851,7 +852,9 @@ globalThis.World = (Ming => {
     p.genes=b.genes.map(x=>({...x}));
     p.bastard=true;
     delete p._geneUpgrades;
+    if(typeof Appearance!=='undefined')Appearance.claim(g,b,p);
     g.people.push(p);
+    if(typeof Chronicle!=='undefined')Chronicle.add(g,'kin',[p.id,parent.id],'认祖归宗',rv.title+'所出，'+p.name+'认亲入谱。');
     if(typeof Houses!=='undefined')Houses.initPerson(g,p);
     b.claimed=true;b.personId=p.id;
     if(b.regency){b.regency=false;b.clout=0;rv.headName=rv.heirName;}
@@ -879,110 +882,10 @@ globalThis.World = (Ming => {
 
   const COAST_PORTS=new Set(['suzhou','zhejiang','fujian','guangdong','shandong']);
 
-  // ===== 《大明两京十三省舆图》精细古风中国明朝版图 + 地标 + 三图层视角 + 缩放交互 =====
+  // 沿用原画稿，Atlas 提供与实际日程相连的图层和可点选标记。
   function renderSvgMap(g,selectedId){
-    const w=init(g),v=viewOf(g),lens=v.lens||'realm';
-    const rMap=new Map(w.regions.map(r=>[r.id,r]));
-    const polygons=[],markers=[];
-
-    for(const def of REGIONS){
-      const reg=rMap.get(def.id);
-      const rv=reg.rivalId?rivalOf(g,reg.rivalId):null;
-      const isPlayer=reg.player>=50;
-      const isPuppet=rv&&rv.status==='puppet';
-      const isRival=!isPlayer&&rv&&rv.status==='active'&&reg.rivalCtrl>=50;
-      const sel=def.id===selectedId;
-      const isPort=COAST_PORTS.has(def.id);
-
-      // 按当前图层（势力版图 / 海贸商路 / 军防风险）动态着色
-      let fill='#efe4c6',fillOp=0.84,stroke='#9b845b',sw=1.15;
-      if(lens==='trade'){
-        if(isPort){fill=isPlayer?'#215d55':'#c2852d';fillOp=isPlayer?0.36:0.28;stroke=isPlayer?'#1a4f47':'#9b6318';sw=1.8;}
-        else if(def.id==='jiangxi'||def.id==='yingtian'){fill='#4c7d6e';fillOp=0.2;stroke='#6e8b7e';sw=1.2;}
-        else{fill='#efe4c6';fillOp=0.72;stroke='#b5a07a';sw=1;}
-      }else if(lens==='military'){
-        if(reg.garrison>0){fill='#215d55';fillOp=0.35;stroke='#1a4f47';sw=2;}
-        else if(isRival){fill='#a93828';fillOp=0.32;stroke='#992b1c';sw=1.8;}
-        else if(['liaodong','beizhili','shanxi','shaanxi'].includes(def.id)){fill='#c79f68';fillOp=0.28;stroke='#8e6432';sw=1.4;}
-        else{fill='#efe4c6';fillOp=0.74;stroke='#b09a72';sw=1;}
-      }else{
-        if(isPlayer){
-          fill=isPuppet?'#2c6f5e':'#215d55';
-          fillOp=0.26+0.34*(reg.player/100);
-          stroke=isPuppet?'#c08726':'#1a5048';sw=1.75;
-        }else if(isRival){
-          fill=rv.color;fillOp=0.24+0.2*(reg.rivalCtrl/100);
-          stroke=rv.color;sw=1.45;
-        }else if(reg.player>0){
-          fill='#4a8274';fillOp=0.14+0.15*(reg.player/50);
-          stroke='#6c8c7f';sw=1.2;
-        }
-      }
-      if(sel){stroke='#a83728';sw=2.7;}
-
-      const ownerTxt=isPuppet?'暗脉傀儡('+rv.title+')':isPlayer?g.house+'氏掌控':isRival?rv.title+'盘踞':'朝廷管辖';
-      const tipData=`${def.prov}·${def.name}|${ownerTxt}|本族 ${reg.player}%${rv?' · '+rv.surname+'氏 '+reg.rivalCtrl+'%':''}|每季 +${def.income} 两${reg.garrison?' · 驻兵 '+reg.garrison+' 人':''}${isPort?' · 市舶海港':''}`;
-      polygons.push(`<path class="wm-prov${sel?' is-sel':''}" data-region="${def.id}" data-tip="${tipData}" d="${def.poly}" fill="${fill}" fill-opacity="${fillOp.toFixed(2)}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round"/>`);
-
-      // 城印节点
-      const badgeColor=isPlayer?(isPuppet?'#b57e22':'#1e5a51'):isRival?rv.color:'#88724e';
-      const badgeTxt=isPlayer?g.house.slice(0,2):isRival?rv.surname:'官';
-      const crestSize=badgeTxt.length>1?9.2:11.5;
-      const subText=lens==='trade'&&isPort?'市舶港':lens==='military'&&reg.garrison?'驻兵'+reg.garrison:isPuppet?'暗控'+reg.player+'%':isPlayer?'本族'+reg.player+'%':isRival?rv.surname+'氏'+reg.rivalCtrl+'%':reg.player?reg.player+'%':'官府';
-      markers.push(`<g class="wm-node${sel?' is-sel':''}" data-region="${def.id}" data-tip="${tipData}" role="button" tabindex="0" aria-label="${def.prov}${def.name}，本族掌控 ${reg.player}%">
-        ${sel?`<circle cx="${def.x}" cy="${def.y}" r="18.5" class="wm-sel-ring"/>`:''}
-        <circle cx="${def.x}" cy="${def.y}" r="13" fill="#fffdf3" stroke="${badgeColor}" stroke-width="${sel?2.6:1.8}"/>
-        <circle cx="${def.x}" cy="${def.y}" r="9.6" fill="${badgeColor}"/>
-        <text x="${def.x}" y="${def.y+3.6}" text-anchor="middle" class="wm-crest" style="font-size:${crestSize}px">${badgeTxt}</text>
-        <rect x="${def.x-30}" y="${def.y+13.5}" width="60" height="16.5" rx="3" fill="#fcf6e7f0" stroke="${sel?'#a83728':'#c8b38a'}" stroke-width="0.9"/>
-        <text x="${def.x}" y="${def.y+25}" text-anchor="middle" class="wm-label">${def.prov==='南直隶'||def.prov==='北直隶'?def.name:def.prov}</text>
-        <text x="${def.x}" y="${def.y+37.5}" text-anchor="middle" class="wm-sub">${subText}</text>
-        ${reg.garrison>0?`<g transform="translate(${def.x+10},${def.y-18})"><rect x="0" y="0" width="33" height="14" rx="7" fill="#a83728" stroke="#f7e1b5" stroke-width="0.9"/><text x="16.5" y="10.2" text-anchor="middle" class="wm-gar">兵${reg.garrison}</text></g>`:''}
-      </g>`);
-    }
-
-    // 海贸航线与在航明代福船叠加层
-    const voyages=typeof Sea!=='undefined'?Sea.activeVoyages(g):[];
-    const seaOpacity=lens==='trade'?0.95:0.46;
-    const portXY={fujian:[732,494],suzhou:[760,378],guangdong:[606,568]};
-    const seaRoutesSvg=typeof Sea!=='undefined'?Sea.ROUTES.map(r=>{
-      const [sx,sy]=portXY[r.port]||[732,494];
-      const mx=Math.round((sx+r.x)/2+26),my=Math.round((sy+r.y)/2-14);
-      const fleet=voyages.filter(vo=>vo.route===r.id),hasFleet=fleet.length>0;
-      const left=hasFleet?Math.min(...fleet.map(vo=>vo.dueDay-Ming.stamp(g))):0;
-      return `<g class="wm-searoute" opacity="${hasFleet?1:seaOpacity}">
-        <path d="M${sx},${sy} Q${mx},${my} ${r.x},${r.y}" fill="none" stroke="${hasFleet?'#b63726':'#2d6c6d'}" stroke-width="${hasFleet?2.6:1.4}" stroke-dasharray="5 4"/>
-        <circle cx="${r.x}" cy="${r.y}" r="${hasFleet?4.5:3.2}" fill="${hasFleet?'#b63726':'#2d6c6d'}" stroke="#fff8e3" stroke-width="1"/>
-        <text x="${r.x}" y="${r.y+13}" text-anchor="middle" class="wm-port-lbl">${r.name.split(' · ')[0]}${hasFleet?' · '+left+'天':''}</text>
-        ${hasFleet?`<g transform="translate(${mx-11},${my-13})"><path d="M2,11 L20,11 L17,15 L5,15 Z" fill="#7c4724"/><path d="M11,1 L11,11 M11,2 L19,8 L11,9 Z M10,4 L4,9 L10,10 Z" fill="#fff3d2" stroke="#8a4b22" stroke-width="0.9"/></g>`:''}
-      </g>`;
-    }).join(''):'';
-
-    const ctrlN=controlledRegions(g).length;
-    const zoom=clamp(v.zoom||1,1,3);
-    const camStyle=`width:${Math.round(zoom*100)}%`;
-
-    return `<div class="wm-wrap">
-      <div class="wm-toolbar">
-        <select id="wm-select" aria-label="按名称选择省镇">${REGIONS.map(d=>`<option value="${d.id}" ${d.id===selectedId?'selected':''}>${d.prov} · ${d.name}</option>`).join('')}</select>
-        <div class="wm-lenses" role="group" aria-label="舆图图层">
-          ${[['realm','势力版图'],['trade','海贸商路'],['military','军防风险']].map(([k,lbl])=>`<button type="button" data-act="world:lens:${k}" class="${lens===k?'on':''}">${lbl}</button>`).join('')}
-        </div>
-        <div class="wm-cam">
-          <button type="button" data-act="world:cam:all" class="${zoom===1?'on':''}">全景</button>
-          <button type="button" data-act="world:cam:jiangnan">江南</button>
-          <button type="button" data-act="world:cam:north">京畿</button>
-          <button type="button" data-act="world:cam:sea">海疆</button>
-          <span class="wm-zoom-grp">
-            <button type="button" data-act="world:zoom:-" aria-label="缩小地图"${zoom<=1?' disabled':''}>−</button>
-            <b>${Math.round(zoom*100)}%</b>
-            <button type="button" data-act="world:zoom:+" aria-label="放大地图"${zoom>=3?' disabled':''}>＋</button>
-          </span>
-        </div>
-      </div>
-      <div class="wm-viewport" id="wm-viewport">
-       <div class="wm-stage" style="${camStyle}">
-        <svg class="wm-svg" viewBox="0 0 960 660" role="img" aria-label="大明两京十三省势力范围舆图">
+    const map=Atlas.frame(g,selectedId),ctrlN=controlledRegions(g).length;
+    return `${map.bar}<svg class="wm-svg" viewBox="0 0 960 660" role="group" aria-label="大明两京十三省势力范围舆图">
           <defs>
             <linearGradient id="mingPaper" x1="0" y1="0" x2="1" y2="1">
               <stop offset="0%" stop-color="#f7efda"/><stop offset="55%" stop-color="#eee2c3"/><stop offset="100%" stop-color="#e3d2ab"/>
@@ -1038,7 +941,7 @@ globalThis.World = (Ming => {
           </g>
 
           <!-- 明代两京十三省版图多边形层（带宣纸阴影） -->
-          <g class="wm-provinces" filter="url(#landShadow)">${polygons.join('')}</g>
+          <g class="wm-provinces" filter="url(#landShadow)">${map.polygons}</g>
 
           <!-- 境内青绿水墨山脉皴法（泰山、太行、秦岭、峨眉、武夷、南岭、横断山） -->
           <g fill="#a39879" fill-opacity="0.22" stroke="#7d6e50" stroke-opacity="0.52" stroke-width="1.15" stroke-linejoin="round">
@@ -1081,7 +984,7 @@ globalThis.World = (Ming => {
           <ellipse cx="268" cy="522" rx="4.5" ry="8" fill="#7aaab0" fill-opacity="0.58" stroke="#487c82" stroke-width="0.9"/>
 
           <!-- 大明万里长城与九边关隘烽火台 -->
-          <path d="M158,216 C228,206 286,214 344,214 C394,196 446,188 498,182 C546,170 594,158 646,148 C682,146 704,148 726,120 C768,112 812,118 842,130" fill="none" stroke="#6c3926" stroke-width="${lens==='military'?4.5:3.4}" stroke-dasharray="7 3" stroke-linecap="round" stroke-opacity="0.82"/>
+          <path d="M158,216 C228,206 286,214 344,214 C394,196 446,188 498,182 C546,170 594,158 646,148 C682,146 704,148 726,120 C768,112 812,118 842,130" fill="none" stroke="#6c3926" stroke-width="3.4" stroke-dasharray="7 3" stroke-linecap="round" stroke-opacity="0.82"/>
           <path d="M158,216 C228,206 286,214 344,214 C394,196 446,188 498,182 C546,170 594,158 646,148 C682,146 704,148 726,120 C768,112 812,118 842,130" fill="none" stroke="#dfbe83" stroke-width="1.1" stroke-dasharray="3 7"/>
           <!-- 嘉峪关 / 大同 / 山海关 微缩关楼 -->
           <g fill="#7c3e26" stroke="#f7e3ba" stroke-width="0.7">
@@ -1118,11 +1021,7 @@ globalThis.World = (Ming => {
             </g>
           </g>
 
-          <!-- 明代海贸航线与在航福船 -->
-          <g>${seaRoutesSvg}</g>
-
-          <!-- 省镇城印与驻兵节点 -->
-          <g>${markers.join('')}</g>
+          <g>${map.markers}</g>
 
           <!-- 古地图外回纹画框 -->
           <rect x="4" y="4" width="952" height="652" rx="4" fill="none" stroke="#a68a58" stroke-width="2" pointer-events="none"/>
@@ -1147,19 +1046,7 @@ globalThis.World = (Ming => {
             <path d="M0,-15 L4.5,0 L-4.5,0 Z" fill="#a83728"/>
             <text x="0" y="-23" text-anchor="middle" class="wm-compass">北</text>
           </g>
-        </svg>
-       </div>
-       <div class="wm-hover-tip" id="wm-hover-tip" hidden></div>
-      </div>
-      <div class="wm-legend">
-        <span><i style="background:#215d55"></i>${g.house}氏掌控</span>
-        <span><i style="background:#b57e22"></i>暗脉傀儡</span>
-        <span><i style="background:#b03b2a"></i>敌对世家</span>
-        <span><i style="background:#9e8860"></i>官府直辖</span>
-        <span><i class="wm-leg-wall"></i>明长城九边</span>
-        <span class="wm-tip-inline">${zoom>1?'可拖拽平移查看各省地标，点击版图经略':'悬停查看详情 · 点击省镇经略 · 支持缩放与图层切换'}</span>
-      </div>
-    </div>`;
+        </svg>${map.panel}`;
   }
 
   // ===== 舆图纯板块：大明疆域 + 私兵与朝廷风险 =====
@@ -1167,12 +1054,26 @@ globalThis.World = (Ming => {
     const w=init(g),v=viewOf(g);
     const {btn,icon}=ctx;
     const risk=riskStage(w.risk),rd=riskDelta(g),cap=maxSoldiers(g),safe=safeSoldiers(g),free=freeSoldiers(g);
+    const chart=renderSvgMap(g,v.region);
     const reg=regionOf(g,v.region)||w.regions[6];
     const def=regionDef(reg.id);
     const rv=reg.rivalId?rivalOf(g,reg.rivalId):null;
     const expandCost=32+Math.floor(reg.player*0.35);
     const isCtrl=reg.player>=50;
     const ctrlCount=controlledRegions(g).length;
+    const short=n=>g.money<n?'家银不足，差 '+(n-g.money)+' 两':'';
+    const today=protectedZone(g,reg)?'约期内不争地':reg.actAt===g.t?'本季已经略':reg.player>=100?'本族影响已满':'';
+    const price=(cmd,title,note,reason,style='light')=>btn('world:'+cmd,title+'<small>'+(reason||note)+'</small>',style,reason?'disabled':'');
+    const recruitOffer=count=>{
+      const n=Math.max(0,Math.min(count,cap-w.soldiers)),cost=Math.round(n*1.2);
+      const risk=g.court?0:Math.max(1,Math.round(n/18)+(w.soldiers+n>safe?2:0));
+      return price('recruit:'+count,'招募 '+(n||count)+' 私兵',cost+' 两 · 风险 +'+Math.min(100-w.risk,risk),
+        n?short(cost):'兵额已满','solid');
+    };
+    const dismissOffer=count=>{
+      const n=Math.min(count,free);
+      return price('dismiss:'+count,'遣散 '+(n||count)+' 私兵','风险 −'+Math.min(w.risk,Math.max(2,Math.round(n/10))),n?'':'暂无机动私兵');
+    };
 
     const summary=`<div class="wm-kpi">
       <div><span>掌控省镇</span><b>${ctrlCount} / ${REGIONS.length} 省镇</b><small>每季地盘贡银 +${income(g)} 两</small></div>
@@ -1201,14 +1102,14 @@ globalThis.World = (Ming => {
       <p class="wm-perk">未归属 ${100-reg.player-reg.rivalCtrl}%${protectedZone(g,reg)?' · 两家有约，暂不争地。':''}</p>
       <p class="wm-perk"><b>掌控收益${isCtrl?'':'（还差 '+(50-reg.player)+'%）'}</b>：每季地盘进账 +${def.income} 两 · ${def.bonusText}${isCtrl?' <strong class="wm-active-tag">已生效</strong>':'（未掌控）'}</p>
       <div class="wm-actions">
-        ${btn('world:expand:'+reg.id,'商脉经略（'+expandCost+'两）','solid',protectedZone(g,reg)||reg.actAt===g.t||reg.player>=100||g.money<expandCost?'disabled':'')}
-        ${btn('world:force:'+reg.id,'私兵震慑（28两 · 风险+5）','redBtn',protectedZone(g,reg)||reg.actAt===g.t||reg.player>=100||freeSoldiers(g)<50||g.money<28?'disabled':'')}
+        ${price('expand:'+reg.id,'商脉经略 · '+expandCost+' 两',rv&&g.diplomacy&&Diplomacy.active(rv)?rv.title+'好感 −6':'本季一次',today||short(expandCost),'solid')}
+        ${price('force:'+reg.id,'私兵震慑 · 28 两','风险 +'+(g.court?0:Math.min(100-w.risk,5))+(rv&&g.diplomacy&&Diplomacy.active(rv)?' · 好感 −15':''),today||(free<50?'需机动私兵 50 人':short(28)),'redBtn')}
       </div>
       <div class="wm-garrison">
         <span>当地驻防私兵：<b>${reg.garrison} 人</b>（机动可用 ${free} 人，驻兵每季自动稳固势力）</span>
         <div class="wm-mini-btns">
-          ${btn('world:station:'+reg.id+':50','增派 50','light',free<=0?'disabled':'')}
-          ${btn('world:station:'+reg.id+':-50','撤回 50','light',reg.garrison<=0?'disabled':'')}
+          ${btn('world:station:'+reg.id+':50',free?'增派 '+Math.min(50,free):'无兵可派','light',free<=0?'disabled':'')}
+          ${btn('world:station:'+reg.id+':-50',reg.garrison?'撤回 '+Math.min(50,reg.garrison):'无兵可撤','light',reg.garrison<=0?'disabled':'')}
         </div>
       </div>
     </section>`;
@@ -1221,18 +1122,16 @@ globalThis.World = (Ming => {
         <small>${risk.desc}</small>
       </div>
       <div class="wm-army-grid">
-        ${btn('world:recruit:30','招募 30 私兵<small>36 两 · 涨风险</small>','solid',w.soldiers>=cap||g.money<36?'disabled':'')}
-        ${btn('world:recruit:100','招募 100 私兵<small>120 两 · 大涨风险</small>','solid',w.soldiers>=cap||g.money<120?'disabled':'')}
-        ${btn('world:dismiss:30','遣散 30 私兵<small>降风险 −3</small>','light',free<=0?'disabled':'')}
-        ${btn('world:dismiss:100','遣散 100 私兵<small>降风险 −10</small>','light',free<=0?'disabled':'')}
-        ${btn('world:drill:0','督练私兵<small>24 两 · 操练提升</small>','light',freeSoldiers(g)<20||w.drillAt===g.t||g.money<24?'disabled':'')}
-        ${btn('world:appease:0','打点厂卫<small>'+bribeCost+' 两 · 降风险</small>','light',w.risk<=0||w.bribeAt===g.t||g.money<bribeCost?'disabled':'')}
-        ${btn('world:donate:0',freeSoldiers(g)>=50?'献兵 50 报效<small>家声+6 · 风险−24</small>':'捐饷 70 两报效<small>家声+4 · 风险−16</small>','light',w.donateAt===g.t||(freeSoldiers(g)<50&&g.money<70)?'disabled':'')}
+        ${recruitOffer(30)}${cap-w.soldiers>30?recruitOffer(100):''}
+        ${dismissOffer(30)}${free>30?dismissOffer(100):''}
+        ${price('drill:0','督练私兵 · 24 两','操练提升 · 风险 +'+(g.court?0:Math.min(3,100-w.risk)),w.drillAt===g.t?'本季已操练':free<20?'需机动私兵 20 人':short(24))}
+        ${price('appease:0','打点厂卫 · '+bribeCost+' 两','降低风险',w.risk<=0?'风险已为零':w.bribeAt===g.t?'本季已打点':short(bribeCost))}
+        ${price('donate:0',free>=50?'献兵 50 报效':'捐饷 70 两报效',free>=50?'家声 +6 · 风险 −'+Math.min(24,w.risk):'家声 +4 · 风险 −'+Math.min(16,w.risk),w.donateAt===g.t?'本季已报效':free<50?short(70):'')}
       </div>
       <p class="muted wm-army-note">私兵每季耗银 0.16 两/人，可助武试晋升（至多 +12%）、震慑夺地、协助私生子夺位。超过朝廷容忍上限（当前 ${safe} 人）将按季累积风险，达 60 以上易触发锦衣暗访与诏狱风波。</p>
     </section>`;
 
-    return `<div class="wm-panel">${summary}${renderSvgMap(g,reg.id)}<div class="wm-two-col">${regionCard}${armyCard}</div></div>`;
+    return `<div class="wm-panel">${summary}${chart}<div class="wm-two-col">${regionCard}${armyCard}</div></div>`;
   }
 
   // ===== 世家暗谋板块（归入「族谱 → 世家暗谋」） =====
@@ -1336,7 +1235,7 @@ globalThis.World = (Ming => {
     init(g);
     const v=viewOf(g);
     switch(cmd){
-      case 'region':v.region=a;v.drawer=true;return '';
+      case 'region':v.region=a;v.pick=a;v.drawer=true;return '';
       case 'fold':v.drawer=false;return '';
       case 'lens':v.lens=['realm','trade','military'].includes(a)?a:'realm';return '';
       case 'zoom':v.zoom=clamp(Math.round(((v.zoom||1)+(a==='+'?0.4:-0.4))*10)/10,1,3);v.cam='';return '';
@@ -1348,7 +1247,7 @@ globalThis.World = (Ming => {
       case 'rival':v.rival=a;return '';
       case 'agent':v.agent=Number(a)||0;return '';
       case 'jumpRival':v.rival=a;return '__GOTO_CLAN_INTRIGUE__';
-      case 'jumpMap':v.region=a;return '__GOTO_WORLD_MAP__';
+      case 'jumpMap':v.region=a;v.pick=a;v.center=null;v.drawer=false;return '__GOTO_WORLD_MAP__';
       case 'recruit':return recruit(g,Number(a));
       case 'dismiss':return dismiss(g,Number(a));
       case 'drill':return drill(g);

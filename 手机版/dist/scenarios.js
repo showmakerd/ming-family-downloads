@@ -55,7 +55,7 @@ globalThis.Scenarios=(M=>{
     if(o.debt)cash(g,35,'广船行借入货银');
     note(g,s.name+' · '+s.place,s.year+' 年立户。'+s.gift+'。'+s.load+'。'+rules(o.level)+(o.story?'':'已选择自行经营。'));
     if(o.story)g.event=pull(g);
-    else if(o.debt)SpecialEvents.remember(g,'longqing_open','月港开海','持引自行经营');
+    else if(o.debt)SpecialEvents.remember(g,'longqing_open','月港开海','持引自行经营',false,g.head);
   }
   const owed=g=>35+(g.opening.debt.extended?fee(g.opening.level):0)+(g.opening.debt.late?4:0);
   const deadline=(g,day)=>Economy.when(g,day)+'（余 '+Math.max(0,day-stamp(g))+' 天）';

@@ -1,17 +1,34 @@
-# 大明世家 · 风云开局
+# 大明世家 · 山河家谱
 
-从弘治、嘉靖、隆庆、万历、崇祯五个年代中选择立户地，习文、练武、经营田庄与远洋海贸，经略大明两京十三省，在圆形谱系树中见证血脉遗传升阶与数代兴衰。
+从弘治到崇祯，任选一个年代立户。可以读书拜相、练武登基，也可以经营家业，让后人接手一张尚未交割的茶约。小像、舆图和家史会留下这一路的选择。
 
-## 最新版（v2.5 · 风云开局）离线下载
+## 最新版（v3.0 · 山河家谱）离线下载
 
-- **[下载最新电脑版（大明世家.html）](https://github.com/showmakerd/ming-family-downloads/raw/main/%E5%A4%A7%E6%98%8E%E4%B8%96%E5%AE%B6.html)**
-- **[下载最新手机版（大明世家手机版.html）](https://github.com/showmakerd/ming-family-downloads/raw/main/%E5%A4%A7%E6%98%8E%E4%B8%96%E5%AE%B6%E6%89%8B%E6%9C%BA%E7%89%88.html)**
-- **[下载 v2.5 完整配套包（含双端、源文件、素材和工具）](https://github.com/showmakerd/ming-family-downloads/releases/download/v2.5.0/Ming-Family-Complete-v2.5.0.zip)**
-- **[查看完整更新与修改说明（优化与更新说明.md）](./优化与更新说明.md)**
+- [下载电脑版单文件](https://github.com/showmakerd/ming-family-downloads/releases/download/v3.0.0/Ming-Family-Desktop.html)
+- [下载手机版单文件](https://github.com/showmakerd/ming-family-downloads/releases/download/v3.0.0/Ming-Family-Mobile.html)
+- [下载完整配套包，含双端、源码、素材和工具](https://github.com/showmakerd/ming-family-downloads/releases/download/v3.0.0/Ming-Family-Complete-v3.0.0.zip)
+- [查看完整更新说明](优化与更新说明.md)
 
 单文件版无需安装，也不需要扫码。下载对应的 HTML 文件，用浏览器打开即可离线游玩。手机请使用支持本地 HTML 和 JavaScript 的浏览器（部分系统自带文件预览无法运行脚本）。
 
 > 进度保存在当前浏览器本地。更新文件、更换浏览器或设备前，请先在游戏右上角「存档与重开」里导出 JSON 备份，再到新版本导入（旧版存档支持自动迁移）。
+
+## v3.0 · 山河家谱
+
+在家宅点人物头像，给家人绘一幅小像。到族谱找一对手足，看他们的轮廓和眉眼分别像谁。点人物下方的「家史」，可以追到当年由谁签约、谁在雨后补茶、后来又是谁接到了联营的回信。
+
+![家宅与三房门牌](制作/山河家谱桌面预览.png)
+
+| 亲缘小像 | 三代同堂 | 在途商船 |
+| --- | --- | --- |
+| ![绘制小像](制作/亲缘小像手机预览.png) | ![三代同堂](制作/三代同堂手机预览.png) | ![追踪航程](制作/商船追踪手机预览.png) |
+
+- **家宅**随家产和身份换景。门牌显示房银，点开即可查账。左侧宅名可切换标准、精简和减少动态。
+- **族谱**可按主支、旁支、婚配或姓名筛选。收起一支、放大、全屏看谱，再从家史回到原位置。
+- **舆图**可叠加势力、世交、海船、军情与灾情。按地名或船名定位，点船查货物、主将和归期。
+- **纪事 → 家史长卷**按人物或年份查阅，勾选条目和小像生成离线纪念页。进度备份仍用「存档与重开 → 导出备份」。
+
+[正式发布](https://github.com/showmakerd/ming-family-downloads/releases/tag/v3.0.0) · [玩法、升级与回退](优化与更新说明.md) · [构建、实测与三代样档](制作/v3.0-交接.md) · [完整舆图](制作/五层舆图桌面预览.png)
 
 ## v2.5 · 风云开局
 
@@ -102,7 +119,7 @@
 
 - `大明世家.html` / `大明世家手机版.html`：最新单文件离线版
 - `优化与更新说明.md`：全部代码修改与玩法设计详细说明文档
-- `制作/`：全部游戏源代码（`engine.js`、`scenarios.js`、`economy.js`、`market.js`、`court.js`、`campaign.js`、`palace.js`、`diplomacy.js`、`embassy.js`、`houses.js`、`world.js`、`events.js`、`exam.js`、`sea.js`、`pedigree.js`、`app.js` 等）、样式、素材原画、构建与校验脚本
+- `制作/`：全部游戏源代码（`engine.js`、`appearance.js`、`chronicle.js`、`atlas.js`、`scenarios.js`、`economy.js`、`market.js`、`court.js`、`campaign.js`、`palace.js`、`diplomacy.js`、`embassy.js`、`houses.js`、`world.js`、`events.js`、`exam.js`、`sea.js`、`pedigree.js`、`app.js` 等）、样式、素材原画、构建与校验脚本
 - `手机版/dist/`：独立手机网页静态发布目录
 - `手机扫码玩.exe`：Windows 局域网扫码游玩工具
 
