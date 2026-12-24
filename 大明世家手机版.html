@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f5efdf">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src blob:; font-src data:">
-<title>大明世家 v2.1 · 江南家族养成录</title>
+<title>大明世家 v2.2 · 江南家族养成录</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='46' height='46' x='1' y='1' rx='7' fill='%23a33827'/%3E%3Ctext x='6' y='37' font-size='35' fill='%23fff5dc'%3E明%3C/text%3E%3C/svg%3E">
 <style>
 *{box-sizing:border-box}
@@ -1693,6 +1693,91 @@ dialog:modal{position:fixed;inset:0;margin:auto}
 }
 
 
+.env-wrap{--rule:#cfb88c;--jade:#205247;max-width:980px;margin:auto;color:#493928;container-type:inline-size;overflow-wrap:anywhere}
+.env-wrap small,.env-wrap p,.env-wrap summary,.env-chronicle{font:14px/1.6 var(--small);color:#675235}
+.env-wrap small{display:block}
+.env-wrap h3,.env-lead{font:700 19px/1.5 var(--serif);margin:16px 0 8px;color:var(--jade)}
+.env-wrap p{margin:8px 0}
+.env-hero,.env-lead,.env-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.env-hero{padding:19px 24px;border:1px solid #153f37;border-radius:9px;color:#ffefc7;background:linear-gradient(108deg,#0c403ceb,#1e5245ac),var(--hills) center 60%/cover;box-shadow:inset 0 0 0 4px #225248,inset 0 0 0 5px #e4cb8f91}
+.env-hero>div:last-child{text-align:right;max-width:55%}
+.env-hero b{font:700 30px/1.5 var(--serif);letter-spacing:4px}
+.env-hero small{color:#faeac7}
+.env-seal{min-height:36px;background:#923426;border:1px solid #edc884;border-radius:4px;padding:6px 12px;margin-top:5px;color:#fff5dd;font-weight:bold}
+.env-nav,.env-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px auto;max-width:980px}
+.env-nav button{background:#fffaeb;border:1px solid #cfb88c;border-radius:6px;color:#685136;font:700 16px var(--serif);padding:9px 2px;min-height:44px}
+.env-nav button.is-here{background:#205247;color:#fff4d4;border-color:#17453a}
+.env-cards,.env-columns,.env-actions,.env-kin{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.env-card,.env-action,.env-person{height:auto;border:1px solid var(--rule);border-radius:7px;background:#fff9eb;white-space:normal;text-align:left;color:#493928;min-width:0}
+.env-card{display:grid;grid-template-columns:48px 1fr auto;gap:6px 10px;padding:14px;align-items:center;background:linear-gradient(125deg,#fffef4,#faf0dced);box-shadow:0 2px 4px #7c4c1d0d}
+.env-action:not(:disabled):hover,.env-card:hover{background:#fffdf4;border-color:#386657}
+.env-chop{font:700 30px/44px var(--serif);width:48px;height:48px;background:var(--seal);color:#fff7d9;box-shadow:inset 0 0 0 2px var(--seal),inset 0 0 0 3px #fff1cdb8;text-align:center;border-radius:6px;transform:rotate(-3deg)}
+.env-name b,.env-top strong{font:700 21px var(--serif)}
+.env-tags{color:var(--seal);font-size:15px}
+.env-stat,.env-aim{grid-column:1/-1;font:14px/1.55 var(--small)}
+.env-stat{border-top:1px solid #e0d2b8;padding-top:7px;color:#6d5330}
+.env-aim,.env-stat b,.env-top strong{color:var(--jade)}
+.env-metrics{border-block:1px solid var(--rule);padding:10px 0;text-align:center}
+.env-metrics b{color:var(--jade);margin-left:6px;font:700 18px var(--serif)}
+.env-metrics span+span{border-left:1px solid #d8bd91}
+.env-terms,.env-letter{border-left:3px solid #9a402d;background:#fff5df;padding:10px 14px;font:15px/1.6 var(--small);margin:8px 0}
+.env-letter b{font:700 18px var(--serif);color:#922e20}
+.env-letter p{margin:3px 0}
+.env-terms{background:#ecf0dd;color:#225349;border-color:#225349}
+.env-columns{gap:24px}
+.env-actions{gap:8px}
+.env-action{display:block;width:100%;padding:10px;min-height:60px}
+.env-action b{font:700 16px/1.6 var(--serif);color:var(--jade)}
+.env-warn b{color:#9f3826}
+.env-action:disabled{opacity:1;background:#efe7d6;border:1px dashed #cdb991}
+.env-action:disabled b,.env-action:disabled small{color:#725f49}
+.env-actions+.env-action,.env-match .env-action{margin-top:8px}
+.env-wrap summary{padding:12px 4px;cursor:pointer;color:var(--jade);font-weight:bold;border-bottom:1px solid #ceb689}
+.env-tree{display:flex;flex-direction:column;align-items:center}
+.env-kin{width:100%;position:relative;gap:6px;margin:8px 0}
+.env-tree .env-kin{border-top:1px solid #b19867;padding-top:9px;margin-top:13px}
+.env-tree .env-kin:before{position:absolute;content:"";left:50%;top:-14px;height:14px;border-left:1px solid #b19867}
+.env-person{display:flex;align-items:center;padding:6px;gap:6px;font:700 16px var(--serif)}
+.env-person small{font-size:13px}
+.env-person>:first-child{width:42px;height:42px;flex:0 0 42px}
+button.env-person{color:#1f5e4a;border-color:#599885}
+.env-chronicle{padding:0;list-style:none}
+.env-chronicle li{display:grid;grid-template-columns:148px 1fr;gap:10px;padding:10px 4px;border-bottom:1px dashed #c6af87}
+.env-chronicle time{color:#8d402e}
+@container(max-width:660px){
+.env-cards,.env-columns,.env-chronicle li{grid-template-columns:1fr;gap:8px}
+.env-chronicle li{gap:0}
+.env-hero{padding:14px}
+.env-hero b{font-size:23px;letter-spacing:2px}
+.env-hero small,.env-lead small{font-size:12px}
+.env-lead,.env-nav button,.env-metrics{font-size:14px}
+.env-nav,.env-metrics{gap:4px}
+.env-card{padding:11px;gap:5px 8px;grid-template-columns:42px 1fr auto}
+.env-chop{height:42px;width:42px;line-height:40px;font-size:24px}
+.env-name b,.env-top strong{font-size:17px}
+.env-tags,.env-card small,.env-stat{font-size:13px}
+.env-action{padding:8px}
+.env-action small{font-size:13px}
+.env-metrics b{font-size:16px}
+.env-person{font-size:14px;gap:4px}
+.env-person>:first-child{width:32px;height:32px;flex-basis:32px}
+}
+@container(max-width:340px){
+.env-kin{grid-template-columns:1fr}
+.env-hero b{font-size:20px}
+.env-top strong{font-size:15px}
+.env-seal{font-size:13px;padding:4px 6px}
+.env-name small{font-size:12px}
+.env-lead span{display:none}
+}
+
+.env-hero,.env-nav{scroll-margin-top:12px}
+.popup-event .env-message{display:block;border:1px solid #c8ab73;border-radius:6px;padding:12px 16px;background:linear-gradient(104deg,#fffaecf5 10%,#fffaec9c 65%,#fffaec22),var(--hills) center 72%/cover;box-shadow:inset 0 0 0 3px #fff9ec}
+.popup-event .env-message small{margin:0 0 3px;color:#733427}
+.popup-event .env-message h2{font:700 23px/1.4 var(--serif);color:#154b40}
+@media(max-width:420px){.popup-event .env-message{padding:11px}.popup-event .env-message h2{font-size:20px}}
+
+
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{padding-bottom:max(18px,env(safe-area-inset-bottom))}
 header{padding-top:env(safe-area-inset-top)}
@@ -2123,6 +2208,7 @@ const Ming = (() => {
     if(typeof World!=='undefined')World.init(g);
     if(typeof Sea!=='undefined')Sea.init(g);
     if(typeof Houses!=='undefined')Houses.init(g);
+    if(typeof Diplomacy!=='undefined')Diplomacy.init(g);
     return g;
   }
   // 以谱中父母、婚配的实际连线认亲。再婚后，过去的婚配仍可追溯。
@@ -2279,6 +2365,7 @@ const Ming = (() => {
     if(typeof Sea!=='undefined')Sea.init(g);
     if(typeof World!=='undefined')World.migrate(g);
     if(typeof Houses!=='undefined')Houses.init(g);
+    if(typeof Diplomacy!=='undefined')Diplomacy.init(g);
     if(g.calendar===2)return g;
     Object.assign(g,{calendar:2,unit:isReal(g)?1:90,day:0,dust:0,renown:0,court:null});
     for(const p of g.people){
@@ -2389,6 +2476,7 @@ const Ming = (() => {
     // 家主辞世时，其他在世族人仍要完成玩家为其安排的跨季日程。
     if(!forced||current(g).death!=null)g.focus=id;
     g.transfers++;g.head=id;
+    if(!forced&&typeof Diplomacy!=='undefined')Diplomacy.resume(g);
     log(g,'宗族',q.name+'继任家主','第'+chinese(q.gen)+'代执掌门户，家银、产业与家声悉数承继。');
     return true;
   }
@@ -2608,9 +2696,10 @@ const Ming = (() => {
       unique.add(i);
     }
     const e=g.event;
-    if(g.inbox&&(!e||!byId(g,g.inbox.actor)||!Array.isArray(g.inbox.queue)||g.inbox.queue.length>g.people.length+6||
-      !g.inbox.queue.every(t=>['sea','risk','office','hooks','letter','petition'].includes(t)||typeof t==='string'&&/^gift:\d+$/.test(t)&&byId(g,Number(t.slice(5))))))return false;
+    if(g.inbox&&(!e||!byId(g,g.inbox.actor)||!Array.isArray(g.inbox.queue)||g.inbox.queue.length>g.people.length+7||
+      !g.inbox.queue.every(t=>['sea','risk','office','hooks','letter','petition','diplomacy'].includes(t)||typeof t==='string'&&/^gift:\d+$/.test(t)&&byId(g,Number(t.slice(5))))))return false;
     if(!e)return true;
+    if(e.envoy&&(typeof Diplomacy==='undefined'||!Diplomacy.validEvent(g,e)))return false;
     if(g.end||!byId(g,e.id)||typeof e.title!=='string'||typeof e.story!=='string'||!Array.isArray(e.opts)||e.opts.length<2||e.opts.length>4||e.kind&&!['奇遇','宗族','仕途','大事'].includes(e.kind))return false;
     // 强制抉择必须至少有一项可支付，否则读档后会困在不能关闭的弹窗里。
     if(!e.opts.some(c=>c&&g.money+c.money>=0))return false;
@@ -2859,6 +2948,10 @@ const Ming = (() => {
     while(box.queue.length&&!g.event){
       const type=box.queue.shift();
       if(type.startsWith('gift:'))g.event=keepsake(g,byId(g,Number(type.slice(5))));
+      if(type==='diplomacy'&&typeof Diplomacy!=='undefined'){
+        g.event=Diplomacy.pull(g);
+        if(g.event&&Diplomacy.pending(g))box.queue.unshift(type);
+      }
       if(type==='petition'&&typeof Houses!=='undefined')g.event=Houses.petition(g);
       if(type==='letter'&&typeof Houses!=='undefined')g.event=Houses.letter(g);
       if(type==='sea'&&typeof Sea!=='undefined')g.event=Sea.voyageEvent(g);
@@ -2888,6 +2981,7 @@ const Ming = (() => {
       const truth=ev.opts.find(o=>o.odds===100);
       msg=(c===truth?'断案得当。':'判断有误。')+'真相是'+(truth?.label||'线索所指之人')+' '+msg;
     }
+    if(ok&&ev.envoy)Diplomacy.answer(g,ev,i);
     if(ok&&c.petition!=null&&typeof Houses!=='undefined')Houses.reply(g,p,c.petition);
     if(ok&&c.houseVote!=null&&typeof Houses!=='undefined')Houses.decide(g,c.houseVote);
     if(ok&&c.state){
@@ -2961,6 +3055,7 @@ const Ming = (() => {
       if(nextEv){g.event=nextEv;ensureChoice(g);return true;}
     }
     deliver(g);
+    if(typeof Diplomacy!=='undefined')Diplomacy.resume(g);
     if(g.event)return true;
     if(g.resume&&!isReal(g)){
       const task=g.resume;delete g.resume;
@@ -3128,6 +3223,7 @@ const Ming = (() => {
         if(entering>0)until=Math.min(until,entering);
       }
       if(typeof Sea!=='undefined')until=Sea.nextStop(g,until);
+      if(typeof Diplomacy!=='undefined')until=Diplomacy.nextStop(g,until);
       const trading=birthday(p)+16*360-stamp(g);
       if(trading>0)until=Math.min(until,trading);
       const ledger=balance(g),fisc=budget(g);
@@ -3167,6 +3263,7 @@ const Ming = (() => {
         if(typeof World!=='undefined')World.afterSeason(g);
       }
       if(typeof Sea!=='undefined')Sea.arrive(g);
+      if(typeof Diplomacy!=='undefined')Diplomacy.settle(g);
       settle(g);
       if(!g.end&&win&&!g.endless)g.end=win;
       if(seasonEnd&&typeof Legacy!=='undefined')Legacy.afterTurn(g);
@@ -3178,6 +3275,7 @@ const Ming = (() => {
         if(seasonEnd&&typeof SpecialEvents!=='undefined')queue.push('hooks');
         if(g.housebook?.pledge&&!g.housebook.pledge.reply&&g.t>=g.housebook.pledge.due)queue.push('letter');
         if(seasonEnd&&typeof Houses!=='undefined')queue.push('petition');
+        if(typeof Diplomacy!=='undefined'&&Diplomacy.pending(g))queue.push('diplomacy');
         if(queue.length){
           g.inbox={actor:p.id,queue};
           deliver(g);
@@ -3214,6 +3312,7 @@ const Ming = (() => {
   }
   function autoChoice(g){
     const options=g.event.opts;
+    if(g.event.envoy)return Diplomacy.auto(g);
     const p=byId(g,g.event.id);
     const scores=options.map(c=>{
       if(c.money+g.money<0)return -Infinity;
@@ -3260,6 +3359,7 @@ const Ming = (() => {
       }
     }
     if(next && (age(g,h)>=55 || mode==='family' || (g.endless&&Math.max(...h.rank)===6))) succession(g,next.id);
+    if(g.event&&!autoEvent(g))return false;
     g.focus=g.head;
     const p=current(g),a=age(g,p), q=spouse(g,p);
     const r=mode==='military'?1:mode==='civil'?0:g.route;
@@ -3301,7 +3401,7 @@ const Ming = (() => {
     offices,businesses,passive,keys,chinese,date,log,byId,alive,current,age,spouse,children,
     title,income,create,price,yieldOf,balance,deal,succession,proposal,familyPlan,nextRank,plan,advance,resolve,bot,sign,
     traditions,pendingOffice,openOffice,eventExtra,support,validExtras,units,stamp,cash,stat,round,estimate,
-    relation,spouses,successors,ruler,royal,budget,edicts,decree,migrate,validCalendar,familyStatus};
+    wed,relation,spouses,successors,ruler,royal,budget,edicts,decree,migrate,validCalendar,familyStatus};
 })();
 if(typeof module!=='undefined')module.exports=Ming;
 
@@ -3916,10 +4016,25 @@ globalThis.World = (Ming => {
       }
       if(b.ascended&&rv.status==='puppet')rv.puppetName=rv.headName=b.name;
     }
+    if(typeof Diplomacy!=='undefined'&&g.diplomacy)Diplomacy.sync(g);
+  }
+  // 所有省镇共用同一分配规则。先用空余份额，必要时才挤占另一方。
+  function share(reg,side,delta,peace=false){
+    const other=side==='player'?'rivalCtrl':'player',prev=reg[side];
+    reg[side]=clamp(prev+delta,0,peace?100-reg[other]:100);
+    reg[other]=clamp(reg[other],0,100-reg[side]);
+    return reg[side]-prev;
+  }
+  const protectedZone=(g,reg,closing=false)=>!!reg.rivalId&&typeof Diplomacy!=='undefined'&&Diplomacy.truce(g,reg.rivalId,closing);
+  function shift(g,reg,delta){
+    return share(reg,'player',delta,protectedZone(g,reg));
   }
   function migrate(g){
     const w=init(g);
     rebalanceGarrisons(g);
+    const fixed=w.regions.filter(r=>r.player+r.rivalCtrl>100);
+    for(const reg of fixed)share(reg,'player',0);
+    if(fixed.length)log(g,'家业','重核省镇份额',fixed.map(r=>regionName(r.id)).join('、')+'的重叠份额已扣除，本族原有影响不变。');
     const linked=new Set();
     for(const rv of w.rivals){
       for(const L of rv.ladies)if(L.pregnant){
@@ -3953,21 +4068,18 @@ globalThis.World = (Ming => {
     for(const reg of w.regions){
       if(reg.garrison>0){
         const push=Math.min(4,Math.max(1,Math.floor(reg.garrison/45)));
-        reg.player=clamp(reg.player+push,0,100);
-        if(reg.rivalCtrl>0)reg.rivalCtrl=clamp(reg.rivalCtrl-Math.ceil(push/2),0,100);
+        share(reg,'player',push,protectedZone(g,reg,true));
       }
-      if(reg.rivalId){
+      if(typeof Diplomacy==='undefined'&&reg.rivalId){
         const rv=rivalOf(g,reg.rivalId);
-        if(rv&&rv.status==='active'&&reg.rivalCtrl<70&&reg.garrison<50&&random(g,1,100)<=28){
-          reg.rivalCtrl=clamp(reg.rivalCtrl+2,0,100);
-          if(reg.player+reg.rivalCtrl>100)reg.player=Math.max(0,100-reg.rivalCtrl);
-        }
+        if(rv&&rv.status==='active'&&reg.rivalCtrl<70&&reg.garrison<50&&random(g,1,100)<=28)share(reg,'rivalCtrl',2);
       }
     }
     for(const rv of w.rivals){
       for(const L of rv.ladies){
+        if(L.death!=null||L.personId)continue;
         if(g.t%4===0)L.age++;
-        if(L.age>=78&&!L.pregnant){
+        if(L.age>=78&&!L.pregnant&&typeof Diplomacy==='undefined'){
           const seq=(L.seq||0)+1;
           Object.assign(L,{id:L.id.split('-')[0]+'-'+seq,seq,age:23,role:L.sex?'族女':'族子',
             name:rv.surname+pick(g,bastardGiven[L.sex]),face:random(g,0,8),
@@ -4001,8 +4113,8 @@ globalThis.World = (Ming => {
             for(const i of [0,1,5])Ming.addStat(b,i,2);
           }
         }
-        if(b.death!=null&&(b.ascended||b.regency)&&rv.status!=='annexed'){
-          b.ascended=false;b.regency=false;
+        if(b.death!=null&&(b.ascended||b.regency||b.independent)&&rv.status!=='annexed'){
+          b.ascended=false;b.regency=false;b.independent=false;
           rv.status='active';rv.tribute=0;rv.puppetName='';rv.headName=rv.heirName;
           log(g,'宗族',b.name+'辞世',rv.title+'另立家主，贡银中止。');
         }
@@ -4011,6 +4123,7 @@ globalThis.World = (Ming => {
       if(rv.status==='puppet'&&g.t%4===0&&random(g,1,100)<=40)g.fame+=1;
     }
     syncKin(g);
+    if(typeof Diplomacy!=='undefined')Diplomacy.afterSeason(g);
     const ctrl=controlledRegions(g);
     if(ctrl.length>=2&&g.t%4===0)g.fame+=Math.min(3,Math.floor(ctrl.length/2));
   }
@@ -4074,9 +4187,7 @@ globalThis.World = (Ming => {
       const reg=regionOf(g,payload.regionId);
       if(reg){
         const old=reg.player;
-        reg.player=clamp(reg.player+payload.regionDelta,0,100);
-        if(payload.regionDelta>0&&reg.rivalCtrl>0)reg.rivalCtrl=clamp(reg.rivalCtrl-Math.floor(payload.regionDelta*0.6),0,100);
-        if(reg.player+reg.rivalCtrl>100)reg.rivalCtrl=Math.max(0,100-reg.player);
+        shift(g,reg,payload.regionDelta);
         parts.push(regionName(reg.id)+'势力 '+sign(reg.player-old)+'%');
       }
     }
@@ -4090,7 +4201,7 @@ globalThis.World = (Ming => {
     if(payload.allLadiesAffection){
       let hit=0;
       for(const rv of w.rivals)if(rv.status==='active')for(const L of rv.ladies){
-        if(!L.seduced&&L.sex===1){
+        if(availableTarget(rv,L)&&!L.seduced&&L.sex===1){
           L.affection=clamp(L.affection+payload.allLadiesAffection,0,100);
           if(L.affection>=100){L.seduced=true;L.loverId=p.id;}
           hit++;
@@ -4099,11 +4210,11 @@ globalThis.World = (Ming => {
       if(hit)parts.push('敌族女眷倾心度 '+sign(payload.allLadiesAffection));
     }
     if(payload.rivalHit){
-      const rv=w.rivals.filter(r=>r.status==='active').sort((a,b)=>b.heirStrength-a.heirStrength)[0];
+      const rv=w.rivals.filter(r=>r.status==='active'&&(typeof Diplomacy==='undefined'||!Diplomacy.truce(g,r.id))).sort((a,b)=>b.heirStrength-a.heirStrength)[0];
       if(rv){
         rv.heirStrength=clamp(rv.heirStrength-24,0,100);
         const reg=regionOf(g,rv.region);
-        if(reg)reg.rivalCtrl=clamp(reg.rivalCtrl-14,0,100);
+        if(reg&&!protectedZone(g,reg))share(reg,'rivalCtrl',-14);
         parts.push('重创'+rv.title+'嫡嗣稳固度 -24');
       }
     }
@@ -4225,6 +4336,7 @@ globalThis.World = (Ming => {
     if(g.end||g.event)return '请先处理当前事件。';
     const w=init(g),reg=regionOf(g,regionId),def=regionDef(regionId);
     if(!reg||!def)return '未找到该省镇。';
+    if(protectedZone(g,reg))return '两家有约，暂不争地。可在世家往来查看期限。';
     if(reg.actAt===g.t)return def.prov+'·'+def.name+'本季已开展过经略行动。';
     if(reg.player>=100)return def.prov+'已完全归属本族掌控。';
     const p=Ming.current(g);
@@ -4235,11 +4347,10 @@ globalThis.World = (Ming => {
       const cost=28;
       if(g.money<cost)return '军费不足，需 '+cost+' 两。';
       g.money-=cost;reg.actAt=g.t;
-      const gain=clamp(14+Math.floor(freeSoldiers(g)/45)+Math.floor(w.training/14)+Math.floor(p.s[1]/25)+(insider?6:0),14,32);
+      let gain=clamp(14+Math.floor(freeSoldiers(g)/45)+Math.floor(w.training/14)+Math.floor(p.s[1]/25)+(insider?6:0),14,32);
       const wasCtrl=reg.player>=50;
-      reg.player=clamp(reg.player+gain,0,100);
-      if(reg.rivalCtrl>0)reg.rivalCtrl=clamp(reg.rivalCtrl-Math.round(gain*0.85),0,100);
-      if(reg.player+reg.rivalCtrl>100)reg.rivalCtrl=Math.max(0,100-reg.player);
+      gain=shift(g,reg,gain);
+      if(rv&&typeof Diplomacy!=='undefined')Diplomacy.contest(g,rv,true);
       const addRisk=g.court?0:5;
       w.risk=clamp(w.risk+addRisk,0,100);
       if(rv&&rv.status==='active')rv.hostility=clamp(rv.hostility+10,0,100);
@@ -4254,11 +4365,10 @@ globalThis.World = (Ming => {
     const cost=32+Math.floor(reg.player*0.35);
     if(g.money<cost)return '家银不足，商脉经略需 '+cost+' 两。';
     g.money-=cost;reg.actAt=g.t;
-    const gain=clamp(10+Math.floor((p.s[0]+p.s[5])/28)+(insider?6:0),10,24);
+    let gain=clamp(10+Math.floor((p.s[0]+p.s[5])/28)+(insider?6:0),10,24);
     const wasCtrl=reg.player>=50;
-    reg.player=clamp(reg.player+gain,0,100);
-    if(reg.rivalCtrl>0)reg.rivalCtrl=clamp(reg.rivalCtrl-Math.floor(gain*0.6),0,100);
-    if(reg.player+reg.rivalCtrl>100)reg.rivalCtrl=Math.max(0,100-reg.player);
+    gain=shift(g,reg,gain);
+    if(rv&&typeof Diplomacy!=='undefined')Diplomacy.contest(g,rv,false);
     if(!wasCtrl&&reg.player>=50){
       g.fame+=6;
       log(g,'家业','掌控'+def.prov,p.name+'广布人脉商行，'+g.house+'氏正式掌控'+def.prov+'·'+def.name+'（'+reg.player+'%）！家声 +6，每季增收 '+def.income+' 两。');
@@ -4279,6 +4389,9 @@ globalThis.World = (Ming => {
     return adults.find(p=>p.id===g.head)||adults[0];
   }
 
+  function availableTarget(rv,L){
+    return L.death==null&&!L.personId&&L.id!==rv.headKey;
+  }
   function seduceOdds(g,rv,L,agent){
     if(!agent)return 0;
     const beauty=[0,6,14,22][geneTier(agent,'beauty')];
@@ -4291,6 +4404,7 @@ globalThis.World = (Ming => {
     const w=init(g),rv=rivalOf(g,rivalId);
     if(!rv||rv.status!=='active')return '该敌族已无需勾引。';
     const L=rv.ladies.find(x=>x.id===ladyId);
+    if(!L||!availableTarget(rv,L))return '此人已不能往来。';
     if(!L||L.age<18)return '未找到成年目标人物。';
     if(L.seduced)return L.name+'早已暗中归心。';
     if(L.seduceAt===g.t)return '本季已密会过'+L.name+'，切忌操之过急以免露馅。';
@@ -4325,6 +4439,7 @@ globalThis.World = (Ming => {
     const w=init(g),rv=rivalOf(g,rivalId);
     if(!rv||rv.status!=='active')return '该族已归附。';
     const L=rv.ladies.find(x=>x.id===ladyId);
+    if(!L||!availableTarget(rv,L))return '此人已不能往来。';
     if(!L||!L.seduced)return '需先将对方勾引到手（倾心度满 100）。';
     if(L.pregnant)return '对方已有身孕，预计 '+(L.pregnant.dueT-g.t)+' 季后暗中诞子。';
     if(rv.bastards.length>=2)return rv.title+'府中已有两位暗脉私生子，不宜再冒险。';
@@ -4386,6 +4501,7 @@ globalThis.World = (Ming => {
     if(g.end||g.event)return '请先处理当前事件。';
     const w=init(g),rv=rivalOf(g,rivalId);
     if(!rv||rv.status!=='active')return '该族早已在掌控之中。';
+    if(protectedZone(g,regionOf(g,rv.region)))return '两家有约，请先前往世家往来解约。';
     const b=rv.bastards.find(x=>x.id===bastardId);
     if(!b||b.ascended||b.death!=null)return '未找到可推上位的私生子。';
     if(rv.bastards.some(q=>q!==b&&q.regency))return '府中已有摄政继承人。';
@@ -4402,7 +4518,7 @@ globalThis.World = (Ming => {
     if(useArmy&&!g.court)w.risk=clamp(w.risk+10,0,100);
     if(random(g,1,100)<=odds){
       if(!grown(g,b)){
-        b.regency=true;rv.headName='族老摄政';rv.tribute=0;
+        b.regency=true;rv.headName='族老摄政';rv.tribute=0;syncKin(g);
         log(g,'宗族',b.name+'受拥立','未满十八，由族老摄政，成年前无贡银。');
         return '拥立成功，族老摄政至十八岁，暂不进贡。';
       }
@@ -4419,9 +4535,9 @@ globalThis.World = (Ming => {
   function install(g,rv,b){
     b.regency=false;b.ascended=true;
     rv.status='puppet';rv.headName=rv.puppetName=b.name;
-    rv.hostility=0;rv.tribute=26+Math.round(rv.power*.35);
+    rv.hostility=0;rv.tribute=26+Math.round(rv.power*.35);syncKin(g);
     const reg=regionOf(g,rv.region);
-    if(reg){reg.player=Math.max(reg.player,72);reg.rivalCtrl=Math.min(reg.rivalCtrl,18);}
+    if(reg)share(reg,'player',Math.max(0,72-reg.player));
     g.fame+=16;
     log(g,'宗族',b.name+'亲政',rv.title+'归附，每季贡银 '+rv.tribute+' 两，家声 +16。');
     return b.name+'亲政，每季贡银 '+rv.tribute+' 两。';
@@ -4429,7 +4545,7 @@ globalThis.World = (Ming => {
   function releaseRegent(g,id,kid){
     const rv=rivalOf(g,id),b=rv?.bastards.find(q=>q.id===kid);
     if(g.event||g.end||!b?.regency||!grown(g,b))return '尚未成年。';
-    b.regency=false;b.independent=true;rv.status='independent';rv.headName=b.name;g.fame+=20;
+    b.regency=false;b.independent=true;rv.status='independent';rv.headName=b.name;g.fame+=20;syncKin(g);
     log(g,'宗族',b.name+'自立门户','两家平等往来，不收贡银，家声 +20。');
     return '尊其自立，家声 +20。';
   }
@@ -4476,7 +4592,7 @@ globalThis.World = (Ming => {
     g.fame+=12;
     rv.status='annexed';rv.tribute=0;
     const reg=regionOf(g,rv.region);
-    if(reg){reg.player=100;reg.rivalCtrl=0;}
+    if(reg)share(reg,'player',100);
     log(g,'家业','吞并'+rv.title,'在暗脉家主'+rv.puppetName+'配合下，彻底并吞'+rv.title+'田产商号，净得家银 '+(windfall-cost)+' 两，家声 +12，'+regionName(rv.region)+'全境归心！');
     return '已彻底吞并'+rv.title+'！净获 '+(windfall-cost)+' 两，家声 +12！';
   }
@@ -4782,7 +4898,7 @@ globalThis.World = (Ming => {
       <div><span>掌控省镇</span><b>${ctrlCount} / ${REGIONS.length} 省镇</b><small>每季地盘贡银 +${income(g)} 两</small></div>
       <div><span>家族私兵</span><b>${w.soldiers} / ${cap} 人</b><small>机动 ${free} · 护航 ${escorts(g)} · 操练 ${w.training} · 军饷 −${upkeep(g)} 两/季</small></div>
       <div class="wm-risk-${risk.cls}"><span>朝廷风险度</span><b>${w.risk} / 100 · ${risk.label}</b><small>${g.court?'皇室禁军无猜忌':'每季变化 '+sign(rd)+' · 容忍 '+safe+' 人'}</small></div>
-      <div><span>大明声势</span><b>${puppets(g).length} 傀儡 / ${w.rivals.filter(r=>r.status==='annexed').length} 吞并</b><small>${btn('clanSub:intrigue','前往「族谱·世家暗谋」 →','plainLink wm-jump-link')}</small></div>
+      <div><span>大明声势</span><b>${puppets(g).length} 傀儡 / ${w.rivals.filter(r=>r.status==='annexed').length} 吞并</b><small>${btn('clanSub:intrigue','前往「族谱·世家往来」 →','plainLink wm-jump-link')}</small></div>
     </div>`;
 
     const regionCard=`<section class="wm-card wm-region-box${v.drawer?' wm-drawer':''}">
@@ -4800,10 +4916,11 @@ globalThis.World = (Ming => {
         <div><span>${g.house}氏影响力 <b>${reg.player}%</b></span><i class="wm-bar"><b style="width:${reg.player}%;background:#215d55"></b></i></div>
         ${rv?`<div><span>${rv.title}影响力 <b>${reg.rivalCtrl}%</b></span><i class="wm-bar"><b style="width:${reg.rivalCtrl}%;background:${rv.color}"></b></i></div>`:''}
       </div>
+      <p class="wm-perk">未归属 ${100-reg.player-reg.rivalCtrl}%${protectedZone(g,reg)?' · 两家有约，暂不争地。':''}</p>
       <p class="wm-perk"><b>掌控收益${isCtrl?'':'（还差 '+(50-reg.player)+'%）'}</b>：每季地盘进账 +${def.income} 两 · ${def.bonusText}${isCtrl?' <strong class="wm-active-tag">已生效</strong>':'（未掌控）'}</p>
       <div class="wm-actions">
-        ${btn('world:expand:'+reg.id,'商脉经略（'+expandCost+'两）','solid',reg.actAt===g.t||reg.player>=100||g.money<expandCost?'disabled':'')}
-        ${btn('world:force:'+reg.id,'私兵震慑（28两 · 风险+5）','redBtn',reg.actAt===g.t||reg.player>=100||freeSoldiers(g)<50||g.money<28?'disabled':'')}
+        ${btn('world:expand:'+reg.id,'商脉经略（'+expandCost+'两）','solid',protectedZone(g,reg)||reg.actAt===g.t||reg.player>=100||g.money<expandCost?'disabled':'')}
+        ${btn('world:force:'+reg.id,'私兵震慑（28两 · 风险+5）','redBtn',protectedZone(g,reg)||reg.actAt===g.t||reg.player>=100||freeSoldiers(g)<50||g.money<28?'disabled':'')}
       </div>
       <div class="wm-garrison">
         <span>当地驻防私兵：<b>${reg.garrison} 人</b>（机动可用 ${free} 人，驻兵每季自动稳固势力）</span>
@@ -4870,7 +4987,7 @@ globalThis.World = (Ming => {
           <span>盘踞省镇：<b>${regDef.prov} · ${regDef.name}</b></span>
         </div>`;
 
-    const targets=rv.ladies.slice().sort((a,b)=>{
+    const targets=rv.ladies.filter(L=>availableTarget(rv,L)).sort((a,b)=>{
       if(!agent)return 0;
       return (a.sex!==agent.sex?0:1)-(b.sex!==agent.sex?0:1);
     });
@@ -4972,7 +5089,7 @@ globalThis.World = (Ming => {
   }
 
   return {REGIONS,regionName,init,maxSoldiers,safeSoldiers,freeSoldiers,upkeep,income,regionBonus,officeBonus,riskDelta,riskStage,
-    migrate,expecting,syncKin,rebalanceGarrisons,alerts,mapAlerts,intrigueAlerts,afterSeason,riskEvent,applyEvent,mapPanel,intriguePanel,handle,controlledRegions,puppets,cameraState};
+    share,station,migrate,expecting,syncKin,rebalanceGarrisons,alerts,mapAlerts,intrigueAlerts,afterSeason,riskEvent,applyEvent,mapPanel,intriguePanel,handle,controlledRegions,puppets,cameraState};
 })(typeof module!=='undefined'?require('./engine.js'):Ming);
 if(typeof module!=='undefined')module.exports=globalThis.World;
 
@@ -5115,6 +5232,7 @@ globalThis.Sea = (Ming => {
       startDay:Ming.stamp(g),dueDay:Ming.stamp(g)+rDef.turns*90,cost:est.cost,
       expected:est.profit,safeOdds:est.safeOdds,eventDone:false
     });
+    if(typeof Diplomacy!=='undefined')Diplomacy.sail(g,s.voyages.at(-1));
     log(g,'家业','扬帆出海 · '+rDef.name,ship.name+'满载'+cDef.name+'（本银 '+est.cost+' 两'+(guard?'，私兵 '+guard+' 人护航':'')+'）启程前往'+rDef.name+'，预计 '+rDef.turns+' 季返港。'+(est.riskAdd?'海禁风险 +'+est.riskAdd+'。':''));
     return ship.name+'已启航前往'+rDef.name+'！'+(est.riskAdd?'（海禁风险 +'+est.riskAdd+'）':'');
   }
@@ -5142,11 +5260,12 @@ globalThis.Sea = (Ming => {
     s.voyages=s.voyages.filter(v=>now<v.dueDay);
     for(const v of done){
       const ship=s.ships.find(x=>x.id===v.shipId),r=routeDef(v.route);
-      const ok=random(g,1,100)<=v.safeOdds;
+      const ok=random(g,1,100)<=Math.min(99,v.safeOdds+(v.convoy?6:0));
       // 失事残货按投入货本折价，不能按远洋售价获利。困难、现实追加修缮费。
       const salvage=g.difficulty==='easy'?.85:.45;
       const repair=!ok&&['hard','real'].includes(g.difficulty)?Math.round(shipDef(v.shipType).cost*.15):0;
-      const gain=Math.round(ok?v.expected*random(g,92,118)/100:v.cost*salvage);
+      let gain=Math.round(ok?v.expected*random(g,92,118)/100:v.cost*salvage);
+      if(v.convoy&&typeof Diplomacy!=='undefined')gain+=Diplomacy.dock(g,v,ok,gain);
       const rep=ok?(r.turns>=2?5:3):0,net=gain-v.cost-repair;
       g.money+=gain-repair;g.fame+=rep;
       if(ship)ship.trips++;
@@ -5234,7 +5353,7 @@ globalThis.Sea = (Ming => {
         </div>
         ${est?`<div class="sea-summary">
           <div><span><b>${routeDef(v.route).name}</b>：${routeDef(v.route).desc}</span>
-          <small>货本 <b>${est.cost} 两</b> · 预计返港 ${returnDate(g,Ming.stamp(g)+routeDef(v.route).turns*90)} · 预计返银 <b>${est.profit} 两</b> · 平安率 <b>${est.safeOdds}%</b>${est.riskAdd?' · 海禁风险 <b>+'+est.riskAdd+'</b>':' · 合法无风险'}${est.ctrlPort?' · 已控母港收益+20%':''}</small></div>
+          <small>货本 <b>${est.cost} 两</b> · 预计返港 ${returnDate(g,Ming.stamp(g)+routeDef(v.route).turns*90)} · 预计返银 <b>${est.profit+(g.diplomacy?.cover?16:0)} 两</b> · 平安率 <b>${g.diplomacy?.cover?Math.min(99,est.safeOdds+6):est.safeOdds}%</b>${g.diplomacy?.cover?' · 联船分险，遇险补半数货损':''}${est.riskAdd?' · 海禁风险 <b>+'+est.riskAdd+'</b>':' · 合法无风险'}${est.ctrlPort?' · 已控母港收益+20%':''}</small></div>
           ${btn('sea:go:'+selShip.id,'扬帆出海（'+est.cost+'两）','redBtn',g.money<est.cost?'disabled':'')}
         </div>`:'<p class="muted">当前船队均在海上航行，请推进季度等待回港结算。</p>'}
       </div>`:`<div class="hint">${icon('world')}<span>尚未拥有海船。先在下方船厂造一艘江南沙船或福船，即可满载丝茶瓷器下西洋，并在「舆图 → 海贸商路」中实时查看船队航迹！</span></div>`;
@@ -5242,7 +5361,7 @@ globalThis.Sea = (Ming => {
     const activeSection=s.voyages.length?`<h3 class="divider">在航船队（到期当日返港）</h3>
       <div class="sea-voyages">${s.voyages.map(vo=>{
         const r=routeDef(vo.route),c=cargoDef(vo.cargo);
-        return `<div class="sea-v-row"><div><strong>${vo.shipName} → ${r.name}</strong><small>载货：${c.name}${vo.escort?' · 私兵护航 '+vo.escort+' 人':''}${vo.officer?' · 主将 '+byId(g,vo.officer).name:''} · 预计返银 ${vo.expected} 两 · 平安率 ${vo.safeOdds}%</small></div><span class="wm-pill is-mine">${returnDate(g,vo.dueDay)} · 余 ${vo.dueDay-Ming.stamp(g)} 天</span></div>`;
+        return `<div class="sea-v-row"><div><strong>${vo.shipName} → ${r.name}</strong><small>载货：${c.name}${vo.escort?' · 私兵护航 '+vo.escort+' 人':''}${vo.officer?' · 主将 '+byId(g,vo.officer).name:''} · 预计返银 ${vo.expected+(vo.convoy?16:0)} 两 · 平安率 ${vo.convoy?Math.min(99,vo.safeOdds+6):vo.safeOdds}%${vo.convoy?' · 联船分险':''}</small></div><span class="wm-pill is-mine">${returnDate(g,vo.dueDay)} · 余 ${vo.dueDay-Ming.stamp(g)} 天</span></div>`;
       }).join('')}</div>`:'';
 
     const receipts=`<details class="voyage-book" ${s.ledger.length?'open':''}><summary>海贸账簿 · 最近八航</summary>
@@ -6508,6 +6627,7 @@ globalThis.Houses=(M=>{
       <section class="house-letter"><div class="house-title"><b>闽地粮约 · 隔代家书</b><i>${c?.reply?'阅':c?'契':'约'}</i></div><p>${pledgeStory(g)}</p>
         ${!c&&r?button('sign',r.terms?'签下粮约 · 房银 20 两':'经营满一季可签约','','solid',!r.terms||!p||r.capital<20):''}
       </section>
+      ${i===0&&typeof Embassy!=='undefined'?btn('env:detail:r1','春茶来信 · '+Embassy.tea(g)+' ›','house-link'):''}
       <small>各房跟随创房人一支记录。管事故去优先由合适的成年子女接任，缺人时可跨支任命。现实模式始终由你授印。房银与公账分开，破产前需亲自调回。</small>
     </div>`;
   }
@@ -6516,6 +6636,652 @@ globalThis.Houses=(M=>{
     families,post,remote,seal,traits,interests,defs,note,roster,panel,pledgeStory};
 })(typeof module!=='undefined'?require('./engine.js'):Ming);
 if(typeof module!=='undefined')module.exports=globalThis.Houses;
+
+/* 大明世家 · 世家风云。双边契书以绝对日计时，意图只在季末生成。 */
+globalThis.Diplomacy=(M=>{
+  'use strict';
+
+  const {byId,age,stamp,clamp,choice,log,addStat}=M;
+  const ids=['r1','r2','r3','r4','r5'];
+  const defs={
+    r1:['丝织','春绸销往两京，重商路也重交期。','绸庄争单','绸价看涨，愿合售。',690,55,96],
+    r2:['票号','票号遍布九边，肯放贷也会追债。','票号拆借','库银充盈，正寻借主。',900,68,70],
+    r3:['书院','雅集论经，常邀各府子弟切磋。','书院邀讲','学馆新开，正在延师。',510,90,56],
+    r4:['边军','镇守关隘，凭军功换取守备。','边镇演武','边烽未息，欲邀联防。',610,77,220],
+    r5:['海贸','熟悉风信与水道，愿与商船共担风浪。','联船护航','南风将至，盼结船队。',780,59,125]
+  };
+  const house=(g,id)=>g.world.rivals.find(r=>r.id===id);
+  const region=(g,r)=>g.world.regions.find(q=>q.id===r.region);
+  const key=(a,b)=>[a,b].sort().join('_');
+  const bond=(g,a,b='home')=>g.diplomacy.links[key(a,b)];
+  // 季末先结清刚刚过去的守约期。当天回到界面时，新一季已可自由行动。
+  const truce=(g,id,closing=false)=>!!g.diplomacy&&Math.max(bond(g,id).ally,bond(g,id).peace)>stamp(g)-Number(closing&&g.t>0);
+  const active=r=>!!r&&['active','independent'].includes(r.status)&&!r.bastards.some(b=>b.regency&&b.death==null)&&
+    !!member(r,r.headKey)&&member(r,r.headKey).death==null;
+  const head=g=>byId(g,g.head);
+  const member=(r,id)=>r.ladies.find(l=>l.id===id)||r.bastards.find(b=>b.id===id);
+  const cap=(list,item,n)=>{list.unshift(item);if(list.length>n)list.length=n;};
+  const news=(g,line)=>cap(g.diplomacy.news,{day:stamp(g),line},32);
+  function update(g,a,text,aff=0,credit=0,b='home'){
+    const z=bond(g,a,b),old=z.affinity,rep=z.credit;
+    z.affinity=clamp(old+aff,-100,100);z.credit=clamp(rep+credit);
+    const line=text+(old!==z.affinity?' · 好感 '+M.sign(z.affinity-old):'')+(rep!==z.credit?' · 信誉 '+M.sign(z.credit-rep):'');
+    cap(z.history,{day:stamp(g),line},8);
+    news(g,line);
+    if(b==='home')log(g,'宗族',house(g,a).title+' · 往来',line);
+  }
+  function createRelative(r,sex,years,name,parent){
+    const n=++r.serial,letters=['景','怀','云','怀','知','元','之','令','守','绍'];
+    const endings=sex?'月棠柔雪竹宁霜蕙瑛兰':'行远章言清山修文亭衡';
+    const l={id:r.id+'_n'+n,sex,name:name||r.surname+letters[Math.floor(n/10)%10]+endings[n%10],
+      role:sex?'族女':'族子',age:years,face:(n*3+r.power)%9,s:[53,41,80,72,75,64],
+      genes:[{id:['fortune','fortune','genius','martial','vital'][ids.indexOf(r.id)],tier:1,chain:1}],
+      affection:0,seduced:false,seduceAt:-1,loverId:0,pregnant:null,eligible:!!parent,parentKey:parent||''};
+    r.ladies.push(l);
+    return l;
+  }
+  function init(g){
+    if(!g.world||g.diplomacy)return;
+    const d=g.diplomacy={version:1,links:{},news:[],queue:[],seed:(g.seed^0x591c384b)>>>0,last:g.t,
+      invited:-1,next:g.t+4,tea:null,loan:null,cover:false};
+    const all=['home',...ids];
+    for(const [i,a] of all.entries())for(const b of all.slice(i+1))
+      d.links[key(a,b)]={affinity:0,credit:60,visit:-1,task:-1,ally:0,peace:0,aided:false,trade:0,history:[]};
+    for(const r of g.world.rivals){
+      const [,,,intent,cash,fame,troops]=defs[r.id];
+      Object.assign(r,{intent,cash,fame,troops,serial:0});
+      const lord=r.ladies.find(l=>l.name===r.heirName&&l.sex===0);
+      const ruler=r.bastards.find(b=>b.death==null&&(b.regency||b.ascended||b.independent));
+      const leader=ruler||createRelative(r,0,Math.min(75,Math.max(49,(lord?.age||23)+24)),r.headName===r.heirName?null:r.headName);
+      r.headKey=leader.id;
+      const heir=lord||createRelative(r,0,24,r.heirName,r.headKey);
+      heir.eligible=true;heir.parentKey=!ruler&&leader.age-heir.age>=18?r.headKey:'';r.heirKey=heir.id;
+      const daughter=createRelative(r,1,20,r.surname+['锦书','玉筠','静姝','怀瑾','南音'][ids.indexOf(r.id)],r.headKey);
+      if(ruler)daughter.parentKey='';
+    }
+    sync(g);
+  }
+  function sync(g){
+    // 入谱后只按 personId 回查，不再给另一份人物副本推进年龄。
+    for(const r of g.world.rivals){
+      for(const l of r.ladies)if(l.personId){
+        const p=byId(g,l.personId);
+        l.name=p.name;l.age=age(g,p);l.face=p.face;l.death=p.death;
+      }
+      for(const b of r.bastards){
+        const l=member(r,b.otherId);
+        if(l)b.otherName=l.name;
+      }
+      if(r.status==='annexed')continue;
+      const ruler=r.bastards.find(b=>b.death==null&&(b.regency||b.ascended||b.independent));
+      if(ruler){
+        r.headKey=ruler.id;r.headName=ruler.regency?'族老摄政':ruler.name;
+      }else{
+        let leader=r.ladies.find(l=>l.id===r.headKey&&l.death==null&&!l.personId);
+        if(!leader){
+          leader=r.ladies.find(l=>l.id===r.heirKey&&l.death==null&&!l.personId)||createRelative(r,0,34);
+          leader.eligible=false;
+          r.headKey=leader.id;
+          news(g,r.title+'改立'+leader.name+'掌家，旧契照行。');
+        }
+        r.headName=leader.name;
+      }
+      for(const sex of [0,1]){
+        let l=r.ladies.find(l=>l.sex===sex&&l.eligible&&!l.personId&&l.death==null&&l.age<50);
+        if(!l){
+          // 无合适嫡嗣时由旁系递补，不把成年的堂亲记作少年家主的子女。
+          l=createRelative(r,sex,20+sex);
+          l.eligible=true;
+        }
+        if(!sex){r.heirKey=l.id;r.heirName=l.name;}
+      }
+    }
+  }
+  function kin(g,p,r){
+    // 只沿血亲与归宗父母向上查。配偶的姻亲关系不会错误传给兄弟姐妹。
+    const seen=new Set(),stack=[p];
+    while(stack.length){
+      const q=stack.pop();
+      if(!q||seen.has(q.id))continue;
+      seen.add(q.id);
+      if(q.origin?.rival===r.id||r.bastards.some(b=>b.personId===q.id||b.id===q.foreignKin?.key))return true;
+      stack.push(...q.parents.map(id=>byId(g,id)));
+    }
+    return false;
+  }
+  function refusal(g,r,p,l){
+    if(!active(r))return '对方暂不能议亲';
+    if(l&&M.alive(g).some(q=>q.name===l.name))return '与族人重名，请先更名再议亲';
+    if(!p||!p.kin||!l||!r.ladies.includes(l)||!l.eligible||l.personId||l.id===r.headKey)return '已入谱或身份不合';
+    if(p.death!=null||l.death!=null||age(g,p)<18||l.age<18||p.sex===l.sex)return '须双方在世、成年且异性';
+    if(M.spouse(g,p)||l.seduced||l.pregnant||g.expect.some(e=>e.parents.includes(p.id))||World.expecting(g,p))return '已有婚配、私约或正在待产';
+    if(p.familyAt>stamp(g))return '尚在守丧或休养';
+    if(Houses.remote(g,p))return '随船在外，尚未归来';
+    if(kin(g,p,r))return '两家有直系或同宗血缘，避亲不婚';
+    if(bond(g,r.id).affinity<30)return '两家好感未满 30';
+    if(bond(g,r.id).wedding===g.t)return '两府本季已结亲，来季再议';
+    const m=p.mind;
+    if(m.trust<40)return p.name+'信任不足 40，想先谈谈';
+    if(p.s[2]<35||p.s[3]<30||m.wish===5&&m.trust<60)return p.name+'想先休养身心';
+    if(m.kind===0&&m.wish===0&&m.trust<55)return p.name+'一心向学，暂不愿议亲';
+    if(Math.abs(age(g,p)-l.age)>22)return l.name+'顾虑年岁相差过大';
+    if(bond(g,r.id).credit<40)return l.name+'担心本家失信';
+    return '';
+  }
+  function marry(g,r,p,l){
+    const q=M.makePerson(g,l.sex,r.surname,p.gen,l.age,[],true);
+    Object.assign(q,{name:l.name,face:l.face,s:l.s.slice(),genes:l.genes.map(x=>({...x})),life:Math.max(q.life,l.age+6),
+      origin:{rival:r.id,key:l.id}});
+    M.wed(g,p,q);
+    l.personId=q.id;bond(g,r.id).wedding=g.t;
+    sync(g);
+    update(g,r.id,p.name+'与'+r.title+l.name+'结为夫妇，婚书入谱。',12,5);
+  }
+
+  const services={
+    r1:'竞价抢单 · 投 16 两，胜收 38 两，败收 8 两。好感 −5',
+    r2:'拆借 60 两 · 180 天后还 66 两，逾期加收 6 两',
+    r3:'互派学生 · 束脩 10 两，智慧 +4，两家家声 +2',
+    r4:'派 20 人驻辽东 · 操练 +5、家声 +4，可在舆图撤防',
+    r5:'预付 8 两 · 下次出航平安率 +6，平安多收 16 两，遇险补一半货损'
+  };
+  const charges={visit:8,trade:30,peace:24,r1:16,r2:0,r3:10,r4:0,r5:8};
+  const student=g=>M.alive(g).filter(p=>age(g,p)>=6&&!Houses.remote(g,p)&&p.s[0]<200)
+    .sort((a,b)=>age(g,a)-age(g,b)||a.id-b.id)[0];
+  const odds=g=>clamp(35+Math.floor((head(g).s[0]+head(g).s[5])/5),35,90);
+  const ongoing=t=>t&&['signed','repair','delay'].includes(t.state);
+  const canTea=g=>!g.diplomacy.tea&&active(house(g,'r1'))&&(g.property[1]>0||g.housebook?.rooms[0]?.terms>0);
+  function reason(g,cmd,r,p,l){
+    if(!r)return '未找到此世家';
+    const d=g.diplomacy,z=bond(g,r.id),cost=charges[cmd==='service'?r.id:cmd]||0;
+    if(!active(r)&&cmd!=='repay'&&cmd!=='break')return '摄政、归附或吞并期间不签新约';
+    if(head(g)?.death!=null)return '等待新家主接任';
+    if(g.money<cost)return '公账不足 '+cost+' 两';
+    switch(cmd){
+      case 'visit':return z.visit===g.t?'本季已拜访':'';
+      case 'trade':return z.trade?'已有商契在途':z.affinity<10?'好感需 10':r.cash<30?'对方缺少货本':'';
+      case 'marry':return refusal(g,r,p,l);
+      case 'ally':return truce(g,r.id)?'已有盟约或停战中':z.affinity<50||z.credit<60?'好感需 50、信誉需 60':'';
+      case 'aid':return z.ally<=stamp(g)?'须先结盟':z.aided?'本盟已请援':r.cash<40?'对方库银不足':'';
+      case 'peace':return truce(g,r.id)?'尚在约期':z.affinity>=0&&r.hostility<60?'交恶或敌意达 60 方可和谈':'';
+      case 'break':return truce(g,r.id)||z.trade||r.id==='r1'&&ongoing(d.tea)?'':'暂无可解除的契书';
+      case 'repay':return r.id!=='r2'||!d.loan?'尚无借款':g.money<d.loan.amount?'公账不足以还清':'';
+      case 'service':
+        if(z.task===g.t)return '本季已办过';
+        if(r.id==='r1'&&truce(g,r.id))return '约期内不竞价';
+        if(r.id==='r2')return d.loan?'请先还清借款':z.credit<45?'信誉需 45':r.cash<60?'票号暂缺银两':'';
+        if(r.id==='r3'&&!student(g))return '暂无可就学的族人';
+        if(r.id==='r4'&&World.freeSoldiers(g)<20)return '需机动私兵 20 人';
+        if(r.id==='r5'&&d.cover)return '已预订下一航次';
+        return '';
+      default:return '未知交涉';
+    }
+  }
+  function service(g,r){
+    const id=r.id,d=g.diplomacy,w=g.world;
+    bond(g,id).task=g.t;
+    let line,aff=5;
+    if(id==='r1'){
+      const won=M.random(g,1,100)<=odds(g),gain=won?38:8;
+      g.money+=gain;aff=-5;line='竞得绸单，回银 38 两。';
+      if(!won){r.cash+=8;line='压价落败，只收回 8 两。';}
+    }else if(id==='r2'){
+      r.cash-=60;g.money+=60;
+      d.loan={due:stamp(g)+180,amount:66,late:false};
+      line='借得 60 两，180 天后到期自动还 66 两。';aff=0;
+    }else if(id==='r3'){
+      const p=student(g),before=p.s[0];addStat(p,0,4);r.cash+=10;
+      r.fame+=2;g.fame+=2;line=p.name+'赴书院听讲，智慧 +'+(p.s[0]-before)+'，两家家声各 +2。';
+    }else if(id==='r4'){
+      World.station(g,r.region,20);w.training=clamp(w.training+5);g.fame+=4;
+      line='合练守军，辽东增驻 20 人，家声 +4。';
+    }else{
+      r.cash+=8;d.cover=true;line='已付 8 两，下一航次由岭南商船护送。';
+    }
+    update(g,id,r.title+' · '+line,aff);
+    return line;
+  }
+  function sail(g,v){
+    if(!g.diplomacy?.cover)return;
+    v.convoy=true;g.diplomacy.cover=false;
+  }
+  function dock(g,v,ok,gain){
+    const amount=ok?16:Math.ceil(Math.max(0,v.cost-gain)/2),r=house(g,'r5');
+    r.cash=Math.max(0,r.cash+(ok?8:-amount));
+    update(g,r.id,r.title+(ok?'合船分利':'分担海损')+'，多收 '+amount+' 两。',3,2);
+    return amount;
+  }
+  function repay(g){
+    const d=g.diplomacy,t=d.loan,r=house(g,'r2');
+    g.money-=t.amount;r.cash+=t.amount;d.loan=null;
+    update(g,r.id,'向'+r.title+'清偿 '+t.amount+' 两。',t.late?0:6,t.late?2:5);
+  }
+  function contest(g,r,force){
+    if(!active(r))return;
+    r.attacked=g.t+1;
+    update(g,r.id,'本族在'+World.regionName(r.region)+(force?'动兵威慑':'抢占商路')+'，'+r.title+'拟加固守备。',force?-15:-6);
+  }
+  function breach(g,r){
+    const z=bond(g,r.id),trade=z.trade;
+    z.trade=z.ally=z.peace=0;
+    if(trade)r.cash+=30;
+    update(g,r.id,'撕毁与'+r.title+'的契书，互保中止。'+(trade?'我方货本 30 两损失，对方收回本金。':''),-30,-20);
+  }
+  function penalty(g,id,resale=false){
+    return '好感 −30、信誉 −20，取消盟约和停战。'+(bond(g,id).trade?'通商作废，我方损失货本 30 两。':'')+
+      (id==='r1'&&ongoing(g.diplomacy.tea)?(resale?'立即转售收回 50 两':'自行解约不返已付茶银')+'，继任者将被追讨。':'')+
+      (id==='r2'&&g.diplomacy.loan?'欠款仍须归还。':'');
+  }
+  function handle(g,cmd,id,pid,lid,confirmed=false){
+    if(g.end||g.event)return '请先处理当前事件。';
+    const r=house(g,id),p=byId(g,+pid),l=r&&member(r,lid),err=reason(g,cmd,r,p,l);
+    if(err)return err;
+    const z=bond(g,id),d=g.diplomacy;
+    if(cmd==='break'){
+      if(!confirmed)return penalty(g,id);
+      if(id==='r1'&&ongoing(d.tea))finishTea(g,true,false);
+      else breach(g,r);
+      return '已按契书清算。';
+    }
+    g.money-=charges[cmd==='service'?id:cmd]||0;
+    switch(cmd){
+      case 'visit':z.visit=g.t;update(g,id,'拜访'+r.title+'，'+r.intent,4);return r.intent;
+      case 'trade':
+        z.trade=stamp(g)+90;r.cash-=30;
+        update(g,id,'与'+r.title+'各出 30 两，90 天后各收 42 两。');break;
+      case 'ally':z.ally=stamp(g)+360;z.aided=false;update(g,id,'与'+r.title+'结盟四季，彼此不争地。');break;
+      case 'aid':z.aided=true;r.cash-=40;g.money+=40;update(g,id,r.title+'援银 40 两。');break;
+      case 'peace':
+        r.cash+=24;r.hostility=Math.max(0,r.hostility-25);z.peace=stamp(g)+180;
+        update(g,id,'赔银 24 两，'+r.title+'同意停争两季。',8);break;
+      case 'marry':marry(g,r,p,l);break;
+      case 'repay':repay(g);break;
+      case 'service':return service(g,r);
+    }
+    return z.history[0].line;
+  }
+
+  // 借款、茶约、商契各自订立截止日。只在引擎切片处入账。
+  const pending=g=>!!g.diplomacy?.queue.length;
+  const follow=(g,t)=>t&&['kept','broken'].includes(t.state)&&!t.reply&&g.head!==t.signer;
+  function enqueue(g,token){
+    const q=g.diplomacy.queue;
+    if(!q.includes(token)&&g.event?.envoy!==token)q.push(token);
+  }
+  function nextStop(g,days){
+    const d=g.diplomacy,t=d.tea,now=stamp(g);
+    let stop=days;
+    if(pending(g)||follow(g,t)||canTea(g)&&d.invited!==g.t)stop=1;
+    for(const n of [t?.state==='signed'?t.start+45:ongoing(t)?t.due:0,d.loan?.due,...ids.map(id=>bond(g,id).trade)])
+      if(n>now)stop=Math.min(stop,n-now);
+    return stop;
+  }
+  function when(g,n){
+    const [year,season]=M.date(g,Math.floor(n/90));
+    return year+season+'第'+(n%90+1)+'日';
+  }
+  function finishTea(g,broken,resale=true){
+    const t=g.diplomacy.tea,r=house(g,'r1');
+    if(!ongoing(t))return;
+    const delayed=t.state==='delay',gain=broken?(resale?50:0):delayed?48:60;
+    if(broken)breach(g,r);
+    else{
+      g.money+=gain;
+      update(g,r.id,r.title+'验茶付清 '+gain+' 两，公账净得 18 两。',delayed?3:10,4);
+    }
+    Object.assign(t,{state:broken?'broken':'kept',end:stamp(g),received:gain,settler:g.head,receiver:r.headName,net:gain-t.paid});
+    if(broken){t.decider=g.head;t.decision=resale?'转售':'撤单';t.decided=stamp(g);}
+    if(follow(g,t))enqueue(g,'letter');
+  }
+  function settle(g){
+    const d=g.diplomacy,t=d.tea,now=stamp(g);
+    for(const id of ids){
+      const z=bond(g,id),r=house(g,id);
+      if(z.trade&&now>=z.trade){
+        z.trade=0;g.money+=42;r.cash+=42;
+        update(g,id,'与'+r.title+'的商契交割，双方各收 42 两。',6,3);
+      }
+    }
+    if(t?.state==='signed'&&now>=t.start+45)enqueue(g,'rain');
+    else if(ongoing(t)&&now>=t.due)finishTea(g,false);
+    if(d.loan&&now>=d.loan.due){
+      if(g.money>=d.loan.amount)repay(g);
+      else{
+        if(!d.loan.late){
+          d.loan.late=true;d.loan.amount+=6;
+          update(g,'r2',house(g,'r2').title+'遣人催款，展期一季，加收 6 两一次。',-10,-12);
+        }else news(g,'票号催还欠银 72 两，下一季再扣。');
+        d.loan.due=now+90;
+      }
+    }
+    if(follow(g,t))enqueue(g,'letter');
+    if(canTea(g)&&d.invited!==g.t){
+      enqueue(g,'tea');d.invited=g.t;d.next=Math.max(d.next,g.t+4);
+    }
+  }
+  function event(g,token){
+    const t=g.diplomacy.tea,r=house(g,'r1'),who=r.title+r.headName;
+    const make=(title,story,...opts)=>({id:g.head,kind:'宗族',title,story,opts,envoy:token});
+    if(token==='tea'&&canTea(g))return make('一纸茶约 · 春茶来信',
+      who+'送来一方茶样。「春水初生，愿托贵府备一船新茶。」从公账锁定 30 两，90 天后（'+when(g,stamp(g)+90)+'）交割。途中若遇风雨，可议延期。此约由后人承继。',
+      choice('落印承单 · 公账出银',[],-30),choice('婉辞这笔生意'));
+    if(token==='rain'&&t?.state==='signed'&&stamp(g)>=t.start+45)return make('一纸茶约 · 雨打茶篓',
+      '第 45 天，夜雨浸坏了半船新茶。'+byId(g,t.signer).name+'签下的契书还在，'+who+'等候回音。补货可如期交割，延期不用再垫银。转卖将解除双方商契、盟约及停战，后人还要面对旧账。',
+      choice('补货 · 原期收 60 两，好感 +10',[],-12),choice('延期 30 天 · 收 48 两，好感 +3'),
+      choice('转卖毁约 · 信誉 −20、好感 −30',[],50));
+    if(token==='letter'&&follow(g,t)){
+      const kept=t.state==='kept';
+      return make(kept?'一纸茶约 · 两家联营':'一纸茶约 · 故纸追银',
+        r.title+'递来'+byId(g,t.signer).name+'当年签的茶约。'+(kept?'「当年贵府守信，今日愿合开茶行。」共用旧商路，先收分红 24 两。':'「当年贵府中途毁约，误了我们交货。请补偿 20 两。」偿付可恢复好感 15、信誉 10。'),
+        kept?choice('联营 · 共用茶路',[],24,5):choice('代偿旧债',[],-20),choice(kept?'留作世交':'不认旧债 · 好感 −5'));
+    }
+    const a=house(g,token);
+    if(!active(a)||g.diplomacy.invited!==g.t)return null;
+    const offers={
+      r1:['新绸待售，借贵府铺面展货，可先分润 12 两。','借铺合售',12,0],
+      r2:['票号欲开分柜，愿以 10 两换贵府引荐。','代为引荐',10,0],
+      r3:['请贵府家主赴书院讲学，添智慧 3、家声 2。','登坛讲学',0,2],
+      r4:['边墙失修，愿出银 8 两相助否？守军将来府演武，操练 +6、家声 +4。','助修城垣',-8,4],
+      r5:['新航图绘成，借贵府抄录，愿付润笔 10 两。','共绘航图',10,0]
+    };
+    const [line,label,money,fame]=offers[token];
+    return make(a.title+' · '+defs[token][2],a.headName+'来信。'+line+' 接受后好感 +6，婉拒不影响关系。',
+      choice(label,token==='r3'?[3]:[],money,fame),choice('婉言回绝'));
+  }
+  function validEvent(g,e){
+    const expected=event(g,e.envoy);
+    return !!expected&&expected.id===e.id&&JSON.stringify(expected.opts)===JSON.stringify(e.opts);
+  }
+  function pull(g){
+    while(pending(g)){
+      const e=event(g,g.diplomacy.queue.shift());
+      if(e)return e;
+    }
+    return null;
+  }
+  function resume(g){
+    if(g.end||g.event)return;
+    if(follow(g,g.diplomacy.tea))enqueue(g,'letter');
+    if(!pending(g))return;
+    g.event=pull(g);
+    if(pending(g))g.inbox={actor:g.head,queue:['diplomacy']};
+  }
+  function answer(g,e,i){
+    const d=g.diplomacy,t=d.tea,id=e.envoy,r=house(g,'r1'),now=stamp(g);
+    if(id==='tea'){
+      d.tea={state:i?'declined':'signed',start:now,signer:g.head,partner:r.headName,partnerKey:r.headKey,due:now+90,paid:i?0:30};
+      update(g,'r1',i?'婉拒'+r.title+'的春茶订单。':head(g).name+'与'+r.title+'签下春茶订单，公账付 30 两，'+when(g,now+90)+'交割。');
+    }else if(id==='rain'){
+      if(i===2){finishTea(g,true);return;}
+      Object.assign(t,{state:i?'delay':'repair',decision:i?'延期':'补货',decider:g.head,decided:now});
+      if(i)t.due+=30;else t.paid+=12;
+      update(g,'r1',head(g).name+'决定'+t.decision+'，改在'+when(g,t.due)+'交割。');
+    }else if(id==='letter'){
+      const kept=t.state==='kept';
+      t.reply={day:now,who:g.head,text:e.opts[i].label,money:e.opts[i].money};
+      update(g,'r1',head(g).name+'回覆'+r.title+'的旧茶约，'+t.reply.text+'。',kept?(i?0:12):(i?-5:15),!kept&&!i?10:0);
+    }else{
+      if(id==='r4'&&!i)g.world.training=clamp(g.world.training+6);
+      update(g,id,(i?'婉拒':'应下')+house(g,id).title+'之邀。',i?0:6);
+    }
+  }
+  function auto(g){
+    const e=g.event;
+    return M.resolve(g,e.envoy==='rain'?1:e.opts[0].money+g.money<40&&e.opts[0].money<0?1:0);
+  }
+
+  // 同季的意图先全部写入临时表，后结算。双方各自发起的交涉不会重复计账。
+  function planSeason(g){
+    const d=g.diplomacy,plans=[],roster=ids.map(id=>house(g,id)).filter(active);
+    const roll=n=>{d.seed=(Math.imul(d.seed,1664525)+1013904223)>>>0;return Math.floor(d.seed/4294967296*n);};
+    const draw=roster.map(r=>{
+      const others=roster.filter(b=>b!==r);
+      return {r,b:others[roll(others.length)],die:roll(100),lot:roll(1000)};
+    });
+    const candidate=d.next<=g.t&&!canTea(g)&&d.invited!==g.t&&draw.filter(({r})=>
+      r.cash>=100&&r.attacked!==g.t&&bond(g,r.id).affinity>=0).sort((a,b)=>b.lot-a.lot)[0];
+    for(const a of draw){
+      const {r,b,die}=a,reg=region(g,r),z=bond(g,r.id),pair=b&&bond(g,r.id,b.id);
+      let act;
+      if(r.attacked===g.t)act='defend';
+      else if(r.cash<100)act='rest';
+      else if(a===candidate)act='invite';
+      else if(!truce(g,r.id,true)&&reg.rivalCtrl<100&&reg.garrison<50&&
+        (die<(r.id==='r4'||r.id==='r5'?32:15)||z.affinity<0&&die<65))act='land';
+      else if(b&&b.cash>=30&&die<79){
+        if(r.id==='r2'&&b.cash<120)act='fund';
+        else if(pair.affinity>=25&&pair.ally<=stamp(g)&&r.cash>500)act='ally';
+        else if(pair.ally<=stamp(g)&&die<40&&r.cash<800)act='quarrel';
+        else act='trade';
+      }else act='work';
+      plans.push({...a,act});
+    }
+    return plans;
+  }
+  function afterSeason(g){
+    const d=g.diplomacy;
+    if(d.last>=g.t)return;
+    d.last=g.t;
+    // 未曾投递的普通请帖只在当季有效，交割与回信始终保留。
+    d.queue=d.queue.filter(q=>!ids.includes(q));
+    for(const r of g.world.rivals){
+      if(r.status==='annexed')continue;
+      for(const l of r.ladies)if(!l.personId&&l.death==null&&!l.pregnant&&l.age>=78)l.death=g.t;
+      r.ladies=r.ladies.filter(l=>l.death==null||l.personId||l.id===r.headKey||r.bastards.some(b=>b.otherId===l.id)||
+        d.tea?.partnerKey===l.id||g.t-l.death<=4);
+    }
+    sync(g);
+    const plans=planSeason(g),used=new Set();
+    for(const {r,b,act} of plans){
+      const id=r.id;
+      r.actionAt=g.t;
+      r.intent=defs[id][3];
+      const report=line=>{r.intent=line;news(g,r.title+' · '+line);};
+      if(act==='defend'){
+        r.troops+=6;r.cash=Math.max(0,r.cash-8);
+        report('商路受压，增募 6 人守土。');
+      }else if(act==='rest'){
+        r.cash+=50;report('库银告急，收租休整，回银 50 两。');
+      }else if(act==='invite'){
+        d.invited=g.t;d.next=g.t+4;enqueue(g,id);
+        report('遣使拜访'+g.house+'氏，商议'+defs[id][2]+'。');
+      }else if(act==='land'){
+        const reg=region(g,r),old=reg.player;
+        const amount=World.share(reg,'rivalCtrl',r.troops>=160?4:2);
+        r.cash-=12;
+        r.intent='争夺'+World.regionName(reg.id)+'，影响力 +'+amount+'。';
+        update(g,id,r.title+'欲扩张据点，'+r.intent+(reg.player<old?'本族失去 '+(old-reg.player)+' 点。':''),reg.player<old?-6:0);
+      }else if(act==='work'||used.has(key(id,b.id))){
+        r.cash+=id==='r2'?14:9;
+        if(id==='r3')r.fame+=2;
+        if(id==='r4')r.troops+=3;
+        news(g,r.title+'经营'+defs[id][0]+'，回银 '+(id==='r2'?14:9)+' 两。');
+      }else{
+        used.add(key(id,b.id));
+        const link=(line,n,c=0)=>{
+          r.intent=line;
+          update(g,id,r.title+line,n,c,b.id);
+        };
+        if(act==='ally'){
+          bond(g,id,b.id).ally=stamp(g)+360;
+          link('因往来已久，与'+b.title+'缔盟四季。',5,3);
+        }else if(act==='fund'){
+          r.cash-=25;b.cash+=25;
+          link('见'+b.title+'短银，资助 25 两。',8);
+        }else if(act==='quarrel'){
+          const win=r.power+r.fame+r.troops>b.power+b.fame+b.troops;
+          r.cash=Math.max(0,r.cash-6);b.cash=Math.max(0,b.cash-6);
+          (win?r:b).fame+=2;
+          link('为抢商路与'+b.title+'起争端，双方各损 6 两，'+(win?r:b).title+'占先。',-9,-3);
+        }else{
+          r.cash+=12;b.cash+=12;
+          link('因'+defs[id][0]+'有余利，与'+b.title+'通商，各得 12 两。',6,2);
+        }
+      }
+    }
+  }
+  function valid(g){
+    const d=g.diplomacy,n=Number.isSafeInteger,pos=v=>n(v)&&v>=0,ref=i=>!!byId(g,i);
+    const entries=(arr,max)=>Array.isArray(arr)&&arr.length<=max&&arr.every(a=>pos(a.day)&&typeof a.line==='string');
+    if(!d||d.version!==1||!pos(d.seed)||!pos(d.last)||d.last>g.t||!n(d.invited)||!pos(d.next)||
+      !entries(d.news,32)||typeof d.cover!=='boolean'||!Array.isArray(d.queue)||d.queue.length>3||
+      new Set(d.queue).size!==d.queue.length||d.queue.some(q=>![...ids,'rain','letter','tea'].includes(q)||q===g.event?.envoy))return false;
+    if(d.queue.some(q=>!event(g,q))||d.queue.filter(q=>ids.includes(q)||q==='tea').length>1)return false;
+    const all=['home',...ids],people=new Set();
+    if(Object.keys(d.links).length!==15||g.world.rivals.length!==5)return false;
+    for(const [i,a] of all.entries())for(const b of all.slice(i+1)){
+      const z=bond(g,a,b);
+      if(!z||!n(z.affinity)||Math.abs(z.affinity)>100||!pos(z.credit)||z.credit>100||
+        ![z.ally,z.peace,z.trade].every(pos)||z.trade&&z.trade<=stamp(g)||![z.visit,z.task].every(n)||
+        !n(z.wedding??-1)||!entries(z.history,8)||typeof z.aided!=='boolean')return false;
+    }
+    for(const id of ids){
+      const r=house(g,id);
+      if(!r||!region(g,r)||!['active','independent','annexed','puppet'].includes(r.status)||![r.cash,r.fame,r.troops,r.serial].every(pos)||typeof r.intent!=='string'||
+        !member(r,r.headKey)||!member(r,r.heirKey)||new Set(r.ladies.map(l=>l.id)).size!==r.ladies.length)return false;
+      for(const l of r.ladies){
+        if(!pos(l.age)||![0,1].includes(l.sex)||!Array.isArray(l.genes)||!l.genes.every(v=>v&&Object.hasOwn(M.geneDefs,v.id))||typeof l.name!=='string'||!/^r[1-5]_[lmn]\d+(-\d+)?$/.test(l.id)||!Array.isArray(l.s)||l.s.length!==6||!l.s.every(n))return false;
+        if(!l.personId)continue;
+        const p=byId(g,l.personId);
+        if(people.has(l.personId)||p?.origin?.rival!==id||p.origin.key!==l.id)return false;
+        people.add(l.personId);
+      }
+    }
+    if(g.people.some(p=>p.origin&&!people.has(p.id))||g.sea.voyages.some(v=>v.convoy!=null&&typeof v.convoy!=='boolean'))return false;
+    if(d.loan&&(!pos(d.loan.due)||d.loan.due<=stamp(g)||d.loan.amount!==(d.loan.late?72:66)))return false;
+    const t=d.tea;
+    if(!t)return !['rain','letter'].includes(g.event?.envoy);
+    if(!ref(t.signer)||!pos(t.start)||t.start>stamp(g)||typeof t.partner!=='string'||
+       !['declined','signed','delay','repair','broken','kept'].includes(t.state))return false;
+    if(t.state==='declined')return t.paid===0;
+    if(t.state!=='signed'&&(!ref(t.decider)||!pos(t.decided)))return false;
+    if(ongoing(t))return !t.reply&&t.paid===(t.state==='repair'?42:30)&&t.due===t.start+(t.state==='delay'?120:90)&&
+      t.due>stamp(g)&&(t.state!=='signed'||stamp(g)<t.start+45||d.queue.includes('rain')||g.event?.envoy==='rain');
+    if(!ref(t.settler)||!pos(t.end)||t.end>stamp(g)||!pos(t.received)||!pos(t.paid)||t.net!==t.received-t.paid)return false;
+    if(t.state==='kept'&&(t.end!==t.due||t.net!==18||![48,60].includes(t.received)))return false;
+    if(t.state==='broken'&&![0,50].includes(t.received))return false;
+    return !t.reply||ref(t.reply.who)&&typeof t.reply.text==='string'&&pos(t.reply.day);
+  }
+  return {init,valid,sync,active,house,bond,member,defs,truce,afterSeason,contest,refusal,handle,reason,
+    services,student,odds,penalty,ongoing,canTea,when,nextStop,settle,pending,pull,validEvent,answer,auto,resume,sail,dock};
+})(typeof module!=='undefined'?require('./engine.js'):Ming);
+if(typeof module!=='undefined')module.exports=globalThis.Diplomacy;
+
+
+/* 视图选择不进存档，重绘不掷骰、不推进日期。 */
+globalThis.Embassy=((M,D)=>{
+  const views=new WeakMap();
+  function view(g){
+    if(!views.has(g))views.set(g,{page:'list',id:'r1'});
+    return views.get(g);
+  }
+  function open(g,page,id){
+    const v=view(g);
+    v.page=page;
+    if(id)v.id=id;
+    if(page==='plots'&&id)World.cameraState(g).rival=id;
+  }
+  function tea(g){
+    const t=g.diplomacy.tea;
+    if(!t)return D.canTea(g)?'春茶已备，待推进日程收取姑苏来信。':'买一间茶庄，或经营清溪商号满一季，即可收到春茶订单。';
+    if(t.state==='declined')return '旧年春茶未成约，两家各自经营。';
+    const name=id=>M.byId(g,id).name;
+    return name(t.signer)+'与'+t.partner+'于'+D.when(g,t.start)+'立契。'+
+      (t.decider?name(t.decider)+'决定'+t.decision+'。':'')+
+      (D.ongoing(t)?'公账已出 '+t.paid+' 两，'+D.when(g,t.due)+'交割，余 '+(t.due-M.stamp(g))+' 天。':
+      D.when(g,t.end)+'，'+name(t.settler)+'收 '+t.received+' 两，'+(t.net>=0?'净得 ':'净损 ')+Math.abs(t.net)+' 两。'+
+      (t.reply?name(t.reply.who)+'回信「'+t.reply.text+'」。':'契书封存，将交下任家主。'));
+  }
+  function records(g,list){
+    return list.length?`<ol class="env-chronicle">${list.map(e=>`<li><time>${D.when(g,e.day)}</time><span>${e.line}</span></li>`).join('')}</ol>`:'<p>往来簿尚空，可先遣人登门拜访。</p>';
+  }
+  function status(g,r){
+    if(r.status==='annexed')return '已吞并';
+    if(r.status==='puppet')return '归附';
+    if(!D.active(r))return '摄政';
+    const z=D.bond(g,r.id);
+    return z.ally>M.stamp(g)?'盟友':z.peace>M.stamp(g)?'停战':z.affinity<0?'交恶':r.status==='independent'?'自立':D.defs[r.id][0];
+  }
+  function list(g,btn){
+    return `<div class="env-lead"><span>五府名帖</span><small>择一家查阅亲谱、签约或议亲</small></div>
+      <div class="env-cards">${g.world.rivals.map(r=>{
+        const z=D.bond(g,r.id);
+        return btn('env:detail:'+r.id,`<i class="env-chop">${r.surname}</i>
+          <span class="env-name"><b>${r.title}</b><small>${r.headName} · 兵 ${r.troops} · 家声 ${r.fame}</small></span>
+          <span class="env-tags">${status(g,r)} ›</span>
+          <span class="env-stat"><b>好感 ${M.sign(z.affinity)}</b>　信誉 ${z.credit}　库银 ${r.cash} 两</span>
+          <span class="env-aim">${D.active(r)?r.intent:'暂无独立行动'}</span>`,'env-card','style="--seal:'+r.color+'"');
+      }).join('')}</div>`;
+  }
+  function relatives(g,r,{btn,portrait}){
+    const name=l=>{
+      const p=M.byId(g,l.personId),mate=p&&M.spouse(g,p),age=p?M.age(g,p):l.age??Math.floor((g.t-l.bornT)/4);
+      const label=l.death!=null?'已故':l.id===r.headKey?(l.regency?'族老摄政':'家主'):mate?'配 '+mate.name:p?'已入谱':l.id===r.heirKey?'候嗣':l.regency?'摄政':l.independent?'自立':l.ascended?'亲政':l.bornT!=null?'暗脉':l.seduced?'有私约':l.eligible?'可议亲':l.role;
+      const face=p||{sex:l.sex,id:0,rank:[0,0],born:g.t-age*4,bornDay:0,face:l.face};
+      const body=portrait(face)+`<span>${l.name}<small>${age} 岁 · ${label}</small></span>`;
+      return p?btn('details:'+p.id,body,'env-person'):`<div class="env-person">${body}</div>`;
+    };
+    const root=D.member(r,r.headKey);
+    const kin=[...r.ladies,...r.bastards].filter(l=>l!==root);
+    const kids=kin.filter(l=>l.parentKey===r.headKey),others=kin.filter(l=>!kids.includes(l));
+    return `<div class="env-tree">${name(root)}${kids.length?'<div class="env-kin">'+kids.map(name).join('')+'</div>':''}</div>
+      ${others.length?'<details><summary>同府亲眷与暗脉 · '+others.length+' 人</summary><div class="env-kin">'+others.map(name).join('')+'</div></details>':''}`;
+  }
+  function candidates(g,r,btn){
+    const locals=M.alive(g).filter(p=>p.kin&&!M.spouse(g,p)&&M.age(g,p)>=18);
+    const options=r.ladies.filter(l=>l.eligible&&l.death==null&&!l.personId);
+    const rows=[];
+    for(const p of locals)for(const l of options)if(l.sex!==p.sex){
+      const why=D.reason(g,'marry',r,p,l);
+      rows.push({why,html:btn('env:marry:'+r.id+':'+p.id+':'+l.id,`<b>${p.name} ${M.age(g,p)} 岁　与　${l.name} ${l.age} 岁</b>
+        <small>${why||'两情相愿 · 查看婚书 ›'}</small>`,'env-action',why?'disabled':'')});
+    }
+    return rows.sort((a,b)=>!!a.why-!!b.why).map(row=>row.html).join('')||'<p>暂缺成年、未婚的本族人选。</p>';
+  }
+  function detail(g,r,ctx){
+    const {btn}=ctx,id=r.id,z=D.bond(g,id),now=M.stamp(g),d=g.diplomacy,loan=d.loan;
+    const action=(cmd,title,hint)=>{
+      const why=D.reason(g,cmd,r);
+      return btn('env:'+cmd+':'+id,`<b>${title}</b><small>${why||hint}</small>`,'env-action '+(cmd==='break'?'env-warn':''),why?'disabled':'');
+    };
+    const terms=[];
+    if(z.ally>now)terms.push('盟约余 '+(z.ally-now)+' 天 · '+(z.aided?'已请援':'可请援一次'));
+    if(z.peace>now)terms.push('停战余 '+(z.peace-now)+' 天');
+    if(z.trade)terms.push('商契余 '+(z.trade-now)+' 天 · 交割收 42 两');
+    if(id==='r2'&&loan)terms.push('尚欠 '+loan.amount+' 两 · '+(loan.due-now)+' 天后自动偿还');
+    if(id==='r5'&&d.cover)terms.push('已预付下一航次护航银');
+    const service=D.services[id]+(id==='r1'?' · 胜算 '+D.odds(g)+'%':id==='r3'&&D.student(g)?' · '+D.student(g).name:'');
+    return `<div class="env-top">${btn('env:list','‹ 五府','plainLink')}<strong>${r.title} · ${status(g,r)}</strong>${btn('env:plots:'+id,'暗谋 ›','plainLink')}</div>
+      <div class="env-metrics"><span>好感<b>${M.sign(z.affinity)}</b></span><span>信誉<b>${z.credit}</b></span><span>敌意<b>${r.hostility}</b></span></div>
+      <p>${D.defs[id][1]}${D.active(r)?r.intent:''}</p>
+      ${terms.length?'<div class="env-terms">'+terms.join('<br>')+'</div>':''}
+      ${id==='r1'?`<div class="env-letter"><b>一纸茶约</b><p>${tea(g)}</p></div>`:''}
+      <div class="env-columns"><section><h3>两府交涉</h3>
+      <div class="env-actions">
+      ${action('visit','拜访 · 8 两','每季一次，好感 +4')}
+      ${action('trade','通商 · 30 两','90 天收 42 两，好感 +6')}
+      ${action('ally','结盟 · 四季','互不争地，可请援一次')}
+      ${action('aid','请援 · 40 两','盟友拨银入公账')}
+      ${action('peace','和谈 · 24 两','停争两季，敌意 −25')}
+      ${action('break','毁约','查看清算与失信代价')}
+      ${id==='r2'&&loan?action('repay','提前还款 · '+loan.amount+' 两','一次还清本息'):''}
+      </div>${action('service',D.defs[id][2],service)}</section>
+      <section><h3>亲属小谱</h3><small>候嗣 · ${r.heirName}</small>${relatives(g,r,ctx)}
+      <details class="env-match"><summary>联姻 · 好感满 30 可议亲</summary>${candidates(g,r,btn)}</details></section></div>
+      <h3>两家往来簿</h3>${records(g,z.history)}`;
+  }
+  function panel(g,ctx){
+    const v=view(g),{btn}=ctx;
+    const tabs=[['list','五府名帖'],['news','世家动向'],['plots','世家暗谋']];
+    const nav=`<div class="env-nav">${tabs.map(([page,title])=>btn('env:'+page,title,v.page===page||v.page==='detail'&&page==='list'?'is-here':'')).join('')}</div>`;
+    if(v.page==='plots')return nav+World.intriguePanel(g,ctx);
+    const t=g.diplomacy.tea;
+    return `<div class="env-wrap"><div class="env-hero"><div><small>${g.house}氏 · 世家往来</small><b>世家风云</b></div>
+      <div><small>公账 · ${g.money.toLocaleString('zh-CN')} 两</small>${btn('env:detail:r1',D.ongoing(t)?'春茶交割余 '+(t.due-M.stamp(g))+' 天 ›':'一纸茶约 ›','env-seal')}</div></div>
+      ${nav}${v.page==='news'?records(g,g.diplomacy.news):v.page==='detail'?detail(g,D.house(g,v.id),ctx):list(g,btn)}</div>`;
+  }
+  return {panel,open,tea};
+})(Ming,Diplomacy);
 
 /* 族谱的房、婚配、连线全部从人物关系推导。视图状态不写入游戏存档。 */
 const Pedigree=(()=>{
@@ -6631,7 +7397,7 @@ const Pedigree=(()=>{
    const views=new WeakMap();
    let view,model,plan,canvas,scroll,viewWidth;
    const tools=(kind,label,cls='',attrs='')=>btn('tree:'+kind,label,cls,attrs);
-   const mark=(p,g)=>p.id===g.head?'家主':p.id===g.court?.ruler?'帝':p.id===g.court?.heir?'储':p.retired&&p.death==null?'太上':p.bastard?'暗':p.adopt?'养':p.branch?'旁':'';
+   const mark=(p,g)=>p.id===g.head?'家主':p.id===g.court?.ruler?'帝':p.id===g.court?.heir?'储':p.retired&&p.death==null?'太上':p.bastard?'暗':p.origin?'姻':p.adopt?'养':p.branch?'旁':'';
    function prepare(g){
      view=views.get(g);
      if(!view){
@@ -6898,7 +7664,7 @@ function get(slot){
   let data;
   try {
     data=localStorage.getItem(prefix+slot);if(data==null)return null;
-    const obj=JSON.parse(data),old=obj?.calendar!==2;
+    const obj=JSON.parse(data),old=obj?.calendar!==2||!obj?.diplomacy;
     if(valid(obj)){
       if(slot==='auto'&&old){
         try{if(!localStorage.getItem(prefix+'previous'))localStorage.setItem(prefix+'previous',data);}catch{}
@@ -7164,7 +7930,7 @@ function render(reset=false){
  if(reset)window.scrollTo({top:0,behavior:'instant'});
  if(game.end)endDialog();else if(game.event)eventDialog();
 }
-function initExtensions(g){Legacy.init(g);Seasons.init(g);World.init(g);Sea.init(g);World.syncKin(g);Houses.init(g);}
+function initExtensions(g){Legacy.init(g);Seasons.init(g);World.init(g);Sea.init(g);World.syncKin(g);Houses.init(g);Diplomacy.init(g);}
 function persist(reset=false){initExtensions(game);save();render(reset);}
 function changeTab(next,reset=true){
  if(autoplay)stopAuto(false);
@@ -7189,10 +7955,10 @@ function clan(){
  const nav=`<div class="clan-hub-tabs" role="tablist" aria-label="宗族栏目">
   ${btn('clanSub:tree',icon('clan',18)+'宗族世系',clanSub==='tree'?'on':'')}
   ${btn('clanSub:houses',icon('shop',18)+'分房经营',clanSub==='houses'?'on':'')}
-  ${btn('clanSub:intrigue',icon('spark',18)+'世家暗谋'+(iAlert?'<b>'+iAlert+' 可夺位</b>':''),clanSub==='intrigue'?'on':'')}
+  ${btn('clanSub:intrigue',icon('spark',18)+'世家往来'+(iAlert?'<b>'+iAlert+' 可夺位</b>':''),clanSub==='intrigue'?'on':'')}
   ${btn('clanSub:legacy',icon('star',18)+'家训传宝'+(lAlert?'<b>'+lAlert+' 可领</b>':''),clanSub==='legacy'?'on':'')}
  </div>`;
- const body=clanSub==='houses'?Houses.panel(game,houseIndex,{btn,portrait}):clanSub==='intrigue'?World.intriguePanel(game,{btn,icon,portrait}):clanSub==='legacy'?Legacy.panel(game):pedigree.panel(game);
+ const body=clanSub==='houses'?Houses.panel(game,houseIndex,{btn,portrait}):clanSub==='intrigue'?Embassy.panel(game,{btn,icon,portrait}):clanSub==='legacy'?Legacy.panel(game):pedigree.panel(game);
  return nav+body;
 }
 function imperial(){
@@ -7247,7 +8013,7 @@ function shop(){
  <div class="cards">${M.businesses.map((b,i)=>{
   const n=g.property[i],buy=M.price(g,i),sell=M.price(g,i,true);
   return `<article class="biz"><div class="row">${art([3,5,2][i])}<div><h3>${b.name}　${n} ${b.unit}</h3><strong>每${b.unit}本季收入 ${M.yieldOf(g,i)} 两</strong></div></div>
-  <p>${b.desc}</p><div class="row buttons">${btn('sell:'+i,n?'卖出 '+sell+' 两':'暂无可售','light',!n?'disabled':'')}${btn('buy:'+i,n>=20?'已达上限':'买入 '+buy+' 两','solid',g.money<buy||n>=20?'disabled':'')}</div></article>`;
+  <p>${b.desc}</p>${i===1?btn('env:detail:r1','一纸茶约 · '+Embassy.tea(g)+' ›','house-link'):''}<div class="row buttons">${btn('sell:'+i,n?'卖出 '+sell+' 两':'暂无可售','light',!n?'disabled':'')}${btn('buy:'+i,n>=20?'已达上限':'买入 '+buy+' 两','solid',g.money<buy||n>=20?'disabled':'')}</div></article>`;
  }).join('')}</div>
  <div class="hint">${icon('coin')}<span>置业不耗回合，每类最多 20 份。上方收支尚未计入主动安排与奇遇。每季宅费 ${M.rule(game).base} 两，成人另需 ${M.rule(game).adult} 两，孩子 ${M.rule(game).child} 两。${b.independent?'各分房另行负担 '+b.independent+' 两，其日常营生与家用独立核算。':''}按日折算，推进时若欠银，将自动变卖产业抵债，仍有欠款则破产。</span></div>`;
 }
@@ -7336,6 +8102,7 @@ function details(p){
  const familyLine=kinLines(p);
  const honorTags=(p.honors||[]).map(x=>`<span class="honor-seal">${x}</span>`).join('');
  dialog('人物详情',`<div class="detailTop">${portrait(p)}<div><h3>${p.name} · ${relation(p)}${p.bastard?' <span class="mark">暗脉私生</span>':''}${honorTags}</h3>${identity(p)}<p>第${M.chinese(p.gen)}代　${p.sex?'女':'男'}　${p.id===game.court?.ruler?'御用从内帑支出':p.retired?'退位尊养':'季俸 '+M.income(game,p)+' 两'}</p></div></div>${meters(p)}
+ ${p.origin?btn('env:detail:'+p.origin.rival,'联姻出身 · '+Diplomacy.house(game,p.origin.rival).title+'　查看本家 ›','house-link'):''}
  ${Houses.note(game,p,btn)}${genePanel(p)}${talents(p)}<div class="traits">${p.traits.map(tr=>`<p><b>${tr}</b>　${M.traits[tr]}</p>`).join('')}${support?'<p><b>家人</b>　'+support+'</p>':''}</div>
  ${Legacy.note(game,p)}${alive?'<div class="tunePair">'+btn('edit:'+p.id,'更名改姓与相貌','plainLink customize')+btn('editor:'+p.id,icon('tune',16)+'修改数值','plainLink customize')+'</div>':''}
  ${familyLine}${p.foreignKin?`<p class="muted">另一位生亲 · ${p.foreignKin.house} · ${p.foreignKin.sex?'生母':'生父'} ${p.foreignKin.name}</p>`:''}${household(p)}
@@ -7428,11 +8195,11 @@ function examDialog(){
 function eventDialog(){
  const e=game.event;
  const career=e.kind==='仕途',kin=e.kind==='宗族',epic=e.kind==='大事',crisis=e.opts.some(c=>c.world)&&!epic,p=M.byId(game,e.id);
- const artIndex=career?(e.route===1?1:0):crisis?1:epic?(e.histId?0:2):e.opts[0].state?0:/茶庄|丝|贩|古玩/.test(e.title)?2:-1;
+ const artIndex=e.envoy?2:career?(e.route===1?1:0):crisis?1:epic?(e.histId?0:2):e.opts[0].state?0:/茶庄|丝|贩|古玩/.test(e.title)?2:-1;
  const pic=artIndex>=0?scene(artIndex,true):kin?portrait(M.byId(game,e.opts[0].child)||p):scene((game.t+3)%4);
- const heading=e.opts[0].petition!=null?'家中来信':e.opts[0].houseVote!=null?'分房经营 · 家书':career?'仕途抉择':crisis?'朝廷风波':e.histId?'大明史册大事':epic?'江湖奇缘 · 特殊事件':kin?'家中喜讯':e.opts[0].state?'御前议事':'途中奇遇';
+ const heading=e.envoy?(e.title.startsWith('一纸茶约')?'一纸茶约':'世家来信'):e.opts[0].petition!=null?'家中来信':e.opts[0].houseVote!=null?'分房经营 · 家书':career?'仕途抉择':crisis?'朝廷风波':e.histId?'大明史册大事':epic?'江湖奇缘 · 特殊事件':kin?'家中喜讯':e.opts[0].state?'御前议事':'途中奇遇';
  const eraBadge=e.era?`<span class="era-badge ${e.histId?'':'spec'}">${e.era}</span>`:'';
- dialog(heading,`<div class="eventHead ${kin?'birthScene':''}">${pic}<div>${eraBadge}<small>${when(game)} · ${p.name}</small><h2>${e.title}</h2></div></div><p>${e.story}</p>${game.resume?'<p class="muted">选择后将继续「'+game.resume.label+'」，余 '+game.resume.left+' 天。</p>':''}
+ dialog(heading,`<div class="eventHead ${e.envoy?'env-message':kin?'birthScene':''}">${e.envoy?'':pic}<div>${eraBadge}<small>${when(game)} · ${p.name}</small><h2>${e.envoy?e.title.replace(/^一纸茶约 · /,''):e.title}</h2></div></div><p>${e.story}</p>${game.resume?'<p class="muted">选择后将继续「'+game.resume.label+'」，余 '+game.resume.left+' 天。</p>':''}
  <div class="choices">${e.opts.map((c,i)=>{
  if(e.specId?.startsWith('mystery_'))return btn('event:'+i,'<strong>'+c.label+'</strong>','choice');
   const info=[planDetail({inc:c.attr,cost:-c.money,rep:c.fame}),c.child?M.byId(game,c.child).name+M.attrs[c.course]+' +6':'',M.eventExtra(game,c)].filter(Boolean).join('，');
@@ -7475,7 +8242,7 @@ function tick(){
  }catch(e){stopAuto();console.error(e);toast('托管已中止，当前进度已保留。');}
 }
 function help(){
- dialog('玩法说明 · v2.1',`<div class="help">
+ dialog('玩法说明 · v2.2',`<div class="help">
  <h3>心愿与谈心</h3><p>点击人物头像可查看性情、心愿、记忆和信任。日程上的「愿」标出当下心愿。累计安排 30 天，季末兑现。长期违愿可能收到家书。点击「围炉谈心」可缓和关系。</p>
  <h3>分房经营</h3><p>在「族谱 → 分房经营」选一名成年族人授印。每房拨银 40 两，满一季结账。先开商号可求稳，镖局能为海船派将，书院能栽培晚辈。三房独立记账，分红在季末另结，不计入日常预估。遇到周转困难可调回房银。</p>
  <h3>一门三房</h3><p>经营一季后，任一房都能签下闽地粮约。两季后由家主裁决，交接家业后再推进一天或以上，继任者会收到家书。三房齐开且回信入谱即可达成可选目标，不影响拜相或称帝通关。</p>
@@ -7486,7 +8253,8 @@ function help(){
  <h3>四时绘卷</h3><p>轻点庭院右侧的节令牌，春日接诗、端午击鼓、中秋猜谜、冬日算灯钱。每季可额外参加一次。初次集齐四件纪念物，可得 40 两与 8 点家声。</p>
  <h3>遗传血脉与升阶</h3><p>族人与良配皆有机会携带天资、武骨、容颜、体魄、商脉五系遗传血脉（一至三阶）。亲生子女可继承双亲血脉；连续多代反复遗传，或双亲同脉联姻时，有概率触发「血脉升阶」（如早慧→奇才→绝世天才）。</p>
  <h3>大明舆图与私兵风险</h3><p>点「舆图」查看《大明两京十三省舆图》（涵盖顺天、应天、苏州、浙江、山东、河南、山西、陕西、湖广、江西、福建、广东、四川、辽东、云南 15 个明代核心省镇与长城九边）。点击任意省镇版图可商脉经略、私兵震慑或驻军。私兵超过官阶容忍度会推高「朝廷风险度」，达 60/85 易触发锦衣暗访与诏狱风波。</p>
- <h3>宗族世系与世家暗谋</h3><p>点「族谱」可在「宗族世系」（圆形头像族谱树）、「世家暗谋」与「家训传宝」间切换。在「世家暗谋」中，可遣成年族人勾引五大敌对世家女眷（或敌族公子），倾心度满 100 后「暗结珠胎」，培育并「推私生子上位」掌控敌族、按季收贡，或一键认祖归宗纳入族谱树。</p>
+ <h3>世家风云</h3><p>族谱 → 世家往来。打开名帖可拜访，积攒好感后通商、议亲、结盟。有约期间不得争地，毁约会降低好感与信誉。敌意另计，影响暗谋警戒。在「世家动向」看各府消息，原有勾引、暗脉、摄政和夺位保留在「世家暗谋」。</p>
+ <h3>一纸茶约</h3><p>买入茶庄或经营清溪商号满一季，继续安排日程，等待姑苏来信。签约付 30 两，45 天后要决定是否补货。到姑苏名帖查交期和收支，家主换代后留意回信。托管会代答来信，想亲自选请暂停托管。</p>
  <h3>大明史册大事与特殊奇缘</h3><p>随年号推进，将陆续触发弘治均田、正德南巡、宁王宸濠之乱、嘉靖大礼议、戚家军抗倭、隆庆开关、张居正改革、万历援朝、东林党争、魏忠贤阉祸、崇祯烽烟等 12 大历史事件，以及血脉异象升阶、郑和宝船遗图、永乐大典秘卷、红夷番商、敌族刺客反间计等 12 大特殊奇缘，提供三选一深度抉择。</p>
  <h3>更名改姓与圆形谱系</h3><p>开局或人物详情中均可自由改姓（含复姓）与改名，或点随机重掷，并可同步变更家族堂号。族谱树采用圆形头像徽章，点击头像即可查看详情与亲自安排。</p>
  <p>自主婚育默认开启。家主与当前安排的角色由你决定。其他成年族人可以从族外择偶，自筹婚资，另立门户。你能在族谱中为全族暂停，或在人物详情中单独接管。已在孕期的孩子仍会出生。</p>
@@ -7517,7 +8285,7 @@ function valid(g){
   if(g.end&&(!['win','loss'].includes(g.end.type)||!int(g.end.t)||g.end.t<0||!dayOK(g.end.day)))return false;
   if(!Sea.valid(g)||!M.validExtras(g)||g.people.some(p=>p.outfit!=null&&(!int(p.outfit)||p.outfit<0||p.outfit>8)))return false;
   M.migrate(g);
-  return M.validCalendar(g)&&Houses.valid(g);
+  return M.validCalendar(g)&&Houses.valid(g)&&Diplomacy.valid(g);
  }catch{return false;}
 }
 // 只在核对时向副本写入允许调整的字段。游戏的时间、血缘和官位始终由引擎管理。
@@ -7892,9 +8660,24 @@ document.addEventListener('click',e=>{
    }
    break;
  }
+ case 'env':{
+   if(['list','detail','news','plots'].includes(v)){
+     closeDialog();tab='clan';clanSub='intrigue';Embassy.open(game,v,w);
+     render(false);root.querySelector('.env-hero,.env-nav')?.scrollIntoView({block:'start'});break;
+   }
+   if(v==='break'&&x!=='yes'){
+     confirmDialog('确认毁约',Diplomacy.penalty(game,w),'env:break:'+w+':yes','按约清算','close');break;
+   }
+   if(v==='marry'&&parts[5]!=='yes'){
+     const r=Diplomacy.house(game,w),l=Diplomacy.member(r,parts[4]),p=M.byId(game,+x);
+     confirmDialog('两姓婚书',p.name+'与'+r.title+l.name+'自愿结亲，婚后同入'+game.house+'氏族谱。双方好感 +12、信誉 +5。',el.dataset.act+':yes','落印成婚','close');break;
+   }
+   const msg=Diplomacy.handle(game,v,w,x,parts[4],x==='yes');
+   closeDialog();persist();toast(msg,3000);break;
+ }
  case 'world':{
    const msg=World.handle(game,v,w,x);
-   if(msg==='__GOTO_CLAN_INTRIGUE__'){tab='clan';clanSub='intrigue';render(true);break;}
+   if(msg==='__GOTO_CLAN_INTRIGUE__'){Embassy.open(game,'plots',w);tab='clan';clanSub='intrigue';render(true);break;}
    if(msg==='__GOTO_WORLD_MAP__'){tab='world';render(true);break;}
    persist();if(msg)toast(msg,3000);break;
  }
@@ -7981,6 +8764,9 @@ document.addEventListener('click',e=>{
  }
  case 'try':act('office',n);break;
  case 'event':{
+  if(game.event?.envoy==='rain'&&n===2&&w!=='yes'){
+    confirmDialog('转卖春茶',Diplomacy.penalty(game,'r1',true),'event:2:yes','确认转卖','close');break;
+  }
   const mystery=game.event?.specId?.startsWith('mystery_');
   if(M.resolve(game,n)){
     const result=mystery?game.logs.find(l=>l.headline.includes('失窃案')||l.headline.includes('毒茶疑案')):null;
@@ -7990,7 +8776,7 @@ document.addEventListener('click',e=>{
   }
   break;
  }
- case 'endless':game.end=null;game.endless=true;closeDialog();persist();toast('已进入无尽模式，可继续培养后代。');break;
+ case 'endless':game.end=null;game.endless=true;Diplomacy.resume(game);closeDialog();persist();toast('已进入无尽模式，可继续培养后代。');break;
  case 'auto':autoDialog();break;
  case 'option':autoPrefs[v]=v==='mode'?w:+w;autoDialog();break;
  case 'begin':if(M.isReal(game))break;closeDialog();autoplay={...autoPrefs,left:autoPrefs.length*90||-1};tick();break;

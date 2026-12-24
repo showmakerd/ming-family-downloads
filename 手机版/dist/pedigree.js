@@ -112,7 +112,7 @@ const Pedigree=(()=>{
    const views=new WeakMap();
    let view,model,plan,canvas,scroll,viewWidth;
    const tools=(kind,label,cls='',attrs='')=>btn('tree:'+kind,label,cls,attrs);
-   const mark=(p,g)=>p.id===g.head?'家主':p.id===g.court?.ruler?'帝':p.id===g.court?.heir?'储':p.retired&&p.death==null?'太上':p.bastard?'暗':p.adopt?'养':p.branch?'旁':'';
+   const mark=(p,g)=>p.id===g.head?'家主':p.id===g.court?.ruler?'帝':p.id===g.court?.heir?'储':p.retired&&p.death==null?'太上':p.bastard?'暗':p.origin?'姻':p.adopt?'养':p.branch?'旁':'';
    function prepare(g){
      view=views.get(g);
      if(!view){

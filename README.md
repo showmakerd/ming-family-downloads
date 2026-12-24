@@ -2,16 +2,29 @@
 
 从弘治元年的应天府起家，习文、练武、经营田庄与远洋海贸，经略大明两京十三省，在圆形谱系树中见证血脉遗传升阶与数代兴衰。
 
-## 最新版（v2.1）离线下载
+## 最新版（v2.2 · 世家风云）离线下载
 
 - **[下载最新电脑版（大明世家.html）](https://github.com/showmakerd/ming-family-downloads/raw/main/%E5%A4%A7%E6%98%8E%E4%B8%96%E5%AE%B6.html)**
 - **[下载最新手机版（大明世家手机版.html）](https://github.com/showmakerd/ming-family-downloads/raw/main/%E5%A4%A7%E6%98%8E%E4%B8%96%E5%AE%B6%E6%89%8B%E6%9C%BA%E7%89%88.html)**
-- **[下载 v2.1 完整配套包（含双端、源文件、素材和工具）](https://github.com/showmakerd/ming-family-downloads/releases/download/v2.1.0/Ming-Family-Complete-v2.1.0.zip)**
+- **[下载 v2.2 完整配套包（含双端、源文件、素材和工具）](https://github.com/showmakerd/ming-family-downloads/releases/download/v2.2.0/Ming-Family-Complete-v2.2.0.zip)**
 - **[查看完整更新与修改说明（优化与更新说明.md）](./优化与更新说明.md)**
 
 单文件版无需安装，也不需要扫码。下载对应的 HTML 文件，用浏览器打开即可离线游玩。手机请使用支持本地 HTML 和 JavaScript 的浏览器（部分系统自带文件预览无法运行脚本）。
 
 > 进度保存在当前浏览器本地。更新文件、更换浏览器或设备前，请先在游戏右上角「存档与重开」里导出 JSON 备份，再到新版本导入（旧版存档支持自动迁移）。
+
+## v2.2 · 世家风云
+
+**想先看新故事？** 去「产业 → 田庄商铺」买一间茶庄，再回家宅安排日程。也可以把清溪商号经营满一季。收到姑苏来信后，签下春茶订单，给雨天留出 12 两周转银。想亲自决定交期时，请暂停托管。
+
+- **族谱 → 世家往来**　五府名帖列出各家实力和近况。每季拜访可提升好感，好感达到 10 可通商、30 可议亲、50 且信誉至少 60 可结盟。暗谋保留在同页。
+- **传家**　到姑苏名帖查交割和回信。春茶途中更换家主，后任仍要完成订单。下一代会收到联营邀请或旧账追讨。
+- **舆图**　驻军、经略和世家争地共用一套省镇份额。旧档如有超额，会保留玩家份额并写入纪事。
+- [本版发布页](https://github.com/showmakerd/ming-family-downloads/releases/tag/v2.2.0) · [更新细则](优化与更新说明.md) · [测试、存档与开发交接](制作/v2.2-交接.md)
+
+| 五府名帖 | 两府交涉 | 一纸茶约 |
+| --- | --- | --- |
+| [![五府名帖](制作/五府名帖手机预览.png)](制作/五府名帖手机预览.png) | [![世家往来](制作/世家往来手机预览.png)](制作/世家往来手机预览.png) | [![一纸茶约](制作/一纸茶约手机预览.png)](制作/一纸茶约手机预览.png) |
 
 ## v2.1 · 一门三房
 
@@ -39,7 +52,7 @@
 
 - `大明世家.html` / `大明世家手机版.html`：最新单文件离线版
 - `优化与更新说明.md`：全部代码修改与玩法设计详细说明文档
-- `制作/`：全部游戏源代码（`engine.js`、`houses.js`、`world.js`、`events.js`、`exam.js`、`sea.js`、`pedigree.js`、`app.js` 等）、样式、素材原画、构建与校验脚本
+- `制作/`：全部游戏源代码（`engine.js`、`diplomacy.js`、`embassy.js`、`houses.js`、`world.js`、`events.js`、`exam.js`、`sea.js`、`pedigree.js`、`app.js` 等）、样式、素材原画、构建与校验脚本
 - `手机版/dist/`：独立手机网页静态发布目录
 - `手机扫码玩.exe`：Windows 局域网扫码游玩工具
 

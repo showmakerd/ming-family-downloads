@@ -293,10 +293,25 @@ globalThis.World = (Ming => {
       }
       if(b.ascended&&rv.status==='puppet')rv.puppetName=rv.headName=b.name;
     }
+    if(typeof Diplomacy!=='undefined'&&g.diplomacy)Diplomacy.sync(g);
+  }
+  // 所有省镇共用同一分配规则。先用空余份额，必要时才挤占另一方。
+  function share(reg,side,delta,peace=false){
+    const other=side==='player'?'rivalCtrl':'player',prev=reg[side];
+    reg[side]=clamp(prev+delta,0,peace?100-reg[other]:100);
+    reg[other]=clamp(reg[other],0,100-reg[side]);
+    return reg[side]-prev;
+  }
+  const protectedZone=(g,reg,closing=false)=>!!reg.rivalId&&typeof Diplomacy!=='undefined'&&Diplomacy.truce(g,reg.rivalId,closing);
+  function shift(g,reg,delta){
+    return share(reg,'player',delta,protectedZone(g,reg));
   }
   function migrate(g){
     const w=init(g);
     rebalanceGarrisons(g);
+    const fixed=w.regions.filter(r=>r.player+r.rivalCtrl>100);
+    for(const reg of fixed)share(reg,'player',0);
+    if(fixed.length)log(g,'家业','重核省镇份额',fixed.map(r=>regionName(r.id)).join('、')+'的重叠份额已扣除，本族原有影响不变。');
     const linked=new Set();
     for(const rv of w.rivals){
       for(const L of rv.ladies)if(L.pregnant){
@@ -330,21 +345,18 @@ globalThis.World = (Ming => {
     for(const reg of w.regions){
       if(reg.garrison>0){
         const push=Math.min(4,Math.max(1,Math.floor(reg.garrison/45)));
-        reg.player=clamp(reg.player+push,0,100);
-        if(reg.rivalCtrl>0)reg.rivalCtrl=clamp(reg.rivalCtrl-Math.ceil(push/2),0,100);
+        share(reg,'player',push,protectedZone(g,reg,true));
       }
-      if(reg.rivalId){
+      if(typeof Diplomacy==='undefined'&&reg.rivalId){
         const rv=rivalOf(g,reg.rivalId);
-        if(rv&&rv.status==='active'&&reg.rivalCtrl<70&&reg.garrison<50&&random(g,1,100)<=28){
-          reg.rivalCtrl=clamp(reg.rivalCtrl+2,0,100);
-          if(reg.player+reg.rivalCtrl>100)reg.player=Math.max(0,100-reg.rivalCtrl);
-        }
+        if(rv&&rv.status==='active'&&reg.rivalCtrl<70&&reg.garrison<50&&random(g,1,100)<=28)share(reg,'rivalCtrl',2);
       }
     }
     for(const rv of w.rivals){
       for(const L of rv.ladies){
+        if(L.death!=null||L.personId)continue;
         if(g.t%4===0)L.age++;
-        if(L.age>=78&&!L.pregnant){
+        if(L.age>=78&&!L.pregnant&&typeof Diplomacy==='undefined'){
           const seq=(L.seq||0)+1;
           Object.assign(L,{id:L.id.split('-')[0]+'-'+seq,seq,age:23,role:L.sex?'族女':'族子',
             name:rv.surname+pick(g,bastardGiven[L.sex]),face:random(g,0,8),
@@ -378,8 +390,8 @@ globalThis.World = (Ming => {
             for(const i of [0,1,5])Ming.addStat(b,i,2);
           }
         }
-        if(b.death!=null&&(b.ascended||b.regency)&&rv.status!=='annexed'){
-          b.ascended=false;b.regency=false;
+        if(b.death!=null&&(b.ascended||b.regency||b.independent)&&rv.status!=='annexed'){
+          b.ascended=false;b.regency=false;b.independent=false;
           rv.status='active';rv.tribute=0;rv.puppetName='';rv.headName=rv.heirName;
           log(g,'宗族',b.name+'辞世',rv.title+'另立家主，贡银中止。');
         }
@@ -388,6 +400,7 @@ globalThis.World = (Ming => {
       if(rv.status==='puppet'&&g.t%4===0&&random(g,1,100)<=40)g.fame+=1;
     }
     syncKin(g);
+    if(typeof Diplomacy!=='undefined')Diplomacy.afterSeason(g);
     const ctrl=controlledRegions(g);
     if(ctrl.length>=2&&g.t%4===0)g.fame+=Math.min(3,Math.floor(ctrl.length/2));
   }
@@ -451,9 +464,7 @@ globalThis.World = (Ming => {
       const reg=regionOf(g,payload.regionId);
       if(reg){
         const old=reg.player;
-        reg.player=clamp(reg.player+payload.regionDelta,0,100);
-        if(payload.regionDelta>0&&reg.rivalCtrl>0)reg.rivalCtrl=clamp(reg.rivalCtrl-Math.floor(payload.regionDelta*0.6),0,100);
-        if(reg.player+reg.rivalCtrl>100)reg.rivalCtrl=Math.max(0,100-reg.player);
+        shift(g,reg,payload.regionDelta);
         parts.push(regionName(reg.id)+'势力 '+sign(reg.player-old)+'%');
       }
     }
@@ -467,7 +478,7 @@ globalThis.World = (Ming => {
     if(payload.allLadiesAffection){
       let hit=0;
       for(const rv of w.rivals)if(rv.status==='active')for(const L of rv.ladies){
-        if(!L.seduced&&L.sex===1){
+        if(availableTarget(rv,L)&&!L.seduced&&L.sex===1){
           L.affection=clamp(L.affection+payload.allLadiesAffection,0,100);
           if(L.affection>=100){L.seduced=true;L.loverId=p.id;}
           hit++;
@@ -476,11 +487,11 @@ globalThis.World = (Ming => {
       if(hit)parts.push('敌族女眷倾心度 '+sign(payload.allLadiesAffection));
     }
     if(payload.rivalHit){
-      const rv=w.rivals.filter(r=>r.status==='active').sort((a,b)=>b.heirStrength-a.heirStrength)[0];
+      const rv=w.rivals.filter(r=>r.status==='active'&&(typeof Diplomacy==='undefined'||!Diplomacy.truce(g,r.id))).sort((a,b)=>b.heirStrength-a.heirStrength)[0];
       if(rv){
         rv.heirStrength=clamp(rv.heirStrength-24,0,100);
         const reg=regionOf(g,rv.region);
-        if(reg)reg.rivalCtrl=clamp(reg.rivalCtrl-14,0,100);
+        if(reg&&!protectedZone(g,reg))share(reg,'rivalCtrl',-14);
         parts.push('重创'+rv.title+'嫡嗣稳固度 -24');
       }
     }
@@ -602,6 +613,7 @@ globalThis.World = (Ming => {
     if(g.end||g.event)return '请先处理当前事件。';
     const w=init(g),reg=regionOf(g,regionId),def=regionDef(regionId);
     if(!reg||!def)return '未找到该省镇。';
+    if(protectedZone(g,reg))return '两家有约，暂不争地。可在世家往来查看期限。';
     if(reg.actAt===g.t)return def.prov+'·'+def.name+'本季已开展过经略行动。';
     if(reg.player>=100)return def.prov+'已完全归属本族掌控。';
     const p=Ming.current(g);
@@ -612,11 +624,10 @@ globalThis.World = (Ming => {
       const cost=28;
       if(g.money<cost)return '军费不足，需 '+cost+' 两。';
       g.money-=cost;reg.actAt=g.t;
-      const gain=clamp(14+Math.floor(freeSoldiers(g)/45)+Math.floor(w.training/14)+Math.floor(p.s[1]/25)+(insider?6:0),14,32);
+      let gain=clamp(14+Math.floor(freeSoldiers(g)/45)+Math.floor(w.training/14)+Math.floor(p.s[1]/25)+(insider?6:0),14,32);
       const wasCtrl=reg.player>=50;
-      reg.player=clamp(reg.player+gain,0,100);
-      if(reg.rivalCtrl>0)reg.rivalCtrl=clamp(reg.rivalCtrl-Math.round(gain*0.85),0,100);
-      if(reg.player+reg.rivalCtrl>100)reg.rivalCtrl=Math.max(0,100-reg.player);
+      gain=shift(g,reg,gain);
+      if(rv&&typeof Diplomacy!=='undefined')Diplomacy.contest(g,rv,true);
       const addRisk=g.court?0:5;
       w.risk=clamp(w.risk+addRisk,0,100);
       if(rv&&rv.status==='active')rv.hostility=clamp(rv.hostility+10,0,100);
@@ -631,11 +642,10 @@ globalThis.World = (Ming => {
     const cost=32+Math.floor(reg.player*0.35);
     if(g.money<cost)return '家银不足，商脉经略需 '+cost+' 两。';
     g.money-=cost;reg.actAt=g.t;
-    const gain=clamp(10+Math.floor((p.s[0]+p.s[5])/28)+(insider?6:0),10,24);
+    let gain=clamp(10+Math.floor((p.s[0]+p.s[5])/28)+(insider?6:0),10,24);
     const wasCtrl=reg.player>=50;
-    reg.player=clamp(reg.player+gain,0,100);
-    if(reg.rivalCtrl>0)reg.rivalCtrl=clamp(reg.rivalCtrl-Math.floor(gain*0.6),0,100);
-    if(reg.player+reg.rivalCtrl>100)reg.rivalCtrl=Math.max(0,100-reg.player);
+    gain=shift(g,reg,gain);
+    if(rv&&typeof Diplomacy!=='undefined')Diplomacy.contest(g,rv,false);
     if(!wasCtrl&&reg.player>=50){
       g.fame+=6;
       log(g,'家业','掌控'+def.prov,p.name+'广布人脉商行，'+g.house+'氏正式掌控'+def.prov+'·'+def.name+'（'+reg.player+'%）！家声 +6，每季增收 '+def.income+' 两。');
@@ -656,6 +666,9 @@ globalThis.World = (Ming => {
     return adults.find(p=>p.id===g.head)||adults[0];
   }
 
+  function availableTarget(rv,L){
+    return L.death==null&&!L.personId&&L.id!==rv.headKey;
+  }
   function seduceOdds(g,rv,L,agent){
     if(!agent)return 0;
     const beauty=[0,6,14,22][geneTier(agent,'beauty')];
@@ -668,6 +681,7 @@ globalThis.World = (Ming => {
     const w=init(g),rv=rivalOf(g,rivalId);
     if(!rv||rv.status!=='active')return '该敌族已无需勾引。';
     const L=rv.ladies.find(x=>x.id===ladyId);
+    if(!L||!availableTarget(rv,L))return '此人已不能往来。';
     if(!L||L.age<18)return '未找到成年目标人物。';
     if(L.seduced)return L.name+'早已暗中归心。';
     if(L.seduceAt===g.t)return '本季已密会过'+L.name+'，切忌操之过急以免露馅。';
@@ -702,6 +716,7 @@ globalThis.World = (Ming => {
     const w=init(g),rv=rivalOf(g,rivalId);
     if(!rv||rv.status!=='active')return '该族已归附。';
     const L=rv.ladies.find(x=>x.id===ladyId);
+    if(!L||!availableTarget(rv,L))return '此人已不能往来。';
     if(!L||!L.seduced)return '需先将对方勾引到手（倾心度满 100）。';
     if(L.pregnant)return '对方已有身孕，预计 '+(L.pregnant.dueT-g.t)+' 季后暗中诞子。';
     if(rv.bastards.length>=2)return rv.title+'府中已有两位暗脉私生子，不宜再冒险。';
@@ -763,6 +778,7 @@ globalThis.World = (Ming => {
     if(g.end||g.event)return '请先处理当前事件。';
     const w=init(g),rv=rivalOf(g,rivalId);
     if(!rv||rv.status!=='active')return '该族早已在掌控之中。';
+    if(protectedZone(g,regionOf(g,rv.region)))return '两家有约，请先前往世家往来解约。';
     const b=rv.bastards.find(x=>x.id===bastardId);
     if(!b||b.ascended||b.death!=null)return '未找到可推上位的私生子。';
     if(rv.bastards.some(q=>q!==b&&q.regency))return '府中已有摄政继承人。';
@@ -779,7 +795,7 @@ globalThis.World = (Ming => {
     if(useArmy&&!g.court)w.risk=clamp(w.risk+10,0,100);
     if(random(g,1,100)<=odds){
       if(!grown(g,b)){
-        b.regency=true;rv.headName='族老摄政';rv.tribute=0;
+        b.regency=true;rv.headName='族老摄政';rv.tribute=0;syncKin(g);
         log(g,'宗族',b.name+'受拥立','未满十八，由族老摄政，成年前无贡银。');
         return '拥立成功，族老摄政至十八岁，暂不进贡。';
       }
@@ -796,9 +812,9 @@ globalThis.World = (Ming => {
   function install(g,rv,b){
     b.regency=false;b.ascended=true;
     rv.status='puppet';rv.headName=rv.puppetName=b.name;
-    rv.hostility=0;rv.tribute=26+Math.round(rv.power*.35);
+    rv.hostility=0;rv.tribute=26+Math.round(rv.power*.35);syncKin(g);
     const reg=regionOf(g,rv.region);
-    if(reg){reg.player=Math.max(reg.player,72);reg.rivalCtrl=Math.min(reg.rivalCtrl,18);}
+    if(reg)share(reg,'player',Math.max(0,72-reg.player));
     g.fame+=16;
     log(g,'宗族',b.name+'亲政',rv.title+'归附，每季贡银 '+rv.tribute+' 两，家声 +16。');
     return b.name+'亲政，每季贡银 '+rv.tribute+' 两。';
@@ -806,7 +822,7 @@ globalThis.World = (Ming => {
   function releaseRegent(g,id,kid){
     const rv=rivalOf(g,id),b=rv?.bastards.find(q=>q.id===kid);
     if(g.event||g.end||!b?.regency||!grown(g,b))return '尚未成年。';
-    b.regency=false;b.independent=true;rv.status='independent';rv.headName=b.name;g.fame+=20;
+    b.regency=false;b.independent=true;rv.status='independent';rv.headName=b.name;g.fame+=20;syncKin(g);
     log(g,'宗族',b.name+'自立门户','两家平等往来，不收贡银，家声 +20。');
     return '尊其自立，家声 +20。';
   }
@@ -853,7 +869,7 @@ globalThis.World = (Ming => {
     g.fame+=12;
     rv.status='annexed';rv.tribute=0;
     const reg=regionOf(g,rv.region);
-    if(reg){reg.player=100;reg.rivalCtrl=0;}
+    if(reg)share(reg,'player',100);
     log(g,'家业','吞并'+rv.title,'在暗脉家主'+rv.puppetName+'配合下，彻底并吞'+rv.title+'田产商号，净得家银 '+(windfall-cost)+' 两，家声 +12，'+regionName(rv.region)+'全境归心！');
     return '已彻底吞并'+rv.title+'！净获 '+(windfall-cost)+' 两，家声 +12！';
   }
@@ -1159,7 +1175,7 @@ globalThis.World = (Ming => {
       <div><span>掌控省镇</span><b>${ctrlCount} / ${REGIONS.length} 省镇</b><small>每季地盘贡银 +${income(g)} 两</small></div>
       <div><span>家族私兵</span><b>${w.soldiers} / ${cap} 人</b><small>机动 ${free} · 护航 ${escorts(g)} · 操练 ${w.training} · 军饷 −${upkeep(g)} 两/季</small></div>
       <div class="wm-risk-${risk.cls}"><span>朝廷风险度</span><b>${w.risk} / 100 · ${risk.label}</b><small>${g.court?'皇室禁军无猜忌':'每季变化 '+sign(rd)+' · 容忍 '+safe+' 人'}</small></div>
-      <div><span>大明声势</span><b>${puppets(g).length} 傀儡 / ${w.rivals.filter(r=>r.status==='annexed').length} 吞并</b><small>${btn('clanSub:intrigue','前往「族谱·世家暗谋」 →','plainLink wm-jump-link')}</small></div>
+      <div><span>大明声势</span><b>${puppets(g).length} 傀儡 / ${w.rivals.filter(r=>r.status==='annexed').length} 吞并</b><small>${btn('clanSub:intrigue','前往「族谱·世家往来」 →','plainLink wm-jump-link')}</small></div>
     </div>`;
 
     const regionCard=`<section class="wm-card wm-region-box${v.drawer?' wm-drawer':''}">
@@ -1177,10 +1193,11 @@ globalThis.World = (Ming => {
         <div><span>${g.house}氏影响力 <b>${reg.player}%</b></span><i class="wm-bar"><b style="width:${reg.player}%;background:#215d55"></b></i></div>
         ${rv?`<div><span>${rv.title}影响力 <b>${reg.rivalCtrl}%</b></span><i class="wm-bar"><b style="width:${reg.rivalCtrl}%;background:${rv.color}"></b></i></div>`:''}
       </div>
+      <p class="wm-perk">未归属 ${100-reg.player-reg.rivalCtrl}%${protectedZone(g,reg)?' · 两家有约，暂不争地。':''}</p>
       <p class="wm-perk"><b>掌控收益${isCtrl?'':'（还差 '+(50-reg.player)+'%）'}</b>：每季地盘进账 +${def.income} 两 · ${def.bonusText}${isCtrl?' <strong class="wm-active-tag">已生效</strong>':'（未掌控）'}</p>
       <div class="wm-actions">
-        ${btn('world:expand:'+reg.id,'商脉经略（'+expandCost+'两）','solid',reg.actAt===g.t||reg.player>=100||g.money<expandCost?'disabled':'')}
-        ${btn('world:force:'+reg.id,'私兵震慑（28两 · 风险+5）','redBtn',reg.actAt===g.t||reg.player>=100||freeSoldiers(g)<50||g.money<28?'disabled':'')}
+        ${btn('world:expand:'+reg.id,'商脉经略（'+expandCost+'两）','solid',protectedZone(g,reg)||reg.actAt===g.t||reg.player>=100||g.money<expandCost?'disabled':'')}
+        ${btn('world:force:'+reg.id,'私兵震慑（28两 · 风险+5）','redBtn',protectedZone(g,reg)||reg.actAt===g.t||reg.player>=100||freeSoldiers(g)<50||g.money<28?'disabled':'')}
       </div>
       <div class="wm-garrison">
         <span>当地驻防私兵：<b>${reg.garrison} 人</b>（机动可用 ${free} 人，驻兵每季自动稳固势力）</span>
@@ -1247,7 +1264,7 @@ globalThis.World = (Ming => {
           <span>盘踞省镇：<b>${regDef.prov} · ${regDef.name}</b></span>
         </div>`;
 
-    const targets=rv.ladies.slice().sort((a,b)=>{
+    const targets=rv.ladies.filter(L=>availableTarget(rv,L)).sort((a,b)=>{
       if(!agent)return 0;
       return (a.sex!==agent.sex?0:1)-(b.sex!==agent.sex?0:1);
     });
@@ -1349,6 +1366,6 @@ globalThis.World = (Ming => {
   }
 
   return {REGIONS,regionName,init,maxSoldiers,safeSoldiers,freeSoldiers,upkeep,income,regionBonus,officeBonus,riskDelta,riskStage,
-    migrate,expecting,syncKin,rebalanceGarrisons,alerts,mapAlerts,intrigueAlerts,afterSeason,riskEvent,applyEvent,mapPanel,intriguePanel,handle,controlledRegions,puppets,cameraState};
+    share,station,migrate,expecting,syncKin,rebalanceGarrisons,alerts,mapAlerts,intrigueAlerts,afterSeason,riskEvent,applyEvent,mapPanel,intriguePanel,handle,controlledRegions,puppets,cameraState};
 })(typeof module!=='undefined'?require('./engine.js'):Ming);
 if(typeof module!=='undefined')module.exports=globalThis.World;

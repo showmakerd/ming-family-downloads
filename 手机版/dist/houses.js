@@ -408,6 +408,7 @@ globalThis.Houses=(M=>{
       <section class="house-letter"><div class="house-title"><b>闽地粮约 · 隔代家书</b><i>${c?.reply?'阅':c?'契':'约'}</i></div><p>${pledgeStory(g)}</p>
         ${!c&&r?button('sign',r.terms?'签下粮约 · 房银 20 两':'经营满一季可签约','','solid',!r.terms||!p||r.capital<20):''}
       </section>
+      ${i===0&&typeof Embassy!=='undefined'?btn('env:detail:r1','春茶来信 · '+Embassy.tea(g)+' ›','house-link'):''}
       <small>各房跟随创房人一支记录。管事故去优先由合适的成年子女接任，缺人时可跨支任命。现实模式始终由你授印。房银与公账分开，破产前需亲自调回。</small>
     </div>`;
   }
