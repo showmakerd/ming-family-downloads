@@ -303,6 +303,7 @@ const Ming = (() => {
     applyGeneBorn(p);
     p.adopt=adopt;
     p.apt=seedSpecials(g,p);
+    if(typeof Houses!=='undefined')Houses.initPerson(g,p);
     return p;
   }
   function create(seed=Date.now(),sex=0,surname='',difficulty='easy',customGiven='') {
@@ -324,6 +325,7 @@ const Ming = (() => {
     log(g,'宗族',p.name+'接掌家业','年届十八，立户于应天府。天生「'+gInfo.name+'」血脉，自此'+g.house+'氏一脉由你执掌。');
     if(typeof World!=='undefined')World.init(g);
     if(typeof Sea!=='undefined')Sea.init(g);
+    if(typeof Houses!=='undefined')Houses.init(g);
     return g;
   }
   // 以谱中父母、婚配的实际连线认亲。再婚后，过去的婚配仍可追溯。
@@ -479,6 +481,7 @@ const Ming = (() => {
     if(typeof World!=='undefined')World.init(g);
     if(typeof Sea!=='undefined')Sea.init(g);
     if(typeof World!=='undefined')World.migrate(g);
+    if(typeof Houses!=='undefined')Houses.init(g);
     if(g.calendar===2)return g;
     Object.assign(g,{calendar:2,unit:isReal(g)?1:90,day:0,dust:0,renown:0,court:null});
     for(const p of g.people){
@@ -623,6 +626,7 @@ const Ming = (() => {
 
   function wed(g,p,q,independent=false){
     q.id=g.next++;q.mate=p.id;p.mate=q.id;
+    if(typeof Houses!=='undefined')Houses.initPerson(g,q);
     p.wedAt=q.wedAt=stamp(g);
     q.familyAt=p.familyAt=stamp(g)+90;
     if(independent)p.side=p.id;
@@ -807,8 +811,8 @@ const Ming = (() => {
       unique.add(i);
     }
     const e=g.event;
-    if(g.inbox&&(!e||!byId(g,g.inbox.actor)||!Array.isArray(g.inbox.queue)||g.inbox.queue.length>g.people.length+4||
-      !g.inbox.queue.every(t=>['sea','risk','office','hooks'].includes(t)||typeof t==='string'&&/^gift:\d+$/.test(t)&&byId(g,Number(t.slice(5))))))return false;
+    if(g.inbox&&(!e||!byId(g,g.inbox.actor)||!Array.isArray(g.inbox.queue)||g.inbox.queue.length>g.people.length+6||
+      !g.inbox.queue.every(t=>['sea','risk','office','hooks','letter','petition'].includes(t)||typeof t==='string'&&/^gift:\d+$/.test(t)&&byId(g,Number(t.slice(5))))))return false;
     if(!e)return true;
     if(g.end||!byId(g,e.id)||typeof e.title!=='string'||typeof e.story!=='string'||!Array.isArray(e.opts)||e.opts.length<2||e.opts.length>4||e.kind&&!['奇遇','宗族','仕途','大事'].includes(e.kind))return false;
     // 强制抉择必须至少有一项可支付，否则读档后会困在不能关闭的弹窗里。
@@ -851,7 +855,8 @@ const Ming = (() => {
     const worldExam=typeof World!=='undefined'?World.officeBonus(g,r):0;
     const honorExam=r===0&&p.honors?.length?Math.min(12,p.honors.length*4+(p.honors.includes('状元')?6:0)):0;
     const modExam=r===0?((g.mods||[]).find(m=>m.id==='scholar_boom')?.val||0):0;
-    const odds=clamp(Math.floor(72-rules.pressure+(p.s[r]-major)*1.8+(p.s[3]-60)*.35+(p.s[2]-60)*.18+p.fails[r]*16+(r===0&&connected(g,3)?8:0)+tier(p,r)*2+geneExam+worldExam+honorExam+modExam),20,100);
+    const teaching=r===0&&typeof Houses!=='undefined'?Houses.schoolCost(g,p):0;
+    const odds=clamp(Math.floor(72-rules.pressure-teaching+(p.s[r]-major)*1.8+(p.s[3]-60)*.35+(p.s[2]-60)*.18+p.fails[r]*16+(r===0&&connected(g,3)?8:0)+tier(p,r)*2+geneExam+worldExam+honorExam+modExam),20,100);
     return {lv,exam,name,major,social,fame,cost,salary,rep,req,lack,odds,ready:!lack.length};
   }
   function plan(g,p,key,option=0,days=g.unit){
@@ -912,6 +917,7 @@ const Ming = (() => {
     }
     if(skill>=0&&skill<4)a.special=skill;
     a.once=key==='office'||key==='love'&&a.act!=='bond';
+    if(typeof Houses!=='undefined')Houses.adapt(g,p,a);
     const missing=a.cost*(a.once?90:Math.min(days,90))-(g.money*90+g.dust);
     if(missing>0)a.why='家银不足，还差 '+round(missing/90)+' 两';
     return a;
@@ -1056,6 +1062,8 @@ const Ming = (() => {
     while(box.queue.length&&!g.event){
       const type=box.queue.shift();
       if(type.startsWith('gift:'))g.event=keepsake(g,byId(g,Number(type.slice(5))));
+      if(type==='petition'&&typeof Houses!=='undefined')g.event=Houses.petition(g);
+      if(type==='letter'&&typeof Houses!=='undefined')g.event=Houses.letter(g);
       if(type==='sea'&&typeof Sea!=='undefined')g.event=Sea.voyageEvent(g);
       if(type==='risk'&&typeof World!=='undefined')g.event=World.riskEvent(g);
       if(type==='office'){
@@ -1083,6 +1091,8 @@ const Ming = (() => {
       const truth=ev.opts.find(o=>o.odds===100);
       msg=(c===truth?'断案得当。':'判断有误。')+'真相是'+(truth?.label||'线索所指之人')+' '+msg;
     }
+    if(ok&&c.petition!=null&&typeof Houses!=='undefined')Houses.reply(g,p,c.petition);
+    if(ok&&c.houseVote!=null&&typeof Houses!=='undefined')Houses.decide(g,c.houseVote);
     if(ok&&c.state){
       const court=g.court,old=court.trust;
       court.treasury+=c.state[0];court.trust=clamp(old+c.state[1]);
@@ -1164,6 +1174,7 @@ const Ming = (() => {
   function ageAll(g) {
     for(const p of alive(g)){
       const a=age(g,p);
+      if(typeof Houses!=='undefined')Houses.seasonMind(g,p);
       const free=Math.max(0,90-(p.activeDays||0));p.activeDays=0;delete p.base;
       if(free){
         const n=p.pref;
@@ -1328,6 +1339,7 @@ const Ming = (() => {
         if(a.special!=null)develop(p,a.special,until);
         gain(p,a.inc,until);addRate(g,'fame','renown',a.rep*until);
       }
+      if(typeof Houses!=='undefined')Houses.record(g,p,key,until);
       p.activeDays=(p.activeDays||0)+until;
       addRate(g,'money','dust',(ledger.net-(task.once?0:a.cost))*until);
       if(fisc)addRate(g.court,'treasury','remainder',fisc.surplus*until);
@@ -1353,6 +1365,7 @@ const Ming = (() => {
         if(g.mods?.length)g.mods=g.mods.filter(m=>m.until>g.t);
         ageAll(g);
         relativesAct(g);
+        if(typeof Houses!=='undefined')Houses.afterSeason(g);
         if(g.court&&g.t%4===0)g.court.trust=clamp(g.court.trust-2);
         if(typeof World!=='undefined')World.afterSeason(g);
       }
@@ -1366,6 +1379,8 @@ const Ming = (() => {
         if(seasonEnd)queue.push('sea','risk');
         if(seasonEnd||isOnce)queue.push('office');
         if(seasonEnd&&typeof SpecialEvents!=='undefined')queue.push('hooks');
+        if(g.housebook?.pledge&&!g.housebook.pledge.reply&&g.t>=g.housebook.pledge.due)queue.push('letter');
+        if(seasonEnd&&typeof Houses!=='undefined')queue.push('petition');
         if(queue.length){
           g.inbox={actor:p.id,queue};
           deliver(g);

@@ -100,7 +100,9 @@ globalThis.Sea = (Ming => {
     return Math.max(12,Math.round(c.cost*(1-Math.min(0.35,owned*0.05))));
   }
 
-  function estimateVoyage(g,ship,routeId,cargoId,escort){
+  const commander=g=>typeof Houses!=='undefined'?Houses.escort(g):null;
+  const guardOptions=g=>commander(g)?[0,20,30,60]:[0,30,60];
+  function estimateVoyage(g,ship,routeId,cargoId,escort,officer=escort===20?commander(g):null){
     const sDef=shipDef(ship.type),cDef=cargoDef(cargoId),rDef=routeDef(routeId),pol=policy(g);
     const w=typeof World!=='undefined'?World.init(g):null;
     const ctrlPort=w&&w.regions.some(r=>r.id===rDef.port&&r.player>=50);
@@ -108,7 +110,7 @@ globalThis.Sea = (Ming => {
     const ownedProp=cDef.propIdx>=0?(g.property[cDef.propIdx]||0):0;
     const propMult=1+Math.min(0.4,ownedProp*0.08)+(cargoId==='porcelain'&&ctrlJX?0.25:0)+(ctrlPort?0.2:0);
     const profit=Math.round(rDef.baseProfit*sDef.cargo*cDef.mult*pol.mult*propMult);
-    const defense=sDef.guard+Math.round(escort*0.75)+(w?Math.floor(w.training*0.2):0);
+    const defense=sDef.guard+Math.round((escort+(officer&&officer.death==null&&escort>=20?10+Math.floor(Houses.fit(g,officer,1)/2):0))*0.75)+(w?Math.floor(w.training*0.2):0);
     const safeOdds=clamp(Math.round(100-Math.max(4,rDef.danger-defense*0.45)),42,97);
     const riskAdd=g.court?0:Math.round(rDef.riskBan*pol.riskScale*(ctrlPort?0.5:1));
     return {cost:cargoCost(g,cargoId),profit,safeOdds,riskAdd,ctrlPort};
@@ -123,7 +125,7 @@ globalThis.Sea = (Ming => {
     if(!rDef||!cDef)return '请选择航线与货物。';
     const w=typeof World!=='undefined'?World.init(g):null;
     const free=w?World.freeSoldiers(g):0;
-    if(![0,30,60].includes(escort)||escort>free)return '机动私兵不足，请重新选择护航人数。';
+    if(!guardOptions(g).includes(escort)||escort>free)return '机动私兵不足，请重新选择护航人数。';
     const guard=escort;
     const est=estimateVoyage(g,ship,routeId,cargoId,guard);
     if(g.money<est.cost)return '采买货本不足，需 '+est.cost+' 两。';
@@ -131,7 +133,7 @@ globalThis.Sea = (Ming => {
     if(w&&est.riskAdd){w.risk=clamp(w.risk+est.riskAdd,0,100);}
     s.voyages.push({
       id:s.nextId++,shipId:ship.id,shipName:ship.name,shipType:ship.type,
-      route:routeId,cargo:cargoId,escort:guard,
+      route:routeId,cargo:cargoId,escort:guard,officer:guard===20?commander(g).id:0,
       startDay:Ming.stamp(g),dueDay:Ming.stamp(g)+rDef.turns*90,cost:est.cost,
       expected:est.profit,safeOdds:est.safeOdds,eventDone:false
     });
@@ -145,13 +147,18 @@ globalThis.Sea = (Ming => {
       if(v.escort>available){
         v.escort=available;
         const ship=g.sea.ships.find(sh=>sh.id===v.shipId);
-        v.safeOdds=Math.min(v.safeOdds,estimateVoyage(g,ship,v.route,v.cargo,v.escort).safeOdds);
+        v.safeOdds=Math.min(v.safeOdds,estimateVoyage(g,ship,v.route,v.cargo,v.escort,byId(g,v.officer)||null).safeOdds);
       }
       available-=v.escort;
     }
   }
   function arrive(g){
     const s=init(g),now=Ming.stamp(g);
+    for(const v of s.voyages)if(v.officer&&byId(g,v.officer)?.death!=null){
+      v.officer=0;
+      const sh=s.ships.find(x=>x.id===v.shipId);
+      v.safeOdds=Math.min(v.safeOdds,estimateVoyage(g,sh,v.route,v.cargo,v.escort,null).safeOdds);
+    }
     const done=s.voyages.filter(v=>now>=v.dueDay);
     if(!done.length)return;
     s.voyages=s.voyages.filter(v=>now<v.dueDay);
@@ -186,7 +193,7 @@ globalThis.Sea = (Ming => {
     v.eventDone=true;
     const p=byId(g,g.head),rDef=routeDef(v.route);
     if(v.route==='nagasaki'||v.route==='manila'){
-      const hasGuard=v.escort>=30;
+      const hasGuard=v.escort>=30||v.escort>=20&&v.officer&&byId(g,v.officer)?.death==null;
       return {
         id:p.id,kind:'大事',era:'海疆风云',
         title:'黑潮截船 · 倭寇快艇现身！',
@@ -222,7 +229,7 @@ globalThis.Sea = (Ming => {
     if(!idleShips.some(sh=>sh.id===v.shipId))v.shipId=idleShips[0]?.id||0;
     const selShip=idleShips.find(sh=>sh.id===v.shipId);
     const freeArmy=typeof World!=='undefined'?World.freeSoldiers(g):0;
-    if(v.escort>freeArmy)v.escort=0;
+    if(v.escort>freeArmy||!guardOptions(g).includes(v.escort))v.escort=0;
     const est=selShip?estimateVoyage(g,selShip,v.route,v.cargo,Math.min(v.escort,freeArmy)):null;
 
     const statusBar=`<div class="sea-banner ${pol.open?'is-open':''}">
@@ -241,7 +248,7 @@ globalThis.Sea = (Ming => {
       <div class="sea-dispatch">
         <div class="sea-row">
           <label>选择待命海船<select id="sea-ship">${idleShips.length?idleShips.map(sh=>`<option value="${sh.id}" ${sh.id===v.shipId?'selected':''}>${sh.name}（载货×${shipDef(sh.type).cargo} · 远航${sh.trips}次）</option>`).join(''):'<option value="0">所有海船均在航行中</option>'}</select></label>
-          <label>随船私兵护航（机动可用 ${freeArmy} 人）<select id="sea-escort">${[0,30,60].map(n=>`<option value="${n}" ${n===v.escort?'selected':''} ${n>freeArmy?'disabled':''}>${n?n+' 名私兵护航（大幅提升平安率）':'不派私兵'}</option>`).join('')}</select></label>
+          <label>随船私兵护航（机动可用 ${freeArmy} 人）<select id="sea-escort">${guardOptions(g).map(n=>`<option value="${n}" ${n===v.escort?'selected':''} ${n>freeArmy?'disabled':''}>${n===20?'主将'+commander(g).name+'带队 · 20 人抵 30 人':n?n+' 名私兵护航':'不派私兵'}</option>`).join('')}</select></label>
         </div>
         <div class="sea-pick-grid">
           <div><small class="sea-lbl">选择出洋货品</small><div class="sea-pills">${CARGOS.map(c=>btn('sea:cargo:'+c.id,`<b>${c.name}</b><small>本银 ${cargoCost(g,c.id)} 两</small>`,v.cargo===c.id?'on':'')).join('')}</div></div>
@@ -257,7 +264,7 @@ globalThis.Sea = (Ming => {
     const activeSection=s.voyages.length?`<h3 class="divider">在航船队（到期当日返港）</h3>
       <div class="sea-voyages">${s.voyages.map(vo=>{
         const r=routeDef(vo.route),c=cargoDef(vo.cargo);
-        return `<div class="sea-v-row"><div><strong>${vo.shipName} → ${r.name}</strong><small>载货：${c.name}${vo.escort?' · 私兵护航 '+vo.escort+' 人':''} · 预计返银 ${vo.expected} 两 · 平安率 ${vo.safeOdds}%</small></div><span class="wm-pill is-mine">${returnDate(g,vo.dueDay)} · 余 ${vo.dueDay-Ming.stamp(g)} 天</span></div>`;
+        return `<div class="sea-v-row"><div><strong>${vo.shipName} → ${r.name}</strong><small>载货：${c.name}${vo.escort?' · 私兵护航 '+vo.escort+' 人':''}${vo.officer?' · 主将 '+byId(g,vo.officer).name:''} · 预计返银 ${vo.expected} 两 · 平安率 ${vo.safeOdds}%</small></div><span class="wm-pill is-mine">${returnDate(g,vo.dueDay)} · 余 ${vo.dueDay-Ming.stamp(g)} 天</span></div>`;
       }).join('')}</div>`:'';
 
     const receipts=`<details class="voyage-book" ${s.ledger.length?'open':''}><summary>海贸账簿 · 最近八航</summary>

@@ -833,6 +833,7 @@ globalThis.World = (Ming => {
     p.bastard=true;
     delete p._geneUpgrades;
     g.people.push(p);
+    if(typeof Houses!=='undefined')Houses.initPerson(g,p);
     b.claimed=true;b.personId=p.id;
     if(b.regency){b.regency=false;b.clout=0;rv.headName=rv.heirName;}
     syncKin(g);

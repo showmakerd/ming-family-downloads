@@ -137,7 +137,7 @@ const Pedigree=(()=>{
      const badge=role?`<i class="ft-badge">${role}</i>`:'';
      const geneDot=geneInfo?`<i class="ft-gene-dot tier-${geneInfo.tier}" title="血脉：${geneInfo.name}"></i>`:'';
      const tip=`${name} · ${M.title(g,p)} · ${who}${geneInfo?' · 血脉「'+geneInfo.name+'」':''}（点击查看详情）`;
-     const body=`<span class="ft-avatar-wrap"><span class="ft-avatar">${portrait(p)}</span>${badge}${geneDot}</span><strong>${name}${icon(p.sex?'female':'male',12)}</strong><small>${state}·${relation}</small>`;
+     const body=`<span class="ft-avatar-wrap"><span class="ft-avatar">${portrait(p)}</span>${badge}${geneDot}${typeof Houses!=='undefined'?Houses.seal(g,p):''}</span><strong>${name}${icon(p.sex?'female':'male',12)}</strong><small>${state}·${relation}</small>`;
      return `<div class="ft-node${css}" data-person="${p.id}" style="left:${at(a,p)-W/2}px;top:${a.y}px">${btn('details:'+p.id,body,'ft-circle-btn',`title="${tip}" aria-label="${tip}"`)}</div>`;
    }
    function familyNode(g,a){
@@ -202,7 +202,8 @@ const Pedigree=(()=>{
      const main=tree?`${bar}${context}${drawing(g)}${legend}<div class="ft-tip">${hint}</div>`:tools('search',icon('search',18)+'查找族人或分支','ft-list-search')+list(g);
      const news=g.logs.filter(l=>l.kind==='宗族'&&/另立门户|一房有喜|一房添丁/.test(l.headline)).slice(0,3);
      const notices=news.length?`<div class="ft-news"><div><b>各房近况</b>${btn('tree:news','更多纪事'+icon('arrow',13),'plainLink')}</div>${news.map(l=>`<div><small>${M.date(g,l.t).slice(0,2).join(' · ')}</small><span>${l.body}</span></div>`).join('')}</div>`:'';
-     return `<section class="ft-panel" aria-label="宗族世系">${nav}${stats}${main}${notices}</section>`;
+     const story=g.housebook?.pledge&&typeof Houses!=='undefined'?btn('house:open:'+g.housebook.pledge.i,'<strong>粮约</strong> '+Houses.pledgeStory(g),'lineage-letter'):'';
+     return `<section class="ft-panel" aria-label="宗族世系">${nav}${stats}${story}${main}${notices}</section>`;
    }
    let observer;
    document.addEventListener('keydown',e=>{

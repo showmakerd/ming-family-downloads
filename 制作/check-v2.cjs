@@ -1,12 +1,12 @@
 // 联合加载网页中的模块，核对跨模块的进度与事件。
 const A=require('node:assert/strict');
 const M=require('./engine.js'),L=require('./legacy.js'),Seasons=require('./seasons.js');
-const W=require('./world.js'),S=require('./sea.js'),X=require('./exam.js'),E=require('./events.js');
+const W=require('./world.js'),S=require('./sea.js'),X=require('./exam.js'),E=require('./events.js'),H=require('./houses.js');
 function reload(g){
   const h=JSON.parse(JSON.stringify(g));
   A(M.validExtras(h),'事件或世交异常 '+h.event?.title);
   A(S.valid(h),'舰队存档异常');
-  M.migrate(h);A(M.validCalendar(h),'日历异常');
+  M.migrate(h);A(H.valid(h));A(M.validCalendar(h),'日历异常');
   return h;
 }
 function settle(g){

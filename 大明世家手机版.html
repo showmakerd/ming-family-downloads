@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f5efdf">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src blob:; font-src data:">
-<title>大明世家 · 江南家族养成录</title>
+<title>大明世家 v2.1 · 江南家族养成录</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='46' height='46' x='1' y='1' rx='7' fill='%23a33827'/%3E%3Ctext x='6' y='37' font-size='35' fill='%23fff5dc'%3E明%3C/text%3E%3C/svg%3E">
 <style>
 *{box-sizing:border-box}
@@ -1588,6 +1588,111 @@ background:#fffbf0;max-height:56svh;overflow:auto;box-shadow:0 -8px 38px #44361f
 }
 
 
+.house-panel,.mind-note,.house-roster{--pine:#20534a;--paper:#fffaf0;--rule:#d4bf93;--ink:#443728;color:var(--ink)}
+.house-panel{max-width:980px;margin:0 auto;container-type:inline-size}
+.house-overview,.house-tabs,.house-cash{display:grid;grid-template-columns:1fr 1fr 1.35fr;gap:10px}
+.house-overview{border:1px solid #123f38;background:linear-gradient(106deg,#103e38ed,#2d6053c7),var(--hills) center/cover;border-radius:9px;box-shadow:inset 0 0 0 4px #295a50,inset 0 0 0 5px #dac08a78;padding:20px 12px;color:#fff6db}
+.house-overview>div,.house-cash>div{padding-inline:12px;min-width:0}
+.house-overview>div+div{border-left:1px solid #ddc28c55}
+.house-overview small,.house-cash small,.house-panel small,.house-candidate small,.mind-note small{display:block;font:normal 14px/1.65 var(--small);color:#746144;overflow-wrap:anywhere}
+.house-panel .house-overview small{color:#f5deac}
+.house-overview b,.house-cash b{font:700 22px/1.5 var(--serif);overflow-wrap:anywhere}
+.house-overview>div:last-child b{font-size:17px}
+.house-tabs{grid-template-columns:repeat(3,minmax(0,1fr));margin:15px 0}
+.house-tabs button,.house-link{background:#fffbef;border:1px solid var(--rule,#d4bf93);border-radius:7px;padding:12px;gap:10px;color:#57452d}
+.house-tabs button.on{border-color:var(--pine);background:#e6efe3;box-shadow:inset 0 -3px var(--pine);color:var(--pine)}
+.house-tabs b,.house-sheet h3,.house-title b{font:700 22px/1.4 var(--kai);margin:0}
+.house-tabs i,.house-letter i,.house-seal,.house-empty i,.lineage-letter strong{display:inline-grid;place-items:center;background:#a73724;color:#fff1d1;border:1px solid #92341d;box-shadow:inset 0 0 0 2px #f5d79e;border-radius:4px;width:38px;height:38px;font:700 25px/1 var(--kai);transform:rotate(-4deg);flex:none}
+.house-tabs button:not(.on) i{background:#7b7459;border-color:#7b7459}
+.house-sheet,.mind-note,.house-letter{background:linear-gradient(115deg,#fffdf5f7,#f8f0dfed);padding:20px 24px;border:1px solid var(--rule);border-radius:8px;box-shadow:0 3px 8px #6d46210c}
+.house-title,.house-actions,.house-manager,.house-rule,.house-candidate,.house-empty{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.house-title{flex-wrap:wrap;color:var(--pine);padding-bottom:10px;border-bottom:1px solid var(--rule)}
+.house-title h3 small{display:inline}
+.house-panel .house-sheet p,.mind-note p,.house-letter p{font-size:16px;line-height:1.7;margin:10px 0}
+.house-manager,.house-empty{margin-top:12px;justify-content:flex-start;gap:16px}
+.house-manager b,.house-manager strong,.house-candidate b{display:block;font:700 17px/1.5 var(--serif);overflow-wrap:anywhere}
+.house-manager strong{color:#923f27}
+.house-manager .portrait,.house-candidate .portrait{width:66px;height:82px;flex:none}
+.house-photo{flex:none}
+.house-rule{border-top:1px dashed #cdb78c;margin:10px 0;padding-top:10px}
+.house-rule>div,.house-actions{display:flex;gap:6px;flex-wrap:wrap}
+.house-actions{margin:12px 0}
+.house-actions>*{flex:1}
+.house-panel button,.mind-note button,.house-roster button{min-height:38px}
+.house-panel .light,.house-panel .solid,.mind-note button,.house-roster button{font-size:15px;line-height:1.35;padding:8px 14px}
+.house-panel .solid:disabled{opacity:1;background:#21564d;color:#fff8dc}
+.house-panel .house-sheet .redBtn{width:100%}
+.house-panel details{border-top:1px solid var(--rule);padding-top:10px;margin-top:10px}
+.house-panel summary{cursor:pointer;color:var(--pine);font-weight:700;padding:6px 0}
+.house-kin button,.house-pupils button{margin:4px}
+.house-cash{padding:10px 0;background:#efe5ca87;margin:14px 0 8px;border-radius:5px}
+.house-cash b{font-size:19px;color:var(--pine)}
+.house-history{list-style:none;padding:0;margin:8px 0 0}
+.house-history li{padding:9px 0;color:#453826;border-top:1px dashed #d9caab;font-size:15px;line-height:1.55}
+.house-history time{display:block;font-size:13px;color:#986440}
+.house-letter{margin-block:15px;background:linear-gradient(110deg,#f7ebd0ed,#fff7e3c9),var(--hills) right bottom/cover}
+.house-letter i{width:32px;height:32px;font-size:21px}
+.house-candidate{padding:12px 0;border-top:1px dashed var(--rule)}
+.house-candidate>div:not(.portrait){flex:1}
+.house-candidate button{flex:none}
+.house-link,.lineage-letter{display:flex;color:#1f584c;font-weight:700;margin:10px 0;width:100%;line-height:1.5}
+.lineage-letter{text-align:left;align-items:center;gap:12px;padding:10px 16px;background:#f0e4c8;border-radius:6px}
+.lineage-letter strong{font-size:15px;width:40px;height:30px}
+.ft-avatar-wrap .house-seal{position:absolute;left:-5px;bottom:0;width:20px;height:22px;font-size:14px;z-index:3}
+.wish-hint,.kin-mind{color:#90412c}
+.mind-note{padding:14px 16px;margin:15px 0}
+.mind-note .house-title b{font-size:19px}
+.mind-note blockquote{margin:12px 0;padding:10px 12px;background:#e8eddc;border-left:3px solid var(--pine);font:700 18px/1.65 var(--kai);color:var(--pine)}
+.house-trust{height:6px;background:#ebdfbd;margin-bottom:6px;border-radius:10px;overflow:hidden}
+.house-trust i{display:block;height:100%;background:var(--pine)}
+@container(max-width:640px){
+.house-tabs,.house-overview,.house-cash{gap:5px}
+.house-overview{grid-template-columns:1fr 1fr;padding:13px 9px}
+.house-overview>div+div:last-child{grid-column:1/-1;border:0;border-top:1px solid #e2d4a544;padding-top:7px}
+.house-tabs button{display:flex;flex-direction:column;padding:9px 1px;gap:4px}
+.house-tabs i{font-size:17px;width:26px;height:26px}
+.house-tabs b{font-size:clamp(14px,5cqw,17px)}
+.house-overview b{font-size:19px}
+.house-panel small{font-size:13px}
+.house-tabs small{font-size:12px}
+.house-sheet,.house-letter{padding:12px}
+.house-title h3,.house-title b{font-size:18px}
+.house-manager{gap:8px}
+.house-manager b,.house-manager strong{font-size:15px}
+.house-cash>div{padding:0 4px}
+.house-cash b{font-size:15px}
+.house-cash small{font-size:12px}
+.house-panel .light,.house-panel .solid{padding:7px;font-size:14px}
+.house-actions>button{padding-inline:4px}
+.house-panel .house-sheet p,.house-letter p{font-size:15px}
+.house-rule{flex-wrap:wrap}
+}
+@media(max-width:740px){
+.clan-hub-tabs[aria-label="宗族栏目"]{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.clan-hub-tabs[aria-label="宗族栏目"] button{font-size:16px;padding:8px 4px;gap:4px;min-height:41px;flex-wrap:wrap}
+.clan-hub-tabs[aria-label="宗族栏目"] b{font-size:11px}
+.house-candidate .portrait{width:46px;height:63px}
+.house-candidate{gap:6px}
+.house-candidate b{font-size:15px}
+.house-candidate small,.mind-note small{font-size:13px}
+.house-roster button,.mind-note button{padding:7px;font-size:14px}
+.mind-note .house-title{gap:4px}
+.mind-note{padding:11px}
+}
+
+dialog:modal{position:fixed;inset:0;margin:auto}
+.mobile-wish{display:none}
+.action.wish-action:before{content:"愿";position:absolute;z-index:3;inset:auto auto 3px 3px;color:#fff5d6;background:#993626;border-radius:3px;padding:2px 3px;font:700 12px/1 var(--kai);box-shadow:0 0 0 1px #ffe1b4}
+@media(max-width:740px){
+.profileBtn{position:relative}
+.profileBtn .mobile-wish{position:absolute;top:66px;left:50%;transform:translateX(-50%);white-space:nowrap;display:block;background:#225348ed;color:#fff7de;font:600 12px/1.3 var(--serif);border-radius:3px;box-shadow:0 1px 4px #765c2238;padding:2px 6px}
+}
+@media(max-width:350px){
+.popup-steward .dialogTitle h2{font-size:18px}
+.profileBtn .mobile-wish{top:61px}
+}
+
+
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{padding-bottom:max(18px,env(safe-area-inset-bottom))}
 header{padding-top:env(safe-area-inset-top)}
@@ -1995,6 +2100,7 @@ const Ming = (() => {
     applyGeneBorn(p);
     p.adopt=adopt;
     p.apt=seedSpecials(g,p);
+    if(typeof Houses!=='undefined')Houses.initPerson(g,p);
     return p;
   }
   function create(seed=Date.now(),sex=0,surname='',difficulty='easy',customGiven='') {
@@ -2016,6 +2122,7 @@ const Ming = (() => {
     log(g,'宗族',p.name+'接掌家业','年届十八，立户于应天府。天生「'+gInfo.name+'」血脉，自此'+g.house+'氏一脉由你执掌。');
     if(typeof World!=='undefined')World.init(g);
     if(typeof Sea!=='undefined')Sea.init(g);
+    if(typeof Houses!=='undefined')Houses.init(g);
     return g;
   }
   // 以谱中父母、婚配的实际连线认亲。再婚后，过去的婚配仍可追溯。
@@ -2171,6 +2278,7 @@ const Ming = (() => {
     if(typeof World!=='undefined')World.init(g);
     if(typeof Sea!=='undefined')Sea.init(g);
     if(typeof World!=='undefined')World.migrate(g);
+    if(typeof Houses!=='undefined')Houses.init(g);
     if(g.calendar===2)return g;
     Object.assign(g,{calendar:2,unit:isReal(g)?1:90,day:0,dust:0,renown:0,court:null});
     for(const p of g.people){
@@ -2315,6 +2423,7 @@ const Ming = (() => {
 
   function wed(g,p,q,independent=false){
     q.id=g.next++;q.mate=p.id;p.mate=q.id;
+    if(typeof Houses!=='undefined')Houses.initPerson(g,q);
     p.wedAt=q.wedAt=stamp(g);
     q.familyAt=p.familyAt=stamp(g)+90;
     if(independent)p.side=p.id;
@@ -2499,8 +2608,8 @@ const Ming = (() => {
       unique.add(i);
     }
     const e=g.event;
-    if(g.inbox&&(!e||!byId(g,g.inbox.actor)||!Array.isArray(g.inbox.queue)||g.inbox.queue.length>g.people.length+4||
-      !g.inbox.queue.every(t=>['sea','risk','office','hooks'].includes(t)||typeof t==='string'&&/^gift:\d+$/.test(t)&&byId(g,Number(t.slice(5))))))return false;
+    if(g.inbox&&(!e||!byId(g,g.inbox.actor)||!Array.isArray(g.inbox.queue)||g.inbox.queue.length>g.people.length+6||
+      !g.inbox.queue.every(t=>['sea','risk','office','hooks','letter','petition'].includes(t)||typeof t==='string'&&/^gift:\d+$/.test(t)&&byId(g,Number(t.slice(5))))))return false;
     if(!e)return true;
     if(g.end||!byId(g,e.id)||typeof e.title!=='string'||typeof e.story!=='string'||!Array.isArray(e.opts)||e.opts.length<2||e.opts.length>4||e.kind&&!['奇遇','宗族','仕途','大事'].includes(e.kind))return false;
     // 强制抉择必须至少有一项可支付，否则读档后会困在不能关闭的弹窗里。
@@ -2543,7 +2652,8 @@ const Ming = (() => {
     const worldExam=typeof World!=='undefined'?World.officeBonus(g,r):0;
     const honorExam=r===0&&p.honors?.length?Math.min(12,p.honors.length*4+(p.honors.includes('状元')?6:0)):0;
     const modExam=r===0?((g.mods||[]).find(m=>m.id==='scholar_boom')?.val||0):0;
-    const odds=clamp(Math.floor(72-rules.pressure+(p.s[r]-major)*1.8+(p.s[3]-60)*.35+(p.s[2]-60)*.18+p.fails[r]*16+(r===0&&connected(g,3)?8:0)+tier(p,r)*2+geneExam+worldExam+honorExam+modExam),20,100);
+    const teaching=r===0&&typeof Houses!=='undefined'?Houses.schoolCost(g,p):0;
+    const odds=clamp(Math.floor(72-rules.pressure-teaching+(p.s[r]-major)*1.8+(p.s[3]-60)*.35+(p.s[2]-60)*.18+p.fails[r]*16+(r===0&&connected(g,3)?8:0)+tier(p,r)*2+geneExam+worldExam+honorExam+modExam),20,100);
     return {lv,exam,name,major,social,fame,cost,salary,rep,req,lack,odds,ready:!lack.length};
   }
   function plan(g,p,key,option=0,days=g.unit){
@@ -2604,6 +2714,7 @@ const Ming = (() => {
     }
     if(skill>=0&&skill<4)a.special=skill;
     a.once=key==='office'||key==='love'&&a.act!=='bond';
+    if(typeof Houses!=='undefined')Houses.adapt(g,p,a);
     const missing=a.cost*(a.once?90:Math.min(days,90))-(g.money*90+g.dust);
     if(missing>0)a.why='家银不足，还差 '+round(missing/90)+' 两';
     return a;
@@ -2748,6 +2859,8 @@ const Ming = (() => {
     while(box.queue.length&&!g.event){
       const type=box.queue.shift();
       if(type.startsWith('gift:'))g.event=keepsake(g,byId(g,Number(type.slice(5))));
+      if(type==='petition'&&typeof Houses!=='undefined')g.event=Houses.petition(g);
+      if(type==='letter'&&typeof Houses!=='undefined')g.event=Houses.letter(g);
       if(type==='sea'&&typeof Sea!=='undefined')g.event=Sea.voyageEvent(g);
       if(type==='risk'&&typeof World!=='undefined')g.event=World.riskEvent(g);
       if(type==='office'){
@@ -2775,6 +2888,8 @@ const Ming = (() => {
       const truth=ev.opts.find(o=>o.odds===100);
       msg=(c===truth?'断案得当。':'判断有误。')+'真相是'+(truth?.label||'线索所指之人')+' '+msg;
     }
+    if(ok&&c.petition!=null&&typeof Houses!=='undefined')Houses.reply(g,p,c.petition);
+    if(ok&&c.houseVote!=null&&typeof Houses!=='undefined')Houses.decide(g,c.houseVote);
     if(ok&&c.state){
       const court=g.court,old=court.trust;
       court.treasury+=c.state[0];court.trust=clamp(old+c.state[1]);
@@ -2856,6 +2971,7 @@ const Ming = (() => {
   function ageAll(g) {
     for(const p of alive(g)){
       const a=age(g,p);
+      if(typeof Houses!=='undefined')Houses.seasonMind(g,p);
       const free=Math.max(0,90-(p.activeDays||0));p.activeDays=0;delete p.base;
       if(free){
         const n=p.pref;
@@ -3020,6 +3136,7 @@ const Ming = (() => {
         if(a.special!=null)develop(p,a.special,until);
         gain(p,a.inc,until);addRate(g,'fame','renown',a.rep*until);
       }
+      if(typeof Houses!=='undefined')Houses.record(g,p,key,until);
       p.activeDays=(p.activeDays||0)+until;
       addRate(g,'money','dust',(ledger.net-(task.once?0:a.cost))*until);
       if(fisc)addRate(g.court,'treasury','remainder',fisc.surplus*until);
@@ -3045,6 +3162,7 @@ const Ming = (() => {
         if(g.mods?.length)g.mods=g.mods.filter(m=>m.until>g.t);
         ageAll(g);
         relativesAct(g);
+        if(typeof Houses!=='undefined')Houses.afterSeason(g);
         if(g.court&&g.t%4===0)g.court.trust=clamp(g.court.trust-2);
         if(typeof World!=='undefined')World.afterSeason(g);
       }
@@ -3058,6 +3176,8 @@ const Ming = (() => {
         if(seasonEnd)queue.push('sea','risk');
         if(seasonEnd||isOnce)queue.push('office');
         if(seasonEnd&&typeof SpecialEvents!=='undefined')queue.push('hooks');
+        if(g.housebook?.pledge&&!g.housebook.pledge.reply&&g.t>=g.housebook.pledge.due)queue.push('letter');
+        if(seasonEnd&&typeof Houses!=='undefined')queue.push('petition');
         if(queue.length){
           g.inbox={actor:p.id,queue};
           deliver(g);
@@ -4336,6 +4456,7 @@ globalThis.World = (Ming => {
     p.bastard=true;
     delete p._geneUpgrades;
     g.people.push(p);
+    if(typeof Houses!=='undefined')Houses.initPerson(g,p);
     b.claimed=true;b.personId=p.id;
     if(b.regency){b.regency=false;b.clout=0;rv.headName=rv.heirName;}
     syncKin(g);
@@ -4957,7 +5078,9 @@ globalThis.Sea = (Ming => {
     return Math.max(12,Math.round(c.cost*(1-Math.min(0.35,owned*0.05))));
   }
 
-  function estimateVoyage(g,ship,routeId,cargoId,escort){
+  const commander=g=>typeof Houses!=='undefined'?Houses.escort(g):null;
+  const guardOptions=g=>commander(g)?[0,20,30,60]:[0,30,60];
+  function estimateVoyage(g,ship,routeId,cargoId,escort,officer=escort===20?commander(g):null){
     const sDef=shipDef(ship.type),cDef=cargoDef(cargoId),rDef=routeDef(routeId),pol=policy(g);
     const w=typeof World!=='undefined'?World.init(g):null;
     const ctrlPort=w&&w.regions.some(r=>r.id===rDef.port&&r.player>=50);
@@ -4965,7 +5088,7 @@ globalThis.Sea = (Ming => {
     const ownedProp=cDef.propIdx>=0?(g.property[cDef.propIdx]||0):0;
     const propMult=1+Math.min(0.4,ownedProp*0.08)+(cargoId==='porcelain'&&ctrlJX?0.25:0)+(ctrlPort?0.2:0);
     const profit=Math.round(rDef.baseProfit*sDef.cargo*cDef.mult*pol.mult*propMult);
-    const defense=sDef.guard+Math.round(escort*0.75)+(w?Math.floor(w.training*0.2):0);
+    const defense=sDef.guard+Math.round((escort+(officer&&officer.death==null&&escort>=20?10+Math.floor(Houses.fit(g,officer,1)/2):0))*0.75)+(w?Math.floor(w.training*0.2):0);
     const safeOdds=clamp(Math.round(100-Math.max(4,rDef.danger-defense*0.45)),42,97);
     const riskAdd=g.court?0:Math.round(rDef.riskBan*pol.riskScale*(ctrlPort?0.5:1));
     return {cost:cargoCost(g,cargoId),profit,safeOdds,riskAdd,ctrlPort};
@@ -4980,7 +5103,7 @@ globalThis.Sea = (Ming => {
     if(!rDef||!cDef)return '请选择航线与货物。';
     const w=typeof World!=='undefined'?World.init(g):null;
     const free=w?World.freeSoldiers(g):0;
-    if(![0,30,60].includes(escort)||escort>free)return '机动私兵不足，请重新选择护航人数。';
+    if(!guardOptions(g).includes(escort)||escort>free)return '机动私兵不足，请重新选择护航人数。';
     const guard=escort;
     const est=estimateVoyage(g,ship,routeId,cargoId,guard);
     if(g.money<est.cost)return '采买货本不足，需 '+est.cost+' 两。';
@@ -4988,7 +5111,7 @@ globalThis.Sea = (Ming => {
     if(w&&est.riskAdd){w.risk=clamp(w.risk+est.riskAdd,0,100);}
     s.voyages.push({
       id:s.nextId++,shipId:ship.id,shipName:ship.name,shipType:ship.type,
-      route:routeId,cargo:cargoId,escort:guard,
+      route:routeId,cargo:cargoId,escort:guard,officer:guard===20?commander(g).id:0,
       startDay:Ming.stamp(g),dueDay:Ming.stamp(g)+rDef.turns*90,cost:est.cost,
       expected:est.profit,safeOdds:est.safeOdds,eventDone:false
     });
@@ -5002,13 +5125,18 @@ globalThis.Sea = (Ming => {
       if(v.escort>available){
         v.escort=available;
         const ship=g.sea.ships.find(sh=>sh.id===v.shipId);
-        v.safeOdds=Math.min(v.safeOdds,estimateVoyage(g,ship,v.route,v.cargo,v.escort).safeOdds);
+        v.safeOdds=Math.min(v.safeOdds,estimateVoyage(g,ship,v.route,v.cargo,v.escort,byId(g,v.officer)||null).safeOdds);
       }
       available-=v.escort;
     }
   }
   function arrive(g){
     const s=init(g),now=Ming.stamp(g);
+    for(const v of s.voyages)if(v.officer&&byId(g,v.officer)?.death!=null){
+      v.officer=0;
+      const sh=s.ships.find(x=>x.id===v.shipId);
+      v.safeOdds=Math.min(v.safeOdds,estimateVoyage(g,sh,v.route,v.cargo,v.escort,null).safeOdds);
+    }
     const done=s.voyages.filter(v=>now>=v.dueDay);
     if(!done.length)return;
     s.voyages=s.voyages.filter(v=>now<v.dueDay);
@@ -5043,7 +5171,7 @@ globalThis.Sea = (Ming => {
     v.eventDone=true;
     const p=byId(g,g.head),rDef=routeDef(v.route);
     if(v.route==='nagasaki'||v.route==='manila'){
-      const hasGuard=v.escort>=30;
+      const hasGuard=v.escort>=30||v.escort>=20&&v.officer&&byId(g,v.officer)?.death==null;
       return {
         id:p.id,kind:'大事',era:'海疆风云',
         title:'黑潮截船 · 倭寇快艇现身！',
@@ -5079,7 +5207,7 @@ globalThis.Sea = (Ming => {
     if(!idleShips.some(sh=>sh.id===v.shipId))v.shipId=idleShips[0]?.id||0;
     const selShip=idleShips.find(sh=>sh.id===v.shipId);
     const freeArmy=typeof World!=='undefined'?World.freeSoldiers(g):0;
-    if(v.escort>freeArmy)v.escort=0;
+    if(v.escort>freeArmy||!guardOptions(g).includes(v.escort))v.escort=0;
     const est=selShip?estimateVoyage(g,selShip,v.route,v.cargo,Math.min(v.escort,freeArmy)):null;
 
     const statusBar=`<div class="sea-banner ${pol.open?'is-open':''}">
@@ -5098,7 +5226,7 @@ globalThis.Sea = (Ming => {
       <div class="sea-dispatch">
         <div class="sea-row">
           <label>选择待命海船<select id="sea-ship">${idleShips.length?idleShips.map(sh=>`<option value="${sh.id}" ${sh.id===v.shipId?'selected':''}>${sh.name}（载货×${shipDef(sh.type).cargo} · 远航${sh.trips}次）</option>`).join(''):'<option value="0">所有海船均在航行中</option>'}</select></label>
-          <label>随船私兵护航（机动可用 ${freeArmy} 人）<select id="sea-escort">${[0,30,60].map(n=>`<option value="${n}" ${n===v.escort?'selected':''} ${n>freeArmy?'disabled':''}>${n?n+' 名私兵护航（大幅提升平安率）':'不派私兵'}</option>`).join('')}</select></label>
+          <label>随船私兵护航（机动可用 ${freeArmy} 人）<select id="sea-escort">${guardOptions(g).map(n=>`<option value="${n}" ${n===v.escort?'selected':''} ${n>freeArmy?'disabled':''}>${n===20?'主将'+commander(g).name+'带队 · 20 人抵 30 人':n?n+' 名私兵护航':'不派私兵'}</option>`).join('')}</select></label>
         </div>
         <div class="sea-pick-grid">
           <div><small class="sea-lbl">选择出洋货品</small><div class="sea-pills">${CARGOS.map(c=>btn('sea:cargo:'+c.id,`<b>${c.name}</b><small>本银 ${cargoCost(g,c.id)} 两</small>`,v.cargo===c.id?'on':'')).join('')}</div></div>
@@ -5114,7 +5242,7 @@ globalThis.Sea = (Ming => {
     const activeSection=s.voyages.length?`<h3 class="divider">在航船队（到期当日返港）</h3>
       <div class="sea-voyages">${s.voyages.map(vo=>{
         const r=routeDef(vo.route),c=cargoDef(vo.cargo);
-        return `<div class="sea-v-row"><div><strong>${vo.shipName} → ${r.name}</strong><small>载货：${c.name}${vo.escort?' · 私兵护航 '+vo.escort+' 人':''} · 预计返银 ${vo.expected} 两 · 平安率 ${vo.safeOdds}%</small></div><span class="wm-pill is-mine">${returnDate(g,vo.dueDay)} · 余 ${vo.dueDay-Ming.stamp(g)} 天</span></div>`;
+        return `<div class="sea-v-row"><div><strong>${vo.shipName} → ${r.name}</strong><small>载货：${c.name}${vo.escort?' · 私兵护航 '+vo.escort+' 人':''}${vo.officer?' · 主将 '+byId(g,vo.officer).name:''} · 预计返银 ${vo.expected} 两 · 平安率 ${vo.safeOdds}%</small></div><span class="wm-pill is-mine">${returnDate(g,vo.dueDay)} · 余 ${vo.dueDay-Ming.stamp(g)} 天</span></div>`;
       }).join('')}</div>`:'';
 
     const receipts=`<details class="voyage-book" ${s.ledger.length?'open':''}><summary>海贸账簿 · 最近八航</summary>
@@ -5970,6 +6098,425 @@ globalThis.SpecialEvents = (Ming => {
 })(typeof module!=='undefined'?require('./engine.js'):Ming);
 if(typeof module!=='undefined')module.exports=globalThis.SpecialEvents;
 
+/* 宗族、个人心志及分房账簿。所有长期状态均以族谱编号引用，界面不消耗剧情随机数。 */
+globalThis.Houses=(M=>{
+  'use strict';
+  const {byId,age,alive,stamp,clamp,addStat,log,geneTier,choice}=M;
+  const traits=[
+    {name:'好学',like:0,avoid:2,voice:'想去书院借一卷旧抄本。',motto:'喜欢钻研，厌烦迎来送往的买卖。'},
+    {name:'果毅',like:1,avoid:5,voice:'愿同镖师走一趟山路。',motto:'偏爱操练，闲居太久会焦躁。'},
+    {name:'精明',like:2,avoid:3,voice:'想亲手算清铺子里的盈亏。',motto:'擅长经营，不喜无目的的远游。'},
+    {name:'旷达',like:3,avoid:0,voice:'听说渡口来了远客，想去听听见闻。',motto:'喜爱游历，久坐书斋容易走神。'},
+    {name:'重情',like:4,avoid:1,voice:'愿在家中多陪陪亲人。',motto:'看重团聚，对校场争胜兴趣不大。'},
+    {name:'恬淡',like:5,avoid:2,voice:'庭前桂影正好，想安静歇几日。',motto:'重视身心调养，不爱奔走逐利。'}
+  ];
+  const interests=['读书','习武','经营','游历','陪伴','休养'];
+  const defs=[
+    {name:'清溪商号',role:'掌柜',mark:'商',fav:2,stat:5,apt:2,gene:'fortune',type:'商脉',modes:['包销','现货'],desc:'包销保底，现货随市价盈亏。人缘、财运和商脉提高收益。'},
+    {name:'龙江镖局',role:'主将',mark:'武',fav:1,stat:1,apt:1,gene:'martial',type:'武骨',modes:['守宅','随船'],desc:'守宅可训练私兵。随船时，选二十人护航可抵三十人，主将离府期间停办本地差事。'},
+    {name:'问津书院',role:'山长',mark:'文',fav:0,stat:0,apt:0,gene:'genius',type:'天资',modes:['讲学','收徒'],desc:'讲学可添家声。收徒时每季教导两名六至十七岁晚辈，山长文试成功率减 8 个百分点。'}
+  ];
+  const paths=['依约赈粮','先交商货','分兵两送'];
+  const book=g=>g.housebook;
+  const room=(g,i)=>book(g)?.rooms[i];
+  const post=(g,p)=>book(g)?.rooms.findIndex(r=>r?.lead===p.id)??-1;
+  const remote=(g,p)=>!!g.sea?.voyages.some(v=>v.officer===p?.id&&v.officer);
+  function initPerson(g,p){
+    if(p.mind||!p.id)return;
+    const seed=(Math.imul(p.id,2654435761)^Math.imul(p.born+991,7919)^p.name.charCodeAt(1)^Math.imul(p.face||1,373))>>>0;
+    const kind=seed%traits.length;
+    p.mind={kind,trust:55+(seed>>>9)%21,wish:traits[kind].like,progress:0,strain:0,met:0,
+      since:g.t,spoken:-1,memories:[]};
+  }
+  function init(g){
+    if(!g.housebook)g.housebook={rooms:[null,null,null],pledge:null};
+    for(const p of g.people)initPerson(g,p);
+    return g.housebook;
+  }
+  function recall(g,p,line,trust=0){
+    const m=p.mind;
+    m.trust=clamp(m.trust+trust);
+    m.memories.unshift({t:g.t,line});m.memories=m.memories.slice(0,5);
+  }
+  function textWish(p){
+    const m=p.mind;
+    if(m.wish===traits[m.kind].like)return traits[m.kind].voice;
+    return ['想安静读几天书。','想去校场舒展筋骨。','想学着照看家业。','想到城外走走。','想与家人坐下来聊聊。','近来有些累，想好好歇息。'][m.wish];
+  }
+  function nextWish(g,p){
+    const m=p.mind,t=traits[m.kind];
+    const choices=[t.like,t.like,(t.like+3)%6,(t.like+1)%6].filter(i=>i!==t.avoid&&i!==m.wish);
+    m.wish=p.s[2]<35||p.s[3]<35?5:choices[(p.id+m.met+g.t)%choices.length]??t.like;
+    m.progress=0;m.since=g.t;
+  }
+  // 心愿以入账的天数累计，季末结算一次。拆成 90 次单日操作不会多领。
+  function record(g,p,key,n){
+    const i=M.keys.indexOf(key),m=p.mind;
+    if(!m||i<0)return;
+    if(i===m.wish)m.progress=Math.min(90,m.progress+n);
+    if(i===traits[m.kind].avoid&&i!==m.wish&&!(i===5&&p.s[2]<45))m.strain+=n;
+  }
+  function adapt(g,p,a){
+    const i=M.keys.indexOf(a.key),m=p.mind;
+    if(!m||i<0||a.once)return;
+    const t=traits[m.kind];
+    if(i===m.wish){
+      a.inc[3]+=3;
+      if(i===0||i===1)a.inc[i]++;
+      if(i===2&&a.cost<0)a.cost-=4;
+    }else if(i===t.avoid&&!(i===5&&p.s[2]<45))a.inc[3]-=3;
+  }
+  function seasonMind(g,p){
+    const m=p.mind;
+    if(m.progress>=30){
+      recall(g,p,'家里听取了我想'+interests[m.wish]+'的心愿。',5);
+      addStat(p,3,3);m.met++;nextWish(g,p);
+    }else if(g.t-m.since>=4){
+      if(m.strain>=30)recall(g,p,'一年过去了，还是没能如愿。',-3);
+      nextWish(g,p);
+    }
+    if(m.strain>=60){
+      recall(g,p,'反复安排我不喜欢的差事，有些心灰。',-4);
+      addStat(p,3,-2);
+    }
+    m.strain=0;
+    // 没有亲自安排时，族人仍有自己的生活。玩家设置的日常志向保持不变。
+    if(!p.activeDays&&age(g,p)>=6&&!remote(g,p)&&(p.id+g.t)%4===0){
+      const i=traits[m.kind].like,stat=[0,1,5,5,3,2][i];
+      addStat(p,stat,m.trust>=70?2:1);
+      recall(g,p,['独自读完一部家藏。','随乡勇练了几式刀法。','替邻里核过一册账。','在渡口结识了新朋友。','替家人料理了一桌饭。','在园中静养了几日。'][i]);
+    }
+  }
+  function fit(g,p,i){
+    const d=defs[i],m=p.mind,t=traits[m.kind];
+    const interest=t.like===d.fav?3:t.avoid===d.fav?-2:0;
+    return clamp(Math.floor((p.s[d.stat]+p.apt[d.apt])/34)+2*geneTier(p,d.gene)+interest+
+      Math.floor((m.trust-50)/15)+(p.s[3]<35?-2:0),0,20);
+  }
+  // 以谱中血亲和婚配逐代推导房属。后辈另开一房时仅随迁本人和本支，管事可跨支借调。
+  function families(g){
+    const seat=new Map(),result=[[],[],[]];
+    book(g).rooms.forEach((r,i)=>{if(r)seat.set(r.founder,i);});
+    for(const p of g.people){
+      if(!seat.has(p.id)){
+        const parent=p.parents.find(id=>seat.has(id));
+        if(parent)seat.set(p.id,seat.get(parent));
+        else if(!p.kin&&seat.has(p.mate))seat.set(p.id,seat.get(p.mate));
+      }
+      if(seat.has(p.id)&&p.death==null)result[seat.get(p.id)].push(p);
+    }
+    return result;
+  }
+  function available(g,p,i){
+    return p&&p.death==null&&age(g,p)>=18&&p.s[2]>=20&&post(g,p)<0&&!remote(g,p)&&
+      !book(g).rooms.some((r,j)=>j!==i&&r?.founder===p.id);
+  }
+  function issue(g,r,line){
+    r.lines.unshift({t:g.t,line});r.lines=r.lines.slice(0,8);
+  }
+  function leader(g,i){
+    const r=room(g,i),p=byId(g,r?.lead);
+    return p?.death==null&&p?.s[2]>=20?p:null;
+  }
+  function inOffice(g,i){
+    const r=room(g,i),p=leader(g,i);
+    return !!(p&&r.capital>=10&&g.t>=r.from&&!remote(g,p));
+  }
+  function escort(g){
+    return room(g,1)?.mode===1&&inOffice(g,1)?leader(g,1):null;
+  }
+  function schoolCost(g,p){
+    return room(g,2)?.mode===1&&inOffice(g,2)&&room(g,2).lead===p.id?8:0;
+  }
+  const children=g=>alive(g).filter(p=>age(g,p)>=6&&age(g,p)<18);
+  function students(g,r){
+    return children(g).sort((a,b)=>Number(r.pupils.includes(b.id))-Number(r.pupils.includes(a.id))||
+      Number(b.parents.includes(r.lead))-Number(a.parents.includes(r.lead))||a.id-b.id).slice(0,2);
+  }
+  function forecast(g,i){
+    const r=room(g,i),p=leader(g,i);
+    if(!r||!p||r.capital<10||remote(g,p))return null;
+    const merit=fit(g,p,i),bonus=Math.min(5,Math.floor(r.capital/40));
+    const helpers=families(g)[i].filter(q=>q.id!==p.id&&age(g,q)>=18&&post(g,q)<0&&q.mind.trust>=50).length;
+    const base=[7,4,3][i]+merit+bonus+Math.min(4,helpers)-M.rule(g).loss;
+    return {base,merit,odds:clamp(48+2*merit,48,88),loss:Math.min(r.capital,14),risk:i===0&&r.mode===1};
+  }
+  function appoint(g,i,p){
+    const d=defs[i],b=book(g);
+    let r=room(g,i);
+    if(!available(g,p,i))return '请选择健康不低于 20 的成年闲员。';
+    if(!r){
+      if(g.money<40)return '开房需 40 两。';
+      g.money-=40;
+      r=b.rooms[i]={founder:p.id,lead:0,capital:30,mode:0,from:0,pupils:[],lines:[],
+        last:null,terms:0,sent:0,funded:40,changed:-1,share:50};
+    }else{
+      const prev=byId(g,r.lead);
+      if(prev&&remote(g,prev))return '主将尚在海上，返港后方可交印。';
+      if(prev&&prev.death==null)recall(g,prev,'将'+d.name+'交给了'+p.name+'。');
+    }
+    r.lead=p.id;r.from=g.t+Number(!!g.day);r.pupils=[];
+    const msg=p.name+'出任'+d.name+d.role+'。';
+    recall(g,p,msg);log(g,'宗族',d.name+'授印',msg);issue(g,r,msg);
+    return msg;
+  }
+  // 管事辞世，先由这一支的成年子女接印，若无合适人选则保留房银和账簿，等待家主任命。
+  function succession(g,r,i){
+    const old=byId(g,r.lead);
+    if(!old||old.death==null)return;
+    r.lead=0;
+    const heir=M.children(g,old).filter(q=>available(g,q,i)).sort((a,b)=>fit(g,b,i)-fit(g,a,i)||a.id-b.id)[0];
+    if(heir&&!M.isReal(g))appoint(g,i,heir);
+    else{
+      const line=old.name+'辞世，暂停经营，待家主择人。';
+      issue(g,r,line);log(g,'宗族',defs[i].name+'虚位',line);
+    }
+  }
+  function settle(g,r,i){
+    const p=leader(g,i),f=forecast(g,i);
+    if(!f||g.t<=r.from){
+      r.last=null;succession(g,r,i);return;
+    }
+    const d=defs[i];
+    const net=f.risk?(M.random(g,1,100)<=f.odds?f.base*2:-f.loss):f.base;
+    const transfer=Math.max(0,Math.floor(net*r.share/100));
+    g.money+=transfer;r.capital+=net-transfer;r.sent+=transfer;r.terms++;
+    let note='';
+    if(i===1&&!r.mode&&g.world?.soldiers&&World.freeSoldiers(g)>0){
+      const n=Math.min(100-g.world.training,1+Math.floor(f.merit/5));
+      g.world.training+=n;note='操练 +'+n;
+    }
+    if(i===2){
+      if(r.mode){
+        const pupils=students(g,r);
+        const n=1+Math.floor(f.merit/6);
+        for(const q of pupils){addStat(q,0,n);recall(g,q,'随'+p.name+'读书，智慧提升。');}
+        note=pupils.length?pupils.map(q=>q.name).join('、')+' 智慧各 +'+n:'暂无适龄学生';
+      }else{
+        const n=1+Math.floor(f.merit/8);g.fame+=n;note='家声 +'+n;
+      }
+    }
+    const t=traits[p.mind.kind],match=t.like===d.fav?1:t.avoid===d.fav?-1:0;
+    const delta=match+(r.share===80?-2:r.share===20?1:0)+(net<0?-2:0);
+    if(delta)p.mind.trust=clamp(p.mind.trust+delta);
+    if(net<0)recall(g,p,'现货压在仓里，亏了 '+(-net)+' 两。');
+    if(p.mind.trust<25){
+      const reason='积怨已深，辞去'+d.name+d.role+'一职。';
+      recall(g,p,reason);r.lead=0;log(g,'宗族',p.name+'交还印信',reason);
+      note+=' · '+p.name+'辞任';
+    }
+    r.last={net,transfer};
+    issue(g,r,p.name+' · '+d.modes[r.mode]+' '+M.sign(net)+' 两，入公账 '+transfer+' 两。'+note);
+  }
+  function afterSeason(g){
+    book(g).rooms.forEach((r,i)=>{if(r)settle(g,r,i);});
+  }
+  function handle(g,cmd,i,n){
+    if(g.end||g.event)return '请先处理当前事件。';
+    const b=book(g),r=room(g,i),d=defs[i];
+    if(cmd==='talk'){
+      const p=byId(g,i);
+      if(!p||p.death!=null||p.mind.spoken===g.t||g.money<4)return '本季已谈心或家银不足。';
+      p.mind.spoken=g.t;g.money-=4;addStat(p,3,5);
+      recall(g,p,'围炉夜话，家里愿意听听我的想法。',6);
+      return '谈心后心情 +5，信任 +6。';
+    }
+    if(!d)return '房号无效。';
+    if(cmd==='appoint')return appoint(g,i,byId(g,n));
+    if(!r)return '此房尚未开设。';
+    if(cmd==='fund'&&g.money>=20){
+      r.capital+=20;g.money-=20;r.funded+=20;issue(g,r,'公账注资 20 两。');return '已拨银 20 两。';
+    }
+    if(cmd==='draw'&&r.capital>=30){
+      r.capital-=20;g.money+=20;r.sent+=20;issue(g,r,'调回公账 20 两。');return '已调回 20 两。';
+    }
+    if(cmd==='pupil'&&i===2&&children(g).some(q=>q.id===n)){
+      if(r.pupils.includes(n))r.pupils=r.pupils.filter(id=>id!==n);
+      else r.pupils=[n,...r.pupils].slice(0,2);
+      return '已更新优先受教名单。';
+    }
+    if(cmd==='mode'&&[0,1].includes(n)&&r.mode!==n){
+      if(remote(g,byId(g,r.lead)))return '主将出海期间不可改派。';
+      if(r.changed===g.t)return '本季已调整过经营方向。';
+      r.mode=n;r.changed=g.t;r.from=g.t+Number(!!g.day);
+      issue(g,r,'转为'+d.modes[n]+'，做满一季起结算。');
+      return d.name+'改为'+d.modes[n]+'。';
+    }
+    if(cmd==='share'&&[20,50,80].includes(n)){
+      r.share=n;return '季末将盈利的 '+n+'% 交公。';
+    }
+    if(cmd==='sign'&&!b.pledge&&r.lead&&r.terms&&r.capital>=20){
+      r.capital-=20;
+      b.pledge={i,signer:r.lead,head:g.head,due:g.t+2,outcome:-1,reply:false};
+      const line=byId(g,r.lead).name+'签下闽地粮约，以房银 20 两备粮，两季后交割。';
+      issue(g,r,line);log(g,'宗族','一纸粮约',line);return line;
+    }
+    return '条件不足，账目未改动。';
+  }
+  // 信任过低时人物会主动求见，家主可答应、另寻折中方案或坚持己见。
+  function petition(g){
+    if(g.t<4||g.t-(book(g).lastRequest??-4)<4)return null;
+    const p=alive(g).filter(q=>q.id!==g.head&&age(g,q)>=6&&q.mind.trust<46&&!remote(g,q))
+      .sort((a,b)=>a.mind.trust-b.mind.trust||a.id-b.id)[0];
+    if(!p)return null;
+    const m=p.mind;
+    book(g).lastRequest=g.t;
+    return {id:p.id,kind:'宗族',era:'围炉夜话',title:p.name+'有话想说',
+      story:'“'+textWish(p)+'可家里近日的安排，和我心里想的相差甚远。”'+p.name+'把信推到案前，等着家主答复。',
+      opts:[{...choice('拨银圆愿 · 信任 +14',[0,0,0,8],-12,0),petition:0},
+        {...choice('坐下细谈 · 信任 +6',[0,0,0,3,0,2]),petition:1},
+        {...choice('仍以家业为先 · 信任 −6',[0,0,0,-3],0,4),petition:2}]};
+  }
+  function reply(g,p,v){
+    const m=p.mind;
+    recall(g,p,['家中出银，让我如愿'+interests[m.wish]+'。','与家主谈过，心里轻松了一些。','家主说家业更要紧。'][v],[14,6,-6][v]);
+    if(v===0){m.met++;nextWish(g,p);}
+  }
+  function letter(g){
+    const c=book(g)?.pledge;
+    if(!c||c.reply||g.t<c.due)return null;
+    const signer=byId(g,c.signer),h=byId(g,g.head);
+    if(c.outcome>=0){
+      if(h.id===c.head)return null;
+      const body=['当年的赈粮救了许多佃户，乡人捎来一册恩名录。','当年的商货保住了铺面，乡民却仍记得欠粮。','两路粮船平安抵达，水手至今传颂护粮的义举。'][c.outcome];
+      return {id:h.id,kind:'宗族',era:'隔代家书',title:'福建来信 · 旧约新章',
+        story:signer.name+'当年签下粮约，前任家主'+byId(g,c.head).name+'选择了「'+paths[c.outcome]+'」。'+body+'新任家主打算如何回信？',
+        opts:[{...choice('续办义仓，留下家训',[3,0,0,6],-20,c.outcome===1?14:22),houseVote:3},
+          {...choice('将原信收入家谱，回赠乡里',[1,0,0,4,0,4],c.outcome===1?0:18,5),houseVote:4}]};
+    }
+    const free=typeof World!=='undefined'?World.freeSoldiers(g):0;
+    const opts=[{...choice('依约赈粮，错过船期',[0,0,0,5,0,3],0,16),houseVote:0},
+      {...choice('优先履行商约，承担欠粮之名',[1,0,0,-4],68,-6),houseVote:1}];
+    if(free>=30)opts.push({...choice('调三十名机动私兵分送两批粮，事后遣散',[0,3,0,6],65,18),world:{soldiers:-30},houseVote:2});
+    return {id:h.id,kind:'宗族',era:'分房经营',title:'闽地粮约 · 两船争粮',
+      story:signer.name+'经手的赈粮今日交割，南下商船也在等这批货。季风只剩七日。'+(free<30?'若有 30 名机动私兵，可另辟山路同时交付。':'可分兵两送，事后须让三十人卸甲归田。'),opts};
+  }
+  function decide(g,vote){
+    const c=book(g).pledge,r=room(g,c.i),p=byId(g,c.signer);
+    if(vote<=2){
+      c.outcome=vote;c.head=g.head;c.at=g.t;
+      const line=byId(g,g.head).name+'裁定「'+paths[vote]+'」，家书留待下一任家主拆阅。';
+      issue(g,r,line);if(p.death==null)recall(g,p,line,vote===1?-4:5);
+    }else{
+      c.reply=true;c.reader=g.head;c.replyAt=g.t;c.replyChoice=vote;
+      const line=byId(g,g.head).name+(vote===3?'续办义仓。':'将回信收入家谱。');
+      issue(g,r,line);recall(g,byId(g,g.head),line,6);
+    }
+  }
+  function valid(g){
+    const b=book(g),int=Number.isSafeInteger,ref=id=>int(id)&&!!byId(g,id);
+    const range=(v,hi)=>int(v)&&v>=0&&v<=hi;
+    const lines=(ls,max)=>Array.isArray(ls)&&ls.length<=max&&ls.every(x=>x&&range(x.t,g.t)&&typeof x.line==='string');
+    if(!b||!Array.isArray(b.rooms)||b.rooms.length!==3)return false;
+    if(b.lastRequest!=null&&!range(b.lastRequest,g.t))return false;
+    if(g.event?.opts?.some(o=>o.petition!=null&&!range(o.petition,2)))return false;
+    const used=new Set();
+    for(const r of b.rooms){
+      if(r===null)continue;
+      if(!r||!ref(r.founder)||r.lead!==0&&(!ref(r.lead)||used.has(r.lead)||byId(g,r.lead).death!=null||age(g,byId(g,r.lead))<18))return false;
+      if(r.lead)used.add(r.lead);
+      if(!range(r.capital,1e12)||!range(r.mode,1)||!range(r.from,g.t+1)||![20,50,80].includes(r.share)||!lines(r.lines,8)||
+        ![r.sent,r.funded,r.changed,r.terms].every(int)||!Array.isArray(r.pupils)||r.pupils.length>2||!r.pupils.every(ref)||
+        r.last&&![r.last.net,r.last.transfer].every(int))return false;
+    }
+    const c=b.pledge;
+    if(c&&(!range(c.i,2)||!b.rooms[c.i]||!ref(c.signer)||!ref(c.head)||!int(c.due)||![-1,0,1,2].includes(c.outcome)||
+      typeof c.reply!=='boolean'||c.reply&&(!ref(c.reader)||![3,4].includes(c.replyChoice))))return false;
+    if(g.event?.opts?.some(o=>o.houseVote!=null&&(!c||c.reply||g.t<c.due||o.odds!==100||
+      !(c.outcome<0?[0,1,2]:[3,4]).includes(o.houseVote))))return false;
+    if(g.sea?.voyages.some(v=>v.officer&&!ref(v.officer)))return false;
+    return g.people.every(({mind:m})=>m&&range(m.kind,traits.length-1)&&range(m.wish,5)&&range(m.trust,100)&&
+      range(m.progress,90)&&range(m.strain,90)&&range(m.since,g.t)&&int(m.spoken)&&int(m.met)&&lines(m.memories,5));
+  }
+
+  const seal=(g,p)=>{
+    const i=post(g,p),promise=book(g)?.pledge;
+    return i<0&&promise?.signer!==p.id?'':`<i class="house-seal">${promise?.signer===p.id?'约':defs[i].mark}</i>`;
+  };
+  const history=(g,items)=>items.map(o=>`<li><time>${M.date(g,o.t).slice(0,2).join(' · ')}</time>${o.line}</li>`).join('');
+  function note(g,p,btn){
+    const m=p.mind,t=traits[m.kind],i=post(g,p);
+    return `<section class="mind-note">
+      <div class="house-title"><b>${t.name} · ${p.name}的心事</b><span>信任 ${m.trust} / 100</span></div>
+      <p>${t.motto}${i>=0?' 任'+defs[i].name+defs[i].role+'。':''}</p>
+      ${p.death==null?`<blockquote>“${textWish(p)}”</blockquote>
+      <div class="house-trust"><i style="width:${Math.min(100,m.progress/30*100)}%"></i></div>
+      <small>心愿 · ${interests[m.wish]}　${Math.min(m.progress,30)}/30 天 · 季末兑现，信任 +5、心情 +3</small>
+      <div class="house-actions">${btn('house:talk:'+p.id,m.spoken===g.t?'本季已谈心':'围炉谈心 · 4 两','light',m.spoken===g.t||g.money<4?'disabled':'')}${btn('house:open:'+Math.max(0,i),i<0?'分房经营':'查看本房','solid')}</div>
+      <small>每季可谈心一次，信任 +6、心情 +5。连续安排不喜欢的事满 60 天，季末会伤感情。</small>`:''}
+      ${m.memories.length?`<h4>记在心里</h4><ol class="house-history">${history(g,m.memories)}</ol>`:''}
+    </section>`;
+  }
+  function roster(g,i,{btn,portrait}){
+    const d=defs[i],r=room(g,i);
+    const people=alive(g).filter(p=>available(g,p,i)).sort((a,b)=>fit(g,b,i)-fit(g,a,i)||a.id-b.id);
+    return `<p>${r?'交印后沿用本房的房银与旧账。':'从公账支出 40 两，其中 30 两归入房银，10 两置办门面。'}同一人只能执掌一房。${d.desc}</p>
+    <div class="house-roster">${people.map(p=>{
+      const m=p.mind,t=traits[m.kind];
+      return `<div class="house-candidate">${portrait(p)}<div><b>${p.name} · ${M.relation(g,p)} · ${age(g,p)} 岁</b><small>${t.name}　信任 ${m.trust}　${M.attrs[d.stat]} ${p.s[d.stat]}</small><small>${M.specials[d.apt]} ${p.apt[d.apt]} · ${d.type} ${geneTier(p,d.gene)} 阶 · 胜任 ${fit(g,p,i)}/20</small></div>${btn('house:appoint:'+i+':'+p.id,'授印','solid',!r&&g.money<40?'disabled':'')}</div>`;
+    }).join('')||'<p>暂无可任命的成年族人。可以先为族人说亲，或等晚辈成年。</p>'}</div>`;
+  }
+  function pledgeStory(g){
+    const c=book(g).pledge;
+    if(!c)return '由一房经营满一季后，动用 20 两房银备粮。家主决定如何交割，下一任家主会收到回信。';
+    const prefix=byId(g,c.signer).name+' · '+defs[c.i].name+'承办。';
+    if(c.outcome<0)return prefix+'交割还剩 '+Math.max(0,(c.due-g.t)*90-g.day)+' 天。';
+    return prefix+byId(g,c.head).name+'选择「'+paths[c.outcome]+'」。'+(c.reply?
+      byId(g,c.reader).name+(c.replyChoice===3?'续办义仓。':'将回信收入家谱。'):'交接家业后，下一任家主将收到回信。');
+  }
+  function panel(g,i,{btn,portrait}){
+    const b=book(g),d=defs[i],r=room(g,i),p=byId(g,r?.lead),f=forecast(g,i);
+    const total=b.rooms.reduce((a,o)=>a+(o?.capital||0),0),opened=b.rooms.filter(Boolean).length;
+    const button=(cmd,label,n='',cls='light',disabled=false)=>btn('house:'+cmd+':'+i+':'+n,label,cls,disabled?'disabled':'');
+    const busy=p&&remote(g,p),c=b.pledge;
+    const heads=defs.map((v,k)=>{
+      const a=room(g,k),q=byId(g,a?.lead);
+      return btn('house:open:'+k,`<i>${v.mark}</i><span><b>${v.name}</b><small>${a?(q?.name||'虚位')+' · '+a.capital+' 两':'待开房 · 40 两'}</small></span>`,i===k?'on':'',`aria-pressed="${i===k}"`);
+    }).join('');
+    const list=i===2&&r?.mode?students(g,r):[];
+    const modeButtons=!r?'':d.modes.map((v,n)=>button('mode',v,n,n===r.mode?'solid':'light',busy||r.changed===g.t||r.mode===n)).join('');
+    const shares=[20,50,80].map(n=>button('share',n+'%',n,r?.share===n?'solid':'light',r?.share===n)).join('');
+    const suggestion=alive(g).filter(q=>available(g,q,i)).sort((a,b)=>fit(g,b,i)-fit(g,a,i))[0];
+    const next=busy?'主将随船 · 本季停业':!p?'待新管事接印':p.s[2]<20?'管事病休':r.capital<10?'房银不足 10 两，请注资':r.from>g.t?'下季开始经营':f?.risk?`${f.odds}% 盈 ${f.base*2} 两，失手亏 ${f.loss} 两`:'预计本季盈 '+(f?.base||0)+' 两';
+    const goal=opened===3&&c?.reply?'已成 · 一门三房':`已开 ${opened}/3 房　${c?.reply?'家书已收':c?'粮约在册':'粮约未立'}`;
+    return `<div class="house-panel">
+      <div class="house-overview"><div><small>${g.house}氏公账</small><b>${M.cash(g).toLocaleString('zh-CN')} 两</b></div><div><small>三房存银</small><b>${total.toLocaleString('zh-CN')} 两</b></div><div><small>传承目标 · 一门三房</small><b>${goal}</b></div></div>
+      <div class="house-tabs">${heads}</div>
+      <section class="house-sheet">
+      <div class="house-title"><h3>${d.name} <small>· ${d.role}</small></h3>${r?button('choose',p?'更换管事':'择人接印','','light',busy):''}</div>
+      ${r?`<div class="house-manager">${p?btn('details:'+p.id,portrait(p),'house-photo','aria-label="查看'+p.name+'详情"'):''}
+        <div><b>${p?p.name+' · '+traits[p.mind.kind].name+' · 信任 '+p.mind.trust:'印信暂存公堂'}</b>
+        <small>${byId(g,r.founder).name}创房 · 经营 ${r.terms} 季${p?' · 胜任 '+fit(g,p,i)+'/20':''}</small>
+        <strong>${next}</strong></div></div>
+        <p>${d.desc}</p>
+        <details class="house-kin"><summary>本房族人 · ${families(g)[i].length} 人</summary>
+        <small>创房人的在世子孙与婚配随房，另立门户后自成一支。信任满 50 的成年闲员每人帮衬 1 两，最多 4 两。可从其他支房借调管事。</small>
+        ${families(g)[i].map(q=>btn('details:'+q.id,q.name+' · '+age(g,q)+'岁','light')).join('')||'此房暂无在世族人'}</details>
+        <div class="house-rule"><b>经营</b><div>${modeButtons}</div></div>
+        ${i===2&&r.mode?`<div class="house-pupils">本季受教　${list.map(q=>q.name).join('、')||'尚无适龄晚辈'}<details><summary>优先收徒 · 最多两人</summary>
+        ${children(g).map(q=>button('pupil',q.name,q.id,r.pupils.includes(q.id)?'solid':'light')).join('')||'待家中子女满六岁后再来。'}</details></div>`:''}
+        <div class="house-rule"><b>交公</b><div>${shares}</div></div>
+        <small>季末只分盈利，余款留在本房。交公两成可增信任，八成易伤情分。信任低于 25 可能辞任。中途换人或改业从下季起算。</small>
+        <div class="house-cash"><div><small>本房存银</small><b>${r.capital} 两</b></div><div><small>上季盈亏</small><b>${r.last?M.sign(r.last.net)+' 两':'—'}</b></div><div><small>累计交公含调回</small><b>${r.sent} 两</b></div></div>
+        <div class="house-actions">${button('fund','公账拨入 20 两','','light',g.money<20)}${button('draw','调回 20 两','','light',r.capital<30)}</div>
+        <details open><summary>本房近账 · 累计拨入 ${r.funded} 两</summary><ol class="house-history">${history(g,r.lines)}</ol></details>`
+        :`<div class="house-empty"><i>${d.mark}</i><p>${d.desc}</p></div>
+        ${suggestion?`<div class="house-manager">${portrait(suggestion)}<div><small>族中推荐 · ${d.role}</small><b>${suggestion.name} · ${traits[suggestion.mind.kind].name}</b><small>胜任 ${fit(g,suggestion,i)}/20　信任 ${suggestion.mind.trust}</small></div></div>`:'<p>待更多族人成年后即可分房。</p>'}
+        <p>从公账拨出 40 两，其中 10 两置办门面、30 两留作周转。一人一职，独立记账。</p>
+        ${button('choose',g.money<40?'开房还差 '+(40-g.money)+' 两':'择人开房 · 40 两','','redBtn block',!suggestion||g.money<40)}`}
+      </section>
+      <section class="house-letter"><div class="house-title"><b>闽地粮约 · 隔代家书</b><i>${c?.reply?'阅':c?'契':'约'}</i></div><p>${pledgeStory(g)}</p>
+        ${!c&&r?button('sign',r.terms?'签下粮约 · 房银 20 两':'经营满一季可签约','','solid',!r.terms||!p||r.capital<20):''}
+      </section>
+      <small>各房跟随创房人一支记录。管事故去优先由合适的成年子女接任，缺人时可跨支任命。现实模式始终由你授印。房银与公账分开，破产前需亲自调回。</small>
+    </div>`;
+  }
+
+  return {init,initPerson,record,adapt,seasonMind,afterSeason,petition,reply,letter,decide,handle,valid,fit,escort,schoolCost,
+    families,post,remote,seal,traits,interests,defs,note,roster,panel,pledgeStory};
+})(typeof module!=='undefined'?require('./engine.js'):Ming);
+if(typeof module!=='undefined')module.exports=globalThis.Houses;
+
 /* 族谱的房、婚配、连线全部从人物关系推导。视图状态不写入游戏存档。 */
 const Pedigree=(()=>{
  'use strict';
@@ -6109,7 +6656,7 @@ const Pedigree=(()=>{
      const badge=role?`<i class="ft-badge">${role}</i>`:'';
      const geneDot=geneInfo?`<i class="ft-gene-dot tier-${geneInfo.tier}" title="血脉：${geneInfo.name}"></i>`:'';
      const tip=`${name} · ${M.title(g,p)} · ${who}${geneInfo?' · 血脉「'+geneInfo.name+'」':''}（点击查看详情）`;
-     const body=`<span class="ft-avatar-wrap"><span class="ft-avatar">${portrait(p)}</span>${badge}${geneDot}</span><strong>${name}${icon(p.sex?'female':'male',12)}</strong><small>${state}·${relation}</small>`;
+     const body=`<span class="ft-avatar-wrap"><span class="ft-avatar">${portrait(p)}</span>${badge}${geneDot}${typeof Houses!=='undefined'?Houses.seal(g,p):''}</span><strong>${name}${icon(p.sex?'female':'male',12)}</strong><small>${state}·${relation}</small>`;
      return `<div class="ft-node${css}" data-person="${p.id}" style="left:${at(a,p)-W/2}px;top:${a.y}px">${btn('details:'+p.id,body,'ft-circle-btn',`title="${tip}" aria-label="${tip}"`)}</div>`;
    }
    function familyNode(g,a){
@@ -6174,7 +6721,8 @@ const Pedigree=(()=>{
      const main=tree?`${bar}${context}${drawing(g)}${legend}<div class="ft-tip">${hint}</div>`:tools('search',icon('search',18)+'查找族人或分支','ft-list-search')+list(g);
      const news=g.logs.filter(l=>l.kind==='宗族'&&/另立门户|一房有喜|一房添丁/.test(l.headline)).slice(0,3);
      const notices=news.length?`<div class="ft-news"><div><b>各房近况</b>${btn('tree:news','更多纪事'+icon('arrow',13),'plainLink')}</div>${news.map(l=>`<div><small>${M.date(g,l.t).slice(0,2).join(' · ')}</small><span>${l.body}</span></div>`).join('')}</div>`:'';
-     return `<section class="ft-panel" aria-label="宗族世系">${nav}${stats}${main}${notices}</section>`;
+     const story=g.housebook?.pledge&&typeof Houses!=='undefined'?btn('house:open:'+g.housebook.pledge.i,'<strong>粮约</strong> '+Houses.pledgeStory(g),'lineage-letter'):'';
+     return `<section class="ft-panel" aria-label="宗族世系">${nav}${stats}${story}${main}${notices}</section>`;
    }
    let observer;
    document.addEventListener('keydown',e=>{
@@ -6330,6 +6878,7 @@ const attrIcons=['book','sword','heart','smile','flower','users'], attrDesc=[
   '有助结亲、行商、官职晋升，也带来更多合作机会。'
 ];
 const routeNames=['文官拜相','武将称帝'], autoNames={civil:'文官拜相',military:'武将称帝',family:'养育后代',wealth:'经商置业'};
+let houseIndex=0;
 let game,tab='home',clanSub='tree',shopSub='land',chosen='study',filter='全部',historyN=30, saving=true, sound=false,autoplay=null,autoTimer,toastTimer,openType='',lock=false,previousFocus=null;
 let unreadableAuto=null;
 let autoPrefs={mode:'civil',speed:780,length:0},lastTouched=0;
@@ -6435,11 +6984,11 @@ function meters(p,inc){
 function profile(p,inc){
  const many=family().length>1;
  return box(`<div class="profileTop">
- ${btn('details:'+p.id,portrait(p)+`<div class="profileInfo"><div class="pname">${p.name}${icon(p.sex?'female':'male',17)}</div>${identity(p)}${ribbons(p)}</div>`,'profileBtn','aria-label="'+p.name+'人物详情"')}
+ ${btn('details:'+p.id,portrait(p)+`<span class="mobile-wish">${Houses.traits[p.mind.kind].name} · 想${Houses.interests[p.mind.wish]}</span><div class="profileInfo"><div class="pname">${p.name}${icon(p.sex?'female':'male',17)}</div>${identity(p)}${ribbons(p)}</div>`,'profileBtn','aria-label="'+p.name+'人物详情"')}
  <span class="role${relation(p).length>2?' longRole':''}">${relation(p)}</span>${many?btn('select',icon('switch',16),'quickSwap','aria-label="切换族人"'):''}</div>
  <div class="ornament"><i></i></div>
  ${meters(p,inc)}
- <div class="profileFoot">${btn('details:'+p.id,'人物详情'+right,'plainLink')}<em></em>${btn(many?'select':'tab:clan',icon(many?'switch':'clan',17)+(many?'切换族人':'家族谱系'),'plainLink')}</div>`,'profile');
+ <div class="profileFoot">${btn('details:'+p.id,'<b class="wish-hint">'+Houses.traits[p.mind.kind].name+' · 想'+Houses.interests[p.mind.wish]+'</b>'+right,'plainLink')}<em></em>${btn(many?'select':'tab:clan',icon(many?'switch':'clan',17)+(many?'切换族人':'家族谱系'),'plainLink')}</div>`,'profile');
 }
 const planDetail=a=>{
  const special=a.special==null?'':M.specials[a.special]+(a.training?' +'+a.training:'已满');
@@ -6477,11 +7026,12 @@ function dayPlans(p){
  return {list,a:raw[selected],inc:autoplay?null:list[selected].inc};
 }
 function schedule({list,a}){
+ const wish=person().mind.wish;
  const plans=list.map((a,i)=>{
    const key=a.key,sel=key===(autoplay?game.lastKey:chosen);
    const extra=a.act==='marry'?'缔结姻亲，聘礼 32 两起':a.act==='baby'?'花费 12 两，三季后添丁':planDetail(a);
    return btn('choose:'+key,art(i)+`<span class="actText"><strong>${a.label}</strong><small>${a.desc.replace(/ /g,"")}</small></span>${sel?'<i class="tick">'+icon('check',14)+'</i>':''}`,
-     'action'+(sel?' picked':'')+(a.why?' costly':''),`aria-pressed="${sel}" title="${a.why||extra}"`);
+     'action'+(i===wish?' wish-action':'')+(sel?' picked':'')+(a.why?' costly':''),`aria-pressed="${sel}" title="${a.why||extra}"`);
  }).join('');
  const net=autoplay?0:M.estimate(game,a).total;
  const run=autoplay?`<div class="runState"><span class="pulse"></span><span>${autoNames[autoplay.mode]} · 托管中 ${autoplay.left>=0?'余 '+autoplay.left+' 天':''}</span></div>${btn('stop',icon('pause')+'暂停托管','redBtn')}`:
@@ -6614,7 +7164,7 @@ function render(reset=false){
  if(reset)window.scrollTo({top:0,behavior:'instant'});
  if(game.end)endDialog();else if(game.event)eventDialog();
 }
-function initExtensions(g){Legacy.init(g);Seasons.init(g);World.init(g);Sea.init(g);World.syncKin(g);}
+function initExtensions(g){Legacy.init(g);Seasons.init(g);World.init(g);Sea.init(g);World.syncKin(g);Houses.init(g);}
 function persist(reset=false){initExtensions(game);save();render(reset);}
 function changeTab(next,reset=true){
  if(autoplay)stopAuto(false);
@@ -6628,6 +7178,7 @@ function member(p,detail=false){
  return `<article class="member ${alive?'':'deceased'} ${active?'here':''}">
  <div class="row"><div class="face">${portrait(p)}</div><div class="flex"><h3>${p.name} <span class="mark">${relation(p)}</span></h3>${identity(p)}</div></div>
  ${detail?`<p>${parent?(p.adopt?'养亲':'双亲')+' · '+parent:sp?'配偶 · '+sp.name:p.branch?'旁支入继':p.mate?'曾婚配 · '+M.byId(game,p.mate).name:'自立门户'}${parent&&sp?'<br>配偶 · '+sp.name:''}</p>`:''}
+ <small class="kin-mind">${Houses.traits[p.mind.kind].name} · ${p.death==null?'心愿 '+Houses.interests[p.mind.wish]+' · 信任 '+p.mind.trust:'生前心愿已入谱'}</small>
  <div class="row buttons">${btn('details:'+p.id,'人物详情','light')+ (alive?btn('focus:'+p.id,active?'继续安排':'亲自安排','solid'):'')}</div></article>`;
 }
 const pedigree=Pedigree.create({
@@ -6637,10 +7188,11 @@ function clan(){
  const iAlert=World.intrigueAlerts(game),lAlert=Legacy.ready(game);
  const nav=`<div class="clan-hub-tabs" role="tablist" aria-label="宗族栏目">
   ${btn('clanSub:tree',icon('clan',18)+'宗族世系',clanSub==='tree'?'on':'')}
+  ${btn('clanSub:houses',icon('shop',18)+'分房经营',clanSub==='houses'?'on':'')}
   ${btn('clanSub:intrigue',icon('spark',18)+'世家暗谋'+(iAlert?'<b>'+iAlert+' 可夺位</b>':''),clanSub==='intrigue'?'on':'')}
   ${btn('clanSub:legacy',icon('star',18)+'家训传宝'+(lAlert?'<b>'+lAlert+' 可领</b>':''),clanSub==='legacy'?'on':'')}
  </div>`;
- const body=clanSub==='intrigue'?World.intriguePanel(game,{btn,icon,portrait}):clanSub==='legacy'?Legacy.panel(game):pedigree.panel(game);
+ const body=clanSub==='houses'?Houses.panel(game,houseIndex,{btn,portrait}):clanSub==='intrigue'?World.intriguePanel(game,{btn,icon,portrait}):clanSub==='legacy'?Legacy.panel(game):pedigree.panel(game);
  return nav+body;
 }
 function imperial(){
@@ -6691,7 +7243,7 @@ function shop(){
  </div>`;
  if(shopSub==='sea')return subNav+Sea.panel(g,{btn,icon});
  const cols=[['产业进账',b.land],['官职俸禄',b.salary],['族人营生',b.work],...(b.territory?[['地盘贡银',b.territory]]:[]),...(g.court?[['内帑净入',b.grant-b.palace]]:[]),['家用开支',-b.living],...(b.army?[['私兵军饷',-b.army]]:[]),['每季净收支',b.net]];
- return `${subNav}${treasury()}<h3 class="divider">家银 ${fmt(M.cash(g))} 两 · 每季收支</h3><div class="account${g.court?' royalAccount':''}">${cols.map(([label,v])=>`<div>${label}<strong class="${v<0?'minus':''}">${compactSign(v)} 两</strong></div>`).join('')}</div>
+ return `${subNav}${treasury()}${btn('house:open:0','分房经营 · '+game.housebook.rooms.filter(Boolean).length+'/3 房　查看季末分红与独立房银 ›','house-link')}<h3 class="divider">家银 ${fmt(M.cash(g))} 两 · 每季收支</h3><div class="account${g.court?' royalAccount':''}">${cols.map(([label,v])=>`<div>${label}<strong class="${v<0?'minus':''}">${compactSign(v)} 两</strong></div>`).join('')}</div>
  <div class="cards">${M.businesses.map((b,i)=>{
   const n=g.property[i],buy=M.price(g,i),sell=M.price(g,i,true);
   return `<article class="biz"><div class="row">${art([3,5,2][i])}<div><h3>${b.name}　${n} ${b.unit}</h3><strong>每${b.unit}本季收入 ${M.yieldOf(g,i)} 两</strong></div></div>
@@ -6704,7 +7256,7 @@ function office(p){
  const route=M.offices[r],traditions=M.traditions(g),contacts=M.pendingOffice(g);
  const targets=step?step.req.map(([k,v,req])=>`<div class="requirement ${v>=req?'met':''}">${v>=req?icon('check',17):icon('star',17)} ${k} <b>${v} / ${req}</b></div>`).join(''):'';
  const blocked=r&&g.court&&p.id!==g.court.ruler&&lv===5;
- const grandTip=(r===0&&lv>0&&lv<3&&typeof Exam!=='undefined'&&Exam.isGrandYear(g,lv))?' · 适逢三年大比吉年！':'';
+ const grandTip=(r===0&&lv>0&&lv<3&&typeof Exam!=='undefined'&&Exam.isGrandYear(g,lv))?' · 适逢三年大比吉年！':r===0&&Houses.schoolCost(g,p)?' · 山长授课 −8%':'';
  const action=blocked?`<div class="hint">${icon('flag')}当今皇帝为${M.ruler(g).name}。现有皇位须通过皇储继承或禅让传承。</div>`:step?`<div class="promotion">
  <div class="row"><div class="flex"><h3>${step.exam} · ${step.name}${grandTip}</h3><p>${r===0&&lv<3?'可进入贡院考场亲答经义策论冲击案首/解元/状元（亦可快捷放榜），':'推进'+M.units[g.unit]+'，'}需 ${step.cost} 两。${r&&lv===5?'登基后分设国库与内帑':'晋升后季俸 '+step.salary+' 两'}，家声 +${step.rep}。每人两次考核至少间隔 90 天。</p></div><strong class="prob">${step.ready?'成功率 '+step.odds+'%':'条件未足'}</strong></div>
  <div class="requirements">${targets}</div>
@@ -6784,7 +7336,7 @@ function details(p){
  const familyLine=kinLines(p);
  const honorTags=(p.honors||[]).map(x=>`<span class="honor-seal">${x}</span>`).join('');
  dialog('人物详情',`<div class="detailTop">${portrait(p)}<div><h3>${p.name} · ${relation(p)}${p.bastard?' <span class="mark">暗脉私生</span>':''}${honorTags}</h3>${identity(p)}<p>第${M.chinese(p.gen)}代　${p.sex?'女':'男'}　${p.id===game.court?.ruler?'御用从内帑支出':p.retired?'退位尊养':'季俸 '+M.income(game,p)+' 两'}</p></div></div>${meters(p)}
- ${genePanel(p)}${talents(p)}<div class="traits">${p.traits.map(tr=>`<p><b>${tr}</b>　${M.traits[tr]}</p>`).join('')}${support?'<p><b>家人</b>　'+support+'</p>':''}</div>
+ ${Houses.note(game,p,btn)}${genePanel(p)}${talents(p)}<div class="traits">${p.traits.map(tr=>`<p><b>${tr}</b>　${M.traits[tr]}</p>`).join('')}${support?'<p><b>家人</b>　'+support+'</p>':''}</div>
  ${Legacy.note(game,p)}${alive?'<div class="tunePair">'+btn('edit:'+p.id,'更名改姓与相貌','plainLink customize')+btn('editor:'+p.id,icon('tune',16)+'修改数值','plainLink customize')+'</div>':''}
  ${familyLine}${p.foreignKin?`<p class="muted">另一位生亲 · ${p.foreignKin.house} · ${p.foreignKin.sex?'生母':'生父'} ${p.foreignKin.name}</p>`:''}${household(p)}
  ${alive?`<h4>日常志向</h4><div class="tabs">${Object.entries(M.passive).map(([k,n])=>btn('pref:'+p.id+':'+k,n,p.pref==k?'on':'')).join('')}</div>
@@ -6878,7 +7430,7 @@ function eventDialog(){
  const career=e.kind==='仕途',kin=e.kind==='宗族',epic=e.kind==='大事',crisis=e.opts.some(c=>c.world)&&!epic,p=M.byId(game,e.id);
  const artIndex=career?(e.route===1?1:0):crisis?1:epic?(e.histId?0:2):e.opts[0].state?0:/茶庄|丝|贩|古玩/.test(e.title)?2:-1;
  const pic=artIndex>=0?scene(artIndex,true):kin?portrait(M.byId(game,e.opts[0].child)||p):scene((game.t+3)%4);
- const heading=career?'仕途抉择':crisis?'朝廷风波':e.histId?'大明史册大事':epic?'江湖奇缘 · 特殊事件':kin?'家中喜讯':e.opts[0].state?'御前议事':'途中奇遇';
+ const heading=e.opts[0].petition!=null?'家中来信':e.opts[0].houseVote!=null?'分房经营 · 家书':career?'仕途抉择':crisis?'朝廷风波':e.histId?'大明史册大事':epic?'江湖奇缘 · 特殊事件':kin?'家中喜讯':e.opts[0].state?'御前议事':'途中奇遇';
  const eraBadge=e.era?`<span class="era-badge ${e.histId?'':'spec'}">${e.era}</span>`:'';
  dialog(heading,`<div class="eventHead ${kin?'birthScene':''}">${pic}<div>${eraBadge}<small>${when(game)} · ${p.name}</small><h2>${e.title}</h2></div></div><p>${e.story}</p>${game.resume?'<p class="muted">选择后将继续「'+game.resume.label+'」，余 '+game.resume.left+' 天。</p>':''}
  <div class="choices">${e.opts.map((c,i)=>{
@@ -6923,7 +7475,10 @@ function tick(){
  }catch(e){stopAuto();console.error(e);toast('托管已中止，当前进度已保留。');}
 }
 function help(){
- dialog('玩法说明',`<div class="help">
+ dialog('玩法说明 · v2.1',`<div class="help">
+ <h3>心愿与谈心</h3><p>点击人物头像可查看性情、心愿、记忆和信任。日程上的「愿」标出当下心愿。累计安排 30 天，季末兑现。长期违愿可能收到家书。点击「围炉谈心」可缓和关系。</p>
+ <h3>分房经营</h3><p>在「族谱 → 分房经营」选一名成年族人授印。每房拨银 40 两，满一季结账。先开商号可求稳，镖局能为海船派将，书院能栽培晚辈。三房独立记账，分红在季末另结，不计入日常预估。遇到周转困难可调回房银。</p>
+ <h3>一门三房</h3><p>经营一季后，任一房都能签下闽地粮约。两季后由家主裁决，交接家业后再推进一天或以上，继任者会收到家书。三房齐开且回信入谱即可达成可选目标，不影响拜相或称帝通关。</p>
  <h3>从弘治元年起家</h3><p>在日程上方选 1 天、1 周、1 个月、1 季或 1 年，再选一项安排并推进。每周 7 天，游戏每月 30 天、每季 90 天、每年 360 天。日常收益按天累计，跨季遇到抉择会暂停，作答后继续。婚育和晋升每次只办一件。先研读经史，再去「仕途」参加院试。家银紧张时可行商，想成家就选「寻觅良缘」。</p>
  <h3>游戏难度</h3><p>轻点家宅名称旁的难度可随时调节。简单、普通、困难可选五种步长，也可托管。现实模式只允许每天手动推进，不影响其他族人的自主婚育。</p>
  <h3>特殊资质</h3><p>点人物头像查看。六项基础属性和四项特殊资质均为 200 点上限。读书练悟性，练武长根骨，行商攒财运，游历积福缘。每季增长 2 点，每 40 点升一阶。</p><p>悟性每阶使每季读书多得 1 智慧，文试成功率加 2 个百分点。根骨每阶使练武多得 1 武力和 1 健康，武试成功率加 2 个百分点。财运每阶让行商多赚 5 两，皇庄多收 100 两。福缘每阶让奇遇触发率增加 3 个百分点，说亲成功率增加 2 个百分点。</p>
@@ -6962,7 +7517,7 @@ function valid(g){
   if(g.end&&(!['win','loss'].includes(g.end.type)||!int(g.end.t)||g.end.t<0||!dayOK(g.end.day)))return false;
   if(!Sea.valid(g)||!M.validExtras(g)||g.people.some(p=>p.outfit!=null&&(!int(p.outfit)||p.outfit<0||p.outfit>8)))return false;
   M.migrate(g);
-  return M.validCalendar(g);
+  return M.validCalendar(g)&&Houses.valid(g);
  }catch{return false;}
 }
 // 只在核对时向副本写入允许调整的字段。游戏的时间、血缘和官位始终由引擎管理。
@@ -7298,8 +7853,25 @@ document.addEventListener('click',e=>{
    const p=M.byId(game,n);
    p.holdFamily=!p.holdFamily;save();details(p);break;
  }
+ case 'house':{
+   const i=Number(w);
+   if(v==='open'){
+    closeDialog();tab='clan';clanSub='houses';houseIndex=i;render(true);
+    document.querySelector('.house-overview')?.scrollIntoView({block:'nearest'});break;
+   }
+   if(v==='choose'){
+    dialog(Houses.defs[i].name+' · 择人',Houses.roster(game,i,{btn,portrait}),'steward');break;
+   }
+   const msg=Houses.handle(game,v,i,Number(x));
+   const detailsOpen=pop.open&&v==='talk';
+   if(pop.open)closeDialog();
+   persist();
+   if(detailsOpen)details(M.byId(game,i));
+   if(msg)toast(msg);
+   break;
+ }
  case 'clanSub':{
-   tab='clan';clanSub=['tree','intrigue','legacy'].includes(v)?v:'tree';render(false);break;
+   tab='clan';clanSub=['tree','houses','intrigue','legacy'].includes(v)?v:'tree';render(false);break;
  }
  case 'shopSub':{
    tab='shop';shopSub=v==='sea'?'sea':'land';render(false);break;
