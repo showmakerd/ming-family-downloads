@@ -19,6 +19,11 @@ globalThis.Palace=((M,C,B)=>{
     const h=C.head(g),s=g.council,d=g.diplomacy,t=s.guide;
     const people=C.successionList(g),grown=people.filter(p=>age(g,p)>=18),kids=people.filter(p=>age(g,p)<18);
     const contracts=[];
+    if(g.economy){
+      for(const o of g.economy.orders)if(o.state==='已签')contracts.push('单'+o.id+' · '+Economy.goods[o.k]+'未交 '+(o.n-o.sent)+' 箱，余 '+(o.due-stamp(g))+' 天');
+      for(const b of g.economy.bills)contracts.push(b.ref+' · '+b.n+' 箱待回款，余 '+(b.due-stamp(g))+' 天');
+      for(const v of g.sea.voyages)contracts.push('航'+v.id+' · '+v.shipName+'返港余 '+(v.dueDay-stamp(g))+' 天');
+    }
     if(d.loan)contracts.push('票号借款 '+d.loan.amount+' 两，余 '+(d.loan.due-stamp(g))+' 天');
     if(Diplomacy.ongoing(d.tea))contracts.push('春茶交期余 '+(d.tea.due-stamp(g))+' 天');
     if(g.housebook.pledge?.outcome===-1)contracts.push('闽地粮约待交割');

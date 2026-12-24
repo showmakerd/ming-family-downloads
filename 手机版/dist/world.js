@@ -1187,10 +1187,12 @@ globalThis.World = (Ming => {
           <span class="wm-pill ${isCtrl?'is-mine':rv&&rv.status==='active'?'is-enemy':''}">${rv&&rv.status==='puppet'?'暗脉掌控 · '+rv.title:isCtrl?g.house+'氏掌控':rv&&rv.status==='active'?rv.title+'盘踞':'朝廷管辖'}</span>
         </div>
         <div class="wm-head-links">
+          ${g.economy&&reg.id==='jiangxi'?btn('biz:source:porcelain',(isCtrl?'青花进价已减':'掌控可降青花进价')+' · 查看行市 →','plainLink'):''}
           ${COAST_PORTS.has(reg.id)?btn('shopSub:sea','出海贸易 →','plainLink'):''}
           ${rv&&rv.status==='active'?btn('world:jumpRival:'+rv.id,'去「族谱·暗谋」策反'+rv.title+' →','plainLink'):''}
         </div>
       </div>
+      ${g.economy&&['suzhou','fujian','guangdong'].includes(reg.id)?'<p>本地影响过半（含 50%），'+({suzhou:'长崎',fujian:'琉球与吕宋',guangdong:'满剌加'})[reg.id]+'航线回款提高 20%，海禁风险减半。</p>':''}
       <div class="wm-bars">
         <div><span>${g.house}氏影响力 <b>${reg.player}%</b></span><i class="wm-bar"><b style="width:${reg.player}%;background:#215d55"></b></i></div>
         ${rv?`<div><span>${rv.title}影响力 <b>${reg.rivalCtrl}%</b></span><i class="wm-bar"><b style="width:${reg.rivalCtrl}%;background:${rv.color}"></b></i></div>`:''}

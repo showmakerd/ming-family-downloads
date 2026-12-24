@@ -148,6 +148,7 @@ globalThis.Houses=(M=>{
     if(!r){
       if(g.money<40)return '开房需 40 两。';
       g.money-=40;
+      if(g.economy)Economy.post(g,'开房',-40,d.name+'开房 · 房银 30，开办费 10',0,'',30);
       r=b.rooms[i]={founder:p.id,lead:0,capital:30,mode:0,from:0,pupils:[],lines:[],
         last:null,terms:0,sent:0,funded:40,changed:-1,share:50};
     }else{
@@ -156,6 +157,7 @@ globalThis.Houses=(M=>{
       if(prev&&prev.death==null)recall(g,prev,'将'+d.name+'交给了'+p.name+'。');
     }
     r.lead=p.id;r.from=g.t+Number(!!g.day);r.pupils=[];
+    if(g.economy)Economy.sync(g);
     const msg=p.name+'出任'+d.name+d.role+'。';
     recall(g,p,msg);log(g,'宗族',d.name+'授印',msg);issue(g,r,msg);
     return msg;
@@ -181,6 +183,7 @@ globalThis.Houses=(M=>{
     const net=f.risk?(M.random(g,1,100)<=f.odds?f.base*2:-f.loss):f.base;
     const transfer=Math.max(0,Math.floor(net*r.share/100));
     g.money+=transfer;r.capital+=net-transfer;r.sent+=transfer;r.terms++;
+    if(g.economy)Economy.post(g,'分红',transfer,d.name+' · 净收益 '+M.sign(net),0,'',net-transfer);
     let note='';
     if(i===1&&!r.mode&&g.world?.soldiers&&World.freeSoldiers(g)>0){
       const n=Math.min(100-g.world.training,1+Math.floor(f.merit/5));
@@ -190,8 +193,9 @@ globalThis.Houses=(M=>{
       if(r.mode){
         const pupils=students(g,r);
         const n=1+Math.floor(f.merit/6);
+        if(g.economy)Economy.learn(g,pupils);
         for(const q of pupils){addStat(q,0,n);recall(g,q,'随'+p.name+'读书，智慧提升。');}
-        note=pupils.length?pupils.map(q=>q.name).join('、')+' 智慧各 +'+n:'暂无适龄学生';
+        note=pupils.length?pupils.map(q=>q.name).join('、')+' 智慧各 +'+n+(g.economy?' · 习得簿记':''):'暂无适龄学生';
       }else{
         const n=1+Math.floor(f.merit/8);g.fame+=n;note='家声 +'+n;
       }
@@ -207,6 +211,10 @@ globalThis.Houses=(M=>{
     }
     r.last={net,transfer};
     issue(g,r,p.name+' · '+d.modes[r.mode]+' '+M.sign(net)+' 两，入公账 '+transfer+' 两。'+note);
+  }
+  function onDeath(g,p){
+    const i=post(g,p);
+    if(i>=0)succession(g,room(g,i),i);
   }
   function afterSeason(g){
     book(g).rooms.forEach((r,i)=>{if(r)settle(g,r,i);});
@@ -225,9 +233,11 @@ globalThis.Houses=(M=>{
     if(cmd==='appoint')return appoint(g,i,byId(g,n));
     if(!r)return '此房尚未开设。';
     if(cmd==='fund'&&g.money>=20){
+      if(g.economy)Economy.post(g,'拨款',-20,defs[i].name+'注资',0,'',20);
       r.capital+=20;g.money-=20;r.funded+=20;issue(g,r,'公账注资 20 两。');return '已拨银 20 两。';
     }
     if(cmd==='draw'&&r.capital>=30){
+      if(g.economy)Economy.post(g,'拨款',20,defs[i].name+'调回',0,'',-20);
       r.capital-=20;g.money+=20;r.sent+=20;issue(g,r,'调回公账 20 两。');return '已调回 20 两。';
     }
     if(cmd==='pupil'&&i===2&&children(g).some(q=>q.id===n)){
@@ -245,10 +255,12 @@ globalThis.Houses=(M=>{
     if(cmd==='share'&&[20,50,80].includes(n)){
       r.share=n;return '季末将盈利的 '+n+'% 交公。';
     }
-    if(cmd==='sign'&&!b.pledge&&r.lead&&r.terms&&r.capital>=20){
-      r.capital-=20;
+    const grain=cmd==='grain'&&g.economy&&Economy.count(g,'rice')>=5;
+    if((grain||cmd==='sign'&&r.capital>=20)&&!b.pledge&&r.lead&&r.terms){
+      if(grain)Economy.pledge(g);
+      else {r.capital-=20;if(g.economy)Economy.post(g,'备粮',0,'粮约用房银',0,'',-20);}
       b.pledge={i,signer:r.lead,head:g.head,due:g.t+2,outcome:-1,reply:false};
-      const line=byId(g,r.lead).name+'签下闽地粮约，以房银 20 两备粮，两季后交割。';
+      const line=byId(g,r.lead).name+'签下闽地粮约，'+(grain?'拨稻谷 5 箱':'以房银 20 两备粮')+'，两季后交割。';
       issue(g,r,line);log(g,'宗族','一纸粮约',line);return line;
     }
     return '条件不足，账目未改动。';
@@ -406,6 +418,7 @@ globalThis.Houses=(M=>{
         ${button('choose',g.money<40?'开房还差 '+(40-g.money)+' 两':'择人开房 · 40 两','','redBtn block',!suggestion||g.money<40)}`}
       </section>
       <section class="house-letter"><div class="house-title"><b>闽地粮约 · 隔代家书</b><i>${c?.reply?'阅':c?'契':'约'}</i></div><p>${pledgeStory(g)}</p>
+        ${!c&&r&&g.economy&&Economy.count(g,'rice')>=5?button('grain','签粮约 · 用库存稻谷 5 箱','','light',!r.terms||!p):''}
         ${!c&&r?button('sign',r.terms?'签下粮约 · 房银 20 两':'经营满一季可签约','','solid',!r.terms||!p||r.capital<20):''}
       </section>
       ${i===0&&typeof Embassy!=='undefined'?btn('env:detail:r1','春茶来信 · '+Embassy.tea(g)+' ›','house-link'):''}
@@ -413,7 +426,7 @@ globalThis.Houses=(M=>{
     </div>`;
   }
 
-  return {init,initPerson,record,adapt,seasonMind,afterSeason,petition,reply,letter,decide,handle,valid,fit,escort,schoolCost,
-    families,post,remote,seal,traits,interests,defs,note,roster,panel,pledgeStory};
+  return {init,initPerson,record,adapt,seasonMind,onDeath,afterSeason,petition,reply,letter,decide,handle,valid,fit,escort,schoolCost,
+    families,leader,inOffice,post,remote,seal,traits,interests,defs,note,roster,panel,pledgeStory};
 })(typeof module!=='undefined'?require('./engine.js'):Ming);
 if(typeof module!=='undefined')module.exports=globalThis.Houses;

@@ -32,7 +32,7 @@ function get(slot){
   let data;
   try {
     data=localStorage.getItem(prefix+slot);if(data==null)return null;
-    const obj=JSON.parse(data),old=obj?.calendar!==2||!obj?.diplomacy||!obj?.council;
+    const obj=JSON.parse(data),old=obj?.calendar!==2||!obj?.diplomacy||!obj?.council||!obj?.economy;
     if(valid(obj)){
       if(slot==='auto'&&old){
         try{if(!localStorage.getItem(prefix+'previous'))localStorage.setItem(prefix+'previous',data);}catch{}
@@ -296,10 +296,11 @@ function render(reset=false){
  pedigree.attach();
  attachWorld();
  if(tab==='office')Palace.attach(game,render);
+ if(tab==='shop')Market.attach(game,()=>persist());
  if(reset)window.scrollTo({top:0,behavior:'instant'});
  if(game.end)endDialog();else if(game.event)eventDialog();
 }
-function initExtensions(g){Legacy.init(g);Seasons.init(g);World.init(g);Sea.init(g);World.syncKin(g);Houses.init(g);Diplomacy.init(g);Council.init(g);}
+function initExtensions(g){Legacy.init(g);Seasons.init(g);World.init(g);Sea.init(g);World.syncKin(g);Houses.init(g);Diplomacy.init(g);Council.init(g);Economy.init(g);}
 function persist(reset=false){initExtensions(game);save();render(reset);}
 function changeTab(next,reset=true){
  if(autoplay)stopAuto(false);
@@ -372,19 +373,20 @@ function treasury(){
 }
 function shop(){
  const g=game,b=M.balance(g),voyN=Sea.init(g).voyages.length;
- const subNav=`<div class="clan-hub-tabs" role="tablist" aria-label="产业栏目">
-  ${btn('shopSub:land',icon('shop',18)+'田庄商铺',shopSub==='land'?'on':'')}
-  ${btn('shopSub:sea',icon('world',18)+'远洋海贸'+(voyN?'<b>'+voyN+' 航行中</b>':''),shopSub==='sea'?'on':'')}
+ const subNav=`<div class="clan-hub-tabs em-tabs" role="tablist" aria-label="产业栏目">
+  ${btn('shopSub:land','田庄商铺',shopSub==='land'?'on':'')}
+  ${[['store','仓库'],['market','行市'],['orders','接单'],['sea','远洋海贸'+(voyN?' · '+voyN:'')],['book','账本']].map(([k,n])=>btn('shopSub:'+k,n,shopSub===k?'on':'')).join('')}
  </div>`;
  if(shopSub==='sea')return subNav+Sea.panel(g,{btn,icon});
+ if(shopSub!=='land')return subNav+Market.panel(g,shopSub,btn);
  const cols=[['产业进账',b.land],['官职俸禄',b.salary],['族人营生',b.work],...(b.territory?[['地盘贡银',b.territory]]:[]),...(g.court?[['内帑净入',b.grant-b.palace]]:[]),['家用开支',-b.living],...(b.army?[['私兵军饷',-b.army]]:[]),['每季净收支',b.net]];
  return `${subNav}${treasury()}${btn('house:open:0','分房经营 · '+game.housebook.rooms.filter(Boolean).length+'/3 房　查看季末分红与独立房银 ›','house-link')}<h3 class="divider">家银 ${fmt(M.cash(g))} 两 · 每季收支</h3><div class="account${g.court?' royalAccount':''}">${cols.map(([label,v])=>`<div>${label}<strong class="${v<0?'minus':''}">${compactSign(v)} 两</strong></div>`).join('')}</div>
  <div class="cards">${M.businesses.map((b,i)=>{
   const n=g.property[i],buy=M.price(g,i),sell=M.price(g,i,true);
-  return `<article class="biz"><div class="row">${art([3,5,2][i])}<div><h3>${b.name}　${n} ${b.unit}</h3><strong>每${b.unit}本季收入 ${M.yieldOf(g,i)} 两</strong></div></div>
-  <p>${b.desc}</p>${i===1?btn('env:detail:r1','一纸茶约 · '+Embassy.tea(g)+' ›','house-link'):''}<div class="row buttons">${btn('sell:'+i,n?'卖出 '+sell+' 两':'暂无可售','light',!n?'disabled':'')}${btn('buy:'+i,n>=20?'已达上限':'买入 '+buy+' 两','solid',g.money<buy||n>=20?'disabled':'')}</div></article>`;
+  return `<article class="biz"><div class="row">${art([3,5,2][i])}<div><h3>${b.name}　${n} ${b.unit}</h3><strong>每${b.unit}本季租收 ${M.yieldOf(g,i)} 两</strong></div></div>
+  <p>${b.desc}</p>${Market.land(g,i)}${i===1?btn('env:detail:r1','一纸茶约 · '+Embassy.tea(g)+' ›','house-link'):''}<div class="row buttons">${btn('sell:'+i,n?'卖出 '+sell+' 两':'暂无可售','light',!n?'disabled':'')}${btn('buy:'+i,n>=20?'已达上限':'买入 '+buy+' 两','solid',g.money<buy||n>=20?'disabled':'')}</div></article>`;
  }).join('')}</div>
- <div class="hint">${icon('coin')}<span>置业不耗回合，每类最多 20 份。上方收支尚未计入主动安排与奇遇。每季宅费 ${M.rule(game).base} 两，成人另需 ${M.rule(game).adult} 两，孩子 ${M.rule(game).child} 两。${b.independent?'各分房另行负担 '+b.independent+' 两，其日常营生与家用独立核算。':''}按日折算，推进时若欠银，将自动变卖产业抵债，仍有欠款则破产。</span></div>`;
+ <div class="hint">${icon('coin')}<span>置业不耗回合，每类最多 20 份。上方收支尚未计入主动安排与奇遇。每季宅费 ${M.rule(game).base} 两，成人另需 ${M.rule(game).adult} 两，孩子 ${M.rule(game).child} 两。${b.independent?'各分房另行负担 '+b.independent+' 两，其日常营生与家用独立核算。':''}按日折算，推进时若欠银，先清仓抵债，再变卖产业，仍有欠款则破产。</span></div>`;
 }
 function office(p){
  const g=game,r=g.route,lv=p.rank[r],step=M.nextRank(g,p,r);
@@ -498,7 +500,7 @@ function preview(){
  dialog(M.units[game.unit]+'收支',`<div class="estimate"><div class="row">${art(M.keys.indexOf(chosen))}<div class="flex"><h3>${p.name} · ${a.label}</h3><p>${info}</p></div></div>
  ${rows.map(([key,val])=>'<div class="line"><span>'+key+'</span><b class="'+(val<0?'minus':'')+'">'+M.sign(val)+' 两</b></div>').join('')}
  <div class="line total"><span>预计结余</span><strong>${fmt(M.cash(game))} 两　${M.sign(b.total)}　合 ${fmt(M.round(M.cash(game)+b.total))} 两</strong></div>
- <p class="muted">按 ${game.unit} 天和现有家人、产业估算，含换季差异。婚育、升迁、额外事件可能改变实收。零头会累计。${M.support(game,p)}</p>
+ <p class="muted">按 ${game.unit} 天和现有家人、产业估算，含换季差异。未计入订单与船队回款、分红、借据和额外事件。零头会累计。${M.support(game,p)}</p>
  ${btn('close','返回安排','solid block')}</div>`,'preview');
 }
 function editPerson(p){
@@ -566,9 +568,9 @@ function eventDialog(){
  const career=e.kind==='仕途',kin=e.kind==='宗族',epic=e.kind==='大事',crisis=e.opts.some(c=>c.world)&&!epic,p=M.byId(game,e.id);
  const artIndex=e.envoy?2:career?(e.route===1?1:0):crisis?1:epic?(e.histId?0:2):e.opts[0].state?0:/茶庄|丝|贩|古玩/.test(e.title)?2:-1;
  const pic=artIndex>=0?scene(artIndex,true):kin?portrait(M.byId(game,e.opts[0].child)||p):scene((game.t+3)%4);
- const heading=e.dispatch?(e.dispatch==='adult'?'家业传承':e.dispatch==='supply'?'辽东军报':'御前急报'):e.envoy?(e.title.startsWith('一纸茶约')?'一纸茶约':'世家来信'):e.opts[0].petition!=null?'家中来信':e.opts[0].houseVote!=null?'分房经营 · 家书':career?'仕途抉择':crisis?'朝廷风波':e.histId?'大明史册大事':epic?'江湖奇缘 · 特殊事件':kin?'家中喜讯':e.opts[0].state?'御前议事':'途中奇遇';
+ const heading=e.commerce?'百业兴隆':e.dispatch?(e.dispatch==='adult'?'家业传承':e.dispatch==='supply'?'辽东军报':'御前急报'):e.envoy?(e.title.startsWith('一纸茶约')?'一纸茶约':'世家来信'):e.opts[0].petition!=null?'家中来信':e.opts[0].houseVote!=null?'分房经营 · 家书':career?'仕途抉择':crisis?'朝廷风波':e.histId?'大明史册大事':epic?'江湖奇缘 · 特殊事件':kin?'家中喜讯':e.opts[0].state?'御前议事':'途中奇遇';
  const eraBadge=e.era?`<span class="era-badge ${e.histId?'':'spec'}">${e.era}</span>`:'';
- dialog(heading,`<div class="eventHead ${e.envoy||e.dispatch?'env-message':kin?'birthScene':''}">${e.envoy||e.dispatch?'':pic}<div>${eraBadge}<small>${when(game)} · ${p.name}</small><h2>${e.envoy?e.title.replace(/^一纸茶约 · /,''):e.title}</h2></div></div><p>${e.story}</p>${game.resume?'<p class="muted">选择后将继续「'+game.resume.label+'」，余 '+game.resume.left+' 天。</p>':''}
+ dialog(heading,`<div class="eventHead ${e.envoy||e.dispatch||e.commerce?'env-message':kin?'birthScene':''}">${e.envoy||e.dispatch||e.commerce?'':pic}<div>${eraBadge}<small>${when(game)} · ${p.name}</small><h2>${e.envoy?e.title.replace(/^一纸茶约 · /,''):e.title}</h2></div></div><p>${e.story}</p>${game.resume?'<p class="muted">选择后将继续「'+game.resume.label+'」，余 '+game.resume.left+' 天。</p>':''}
  <div class="choices">${e.opts.map((c,i)=>{
  if(e.specId?.startsWith('mystery_'))return btn('event:'+i,'<strong>'+c.label+'</strong>','choice');
   const info=[planDetail({inc:c.attr,cost:-c.money,rep:c.fame}),c.child?M.byId(game,c.child).name+M.attrs[c.course]+' +6':'',M.eventExtra(game,c)].filter(Boolean).join('，');
@@ -612,7 +614,8 @@ function tick(){
  }catch(e){stopAuto();console.error(e);toast('托管已中止，当前进度已保留。');}
 }
 function help(){
- dialog('玩法说明 · v2.3',`<div class="help">
+ dialog('玩法说明 · v2.4',`<div class="help">
+ <h3>百业兴隆</h3><p>产业 → 田庄商铺可按数量安排下季自营，余下照常收租。自营水田和茶庄满一季后收获，绸缎铺用生丝加工。仓库能查看批次、焙茶、织造、赈济与供军。在行市购销，去接单预留、交货，或从远洋海贸装船。账本可核对收付和船单。</p>
  <h3>心愿与谈心</h3><p>点击人物头像可查看性情、心愿、记忆和信任。日程上的「愿」标出当下心愿。累计安排 30 天，季末兑现。长期违愿可能收到家书。点击「围炉谈心」可缓和关系。</p>
  <h3>分房经营</h3><p>在「族谱 → 分房经营」选一名成年族人授印。每房拨银 40 两，满一季结账。先开商号可求稳，镖局能为海船派将，书院能栽培晚辈。三房独立记账，分红在季末另结，不计入日常预估。遇到周转困难可调回房银。</p>
  <h3>一门三房</h3><p>经营一季后，任一房都能签下闽地粮约。两季后由家主裁决，交接家业后再推进一天或以上，继任者会收到家书。三房齐开且回信入谱即可达成可选目标，不影响拜相或称帝通关。</p>
@@ -632,7 +635,7 @@ function help(){
  <p>自主婚育默认开启。家主与当前安排的角色由你决定。其他成年族人可以从族外择偶，自筹婚资，另立门户。你能在族谱中为全族暂停，或在人物详情中单独接管。已在孕期的孩子仍会出生。</p>
  <h3>家训与人脉</h3><p>在族谱中立家训、领传家宝。家训每年春天惠及家主与晚辈，传家宝能让新生儿与养子女受益。仕途第二、第四阶可结交世代往来的人脉。托管会代选剧情，家训和传家宝留给你决定。</p>
  <h3>人物与收支</h3><p>轻点立绘可查看人物、改名或更换衣饰。选中一项活动，人物栏会预览数值变化。点「预计净收支」可查看所选期间的家用和俸禄。数值最多显示两位小数，余数保留。</p>
- <h3>通关与破产</h3><p>任一族人升至内阁首辅（宰相结局）或受禅称帝即可通关。通关后可继续无尽模式。推进时负债会自动卖产，仍欠银即破产。</p>
+ <h3>通关与破产</h3><p>任一族人升至内阁首辅（宰相结局）或受禅称帝即可通关。通关后可继续无尽模式。推进时负债先卖库存，必要时解约和卖产，仍欠银即破产。</p>
  <h3>皇位与国库</h3><p>称帝后可在「仕途」册立皇储、禅让与颁诏。退位后尊为太上皇，驾崩后按顺位继承。皇室内帑计入家银，可在「产业」查看国库明细。赈济提升民心，修渠增加税收。</p>
  <h3>传承家业</h3><p>十八岁后可说亲。配偶离世后，守丧一年可再婚。婚后选择「绵延子嗣」，成功后三季迎来新生儿。女方超过四十五岁可收养，夫妻每人最多三个在世子女。亲生子女有机会继承双亲的相貌、属性和特质，养子女有独立的相貌与天赋。产后需休养 180 天。可在族谱中切换族人、设定志向，或将家业传给成年晚辈。若家主辞世，由族人或旁支承继。</p>
  <h3>人物属性</h3>${attrDesc.map((s,i)=>`<p><b>${M.attrs[i]}</b>　${s}</p>`).join('')}
@@ -657,7 +660,7 @@ function valid(g){
   if(g.end&&(!['win','loss'].includes(g.end.type)||!int(g.end.t)||g.end.t<0||!dayOK(g.end.day)))return false;
   if(!Sea.valid(g)||!M.validExtras(g)||g.people.some(p=>p.outfit!=null&&(!int(p.outfit)||p.outfit<0||p.outfit>8)))return false;
   M.migrate(g);
-  return M.validCalendar(g)&&Houses.valid(g)&&Diplomacy.valid(g)&&Council.valid(g);
+  return M.validCalendar(g)&&Houses.valid(g)&&Diplomacy.valid(g)&&Council.valid(g)&&Economy.valid(g);
  }catch{return false;}
 }
 // 只在核对时向副本写入允许调整的字段。游戏的时间、血缘和官位始终由引擎管理。
@@ -805,7 +808,8 @@ function reviewEdit(){
   if(!sets.has(f.target))sets.set(f.target,[]);
   sets.get(f.target).push(`<div class="tuneChange"><span>${f.name}</span><s>${pretty(f.base)}</s>${icon('arrow',14)}<b>${pretty(f.value)}</b></div>`);
  }
- Council.sync(g);
+ Council.sync(g);Economy.sync(g);
+ if(g.money!==game.money)Economy.post(g,'校订',g.money-game.money,'修改器 · 家银调整');
  g.editRef=Date.now()+'-'+(game.seed>>>0);
  if(!valid(g))return editError('这次改动未通过存档检查，请重新调整。');
  bench.ready=g;
@@ -1016,7 +1020,10 @@ document.addEventListener('click',e=>{
    tab='clan';clanSub=['tree','houses','intrigue','legacy'].includes(v)?v:'tree';render(false);break;
  }
  case 'shopSub':{
-   tab='shop';shopSub=v==='sea'?'sea':'land';render(false);break;
+   tab='shop';shopSub=['store','market','orders','sea','book'].includes(v)?v:'land';render(false);break;
+ }
+ case 'biz':{
+   Market.click(game,parts,{btn,dialog,persist,closeDialog,confirmDialog,toast,render,change:page=>{tab='shop';shopSub=page;render(true);}});break;
  }
  case 'sea':{
    const msg=Sea.handle(game,v,w);

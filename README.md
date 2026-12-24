@@ -2,16 +2,31 @@
 
 从弘治元年的应天府起家，习文、练武、经营田庄与远洋海贸，经略大明两京十三省，在圆形谱系树中见证血脉遗传升阶与数代兴衰。
 
-## 最新版（v2.3 · 江山与家业）离线下载
+## 最新版（v2.4 · 百业兴隆）离线下载
 
 - **[下载最新电脑版（大明世家.html）](https://github.com/showmakerd/ming-family-downloads/raw/main/%E5%A4%A7%E6%98%8E%E4%B8%96%E5%AE%B6.html)**
 - **[下载最新手机版（大明世家手机版.html）](https://github.com/showmakerd/ming-family-downloads/raw/main/%E5%A4%A7%E6%98%8E%E4%B8%96%E5%AE%B6%E6%89%8B%E6%9C%BA%E7%89%88.html)**
-- **[下载 v2.3 完整配套包（含双端、源文件、素材和工具）](https://github.com/showmakerd/ming-family-downloads/releases/download/v2.3.0/Ming-Family-Complete-v2.3.0.zip)**
+- **[下载 v2.4 完整配套包（含双端、源文件、素材和工具）](https://github.com/showmakerd/ming-family-downloads/releases/download/v2.4.0/Ming-Family-Complete-v2.4.0.zip)**
 - **[查看完整更新与修改说明（优化与更新说明.md）](./优化与更新说明.md)**
 
 单文件版无需安装，也不需要扫码。下载对应的 HTML 文件，用浏览器打开即可离线游玩。手机请使用支持本地 HTML 和 JavaScript 的浏览器（部分系统自带文件预览无法运行脚本）。
 
 > 进度保存在当前浏览器本地。更新文件、更换浏览器或设备前，请先在游戏右上角「存档与重开」里导出 JSON 备份，再到新版本导入（旧版存档支持自动迁移）。
+
+## v2.4 · 百业兴隆
+
+**第一笔生意可以从六箱成茶开始。** 进入「产业 → 接单」，看驿递急茶的价格和交期。点「补购」前往江南，确认买入，再回到订单页签约、交货。三天后到「账本」点单号，核对货本、运费和回款。若选择先签后买，购齐后要点「追加预留」。
+
+- **田庄商铺**　按产业分配下季自营数量，未选的份额照常收租。老存档默认全部收租。
+- **仓库和行市**　水田收稻谷，茶庄产毛茶，绸缎铺织湖丝。三地每季换价，货物按入库顺序使用。
+- **商号和船队**　订单可分批交付。船队按库存装货，启航时只付补货款与运费，也可全部直购。遇险时选择弃货、修缮或求援。
+- **四季总账**　对照本季与上季的现金、货本和已实现商利。公账与三房互拨在合并时抵消。
+
+[发行页](https://github.com/showmakerd/ming-family-downloads/releases/tag/v2.4.0) · [经营指南和实测收益](优化与更新说明.md) · [开发交接](制作/v2.4-交接.md) · [商号契书桌面预览](制作/商号契书桌面预览.png) · [长崎风浪](制作/长崎风浪手机预览.png)
+
+| 三地行市 | 仓库与作坊 | 海船配货 |
+| --- | --- | --- |
+| ![三地行市](制作/三地行市手机预览.png) | ![仓库与作坊](制作/仓库作坊手机预览.png) | ![海船配货](制作/海船配货手机预览.png) |
 
 ## v2.3 · 江山与家业
 
@@ -67,7 +82,7 @@
 
 - `大明世家.html` / `大明世家手机版.html`：最新单文件离线版
 - `优化与更新说明.md`：全部代码修改与玩法设计详细说明文档
-- `制作/`：全部游戏源代码（`engine.js`、`court.js`、`campaign.js`、`palace.js`、`diplomacy.js`、`embassy.js`、`houses.js`、`world.js`、`events.js`、`exam.js`、`sea.js`、`pedigree.js`、`app.js` 等）、样式、素材原画、构建与校验脚本
+- `制作/`：全部游戏源代码（`engine.js`、`economy.js`、`market.js`、`court.js`、`campaign.js`、`palace.js`、`diplomacy.js`、`embassy.js`、`houses.js`、`world.js`、`events.js`、`exam.js`、`sea.js`、`pedigree.js`、`app.js` 等）、样式、素材原画、构建与校验脚本
 - `手机版/dist/`：独立手机网页静态发布目录
 - `手机扫码玩.exe`：Windows 局域网扫码游玩工具
 

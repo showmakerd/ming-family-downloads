@@ -10,14 +10,14 @@ globalThis.Sea = (Ming => {
   ];
 
   const CARGOS=[
-    {id:'silk',name:'江南湖丝',cost:36,mult:1.25,propIdx:2,desc:'拥有绸缎铺时进价减免且利润大增。'},
-    {id:'tea',name:'武夷名茶',cost:28,mult:1.12,propIdx:1,desc:'拥有茶庄时货源充沛、利润更高。'},
-    {id:'porcelain',name:'景德青花瓷',cost:46,mult:1.42,propIdx:-1,desc:'掌控江西或销往吕宋西洋时身价倍增。'}
+    {id:'silk',name:'江南湖丝',cost:36,mult:1.25,propIdx:2,desc:'绸缎铺织造或行市购入，长崎偏好湖丝。'},
+    {id:'tea',name:'武夷名茶',cost:28,mult:1.12,propIdx:1,desc:'自营茶庄焙制或向码头采购。'},
+    {id:'porcelain',name:'景德青花瓷',cost:46,mult:1.42,propIdx:-1,desc:'掌控江西可降低进价，吕宋偏好青花。'}
   ];
 
   const ROUTES=[
     {id:'ryukyu',name:'琉球 · 那霸港',turns:1,baseProfit:68,danger:14,riskBan:4,port:'fujian',x:836,y:472,desc:'近海朝贡商路，1 季往返，换取硫磺苏木，风险最低。'},
-    {id:'nagasaki',name:'东洋 · 长崎平户',turns:1,baseProfit:108,danger:30,riskBan:7,port:'suzhou',x:882,y:362,desc:'湖丝换日本石见银山白银，1 季暴利，须防倭寇截船。'},
+    {id:'nagasaki',name:'东洋 · 长崎平户',turns:1,baseProfit:108,danger:30,riskBan:7,port:'suzhou',x:882,y:362,desc:'湖丝换日本石见银山白银，湖丝溢价高，须防倭寇截船。'},
     {id:'manila',name:'吕宋 · 马尼拉',turns:2,baseProfit:215,danger:34,riskBan:8,port:'fujian',x:796,y:612,desc:'月港直航西班牙大帆船，换美洲佛头银！2 季往返，掌控福建利润 +20%。'},
     {id:'malacca',name:'西洋 · 满剌加',turns:2,baseProfit:260,danger:42,riskBan:9,port:'guangdong',x:642,y:626,desc:'重走郑和航路！带回南洋香料与红夷奇珍，2 季往返，掌控广东利润 +20%。'}
   ];
@@ -25,7 +25,7 @@ globalThis.Sea = (Ming => {
   const uiState=new WeakMap();
   function viewOf(g){
     let v=uiState.get(g);
-    if(!v){v={shipId:0,route:'ryukyu',cargo:'silk',escort:0};uiState.set(g,v);}
+    if(!v){v={shipId:0,route:'ryukyu',cargo:'silk',escort:0,direct:false};uiState.set(g,v);}
     return v;
   }
 
@@ -58,7 +58,7 @@ globalThis.Sea = (Ming => {
         [v.startDay,v.dueDay,v.cost].every(n)&&v.startDay<=Ming.stamp(g)&&v.dueDay>Ming.stamp(g)&&v.cost>=0));
   }
   function nextStop(g,days){
-    return Math.min(days,...init(g).voyages.map(v=>v.dueDay-Ming.stamp(g)).filter(n=>n>0));
+    return Math.min(days,...init(g).voyages.map(v=>(v.boxes&&!v.checked?v.check:v.dueDay)-Ming.stamp(g)).filter(n=>n>0));
   }
   function returnDate(g,d){
     const [year,season]=date(g,Math.floor(d/90));
@@ -68,9 +68,9 @@ globalThis.Sea = (Ming => {
   function policy(g){
     const y=date(g)[2];
     if(y>=1567||g.court){
-      return {open:true,label:g.court?'天朝开海 · 皇商宝船':'隆庆开关 · 领引下洋',mult:1.15,riskScale:0.15,desc:'朝廷已开月港海禁，领引出海合法安全，几乎不惹朝廷猜忌。'};
+      return {open:true,label:g.court?'天朝开海 · 皇商宝船':'隆庆开关 · 领引下洋',mult:1.15,riskScale:0.15,desc:'朝廷已开月港海禁，领引出海的航线溢价为 1.15 倍，几乎不惹朝廷猜忌。'};
     }
-    return {open:false,label:'严海禁期 · 私贩通番',mult:1.35,riskScale:1,desc:'隆庆开关（1567年）前出海属私贩通番，利润高达 1.35 倍，但会增加朝廷风险度（掌控福建/广东/苏州港口可减半风险）。'};
+    return {open:false,label:'严海禁期 · 私贩通番',mult:1.35,riskScale:1,desc:'隆庆开关（1567年）前出海属私贩通番，航线溢价为 1.35 倍，但会增加朝廷风险度（掌控福建/广东/苏州港口可减半风险）。'};
   }
 
   const shipDef=id=>SHIPS.find(x=>x.id===id);
@@ -84,6 +84,7 @@ globalThis.Sea = (Ming => {
     if(s.ships.length>=5)return '船队已达上限（5 艘），可先派出现有海船远航。';
     if(g.money<def.cost)return '家银不足，建造'+def.name+'需 '+def.cost+' 两。';
     g.money-=def.cost;
+    if(g.economy)Economy.post(g,'造船',-def.cost,def.name+' · 固定投入');
     const ship={id:s.nextId++,type:def.id,name:def.name+chineseNum(s.ships.length+1)+'号',hp:100,trips:0};
     s.ships.push(ship);
     log(g,'家业','造船下水','耗银 '+def.cost+' 两建成「'+ship.name+'」，停泊江南海港待命出航。');
@@ -113,7 +114,15 @@ globalThis.Sea = (Ming => {
     const defense=sDef.guard+Math.round((escort+(officer&&officer.death==null&&escort>=20?10+Math.floor(Houses.fit(g,officer,1)/2):0))*0.75)+(w?Math.floor(w.training*0.2):0);
     const safeOdds=clamp(Math.round(100-Math.max(4,rDef.danger-defense*0.45)),42,97);
     const riskAdd=g.court?0:Math.round(rDef.riskBan*pol.riskScale*(ctrlPort?0.5:1));
-    return {cost:cargoCost(g,cargoId),profit,safeOdds,riskAdd,ctrlPort};
+    if(!g.economy)return {cost:cargoCost(g,cargoId),profit,safeOdds,riskAdd,ctrlPort};
+    const boxes=Math.round(10*sDef.cargo),load=Economy.load(g,cargoId,boxes,viewOf(g).direct);
+    const freight=Math.ceil(boxes*[1.5,2,3,4][ROUTES.indexOf(rDef)]);
+    const premium=[4,cargoId==='silk'?10:5,cargoId==='porcelain'?16:13,19][ROUTES.indexOf(rDef)];
+    const unit={tea:12,silk:21,porcelain:18}[cargoId];
+    const offer=(routeId==='ryukyu'?load.price:unit)+Math.round(premium*pol.mult);
+    const gross=Math.round(offer*boxes*(ctrlPort?1.2:1));
+    // 琉球签好保价，长崎偏好生丝织成的湖丝。南洋行情留待到港才揭晓。
+    return {cost:load.cost,profit:gross,safeOdds,riskAdd,ctrlPort,boxes,freight,load,pay:load.paid+freight};
   }
 
   function dispatch(g,shipId,routeId,cargoId,escort){
@@ -128,8 +137,9 @@ globalThis.Sea = (Ming => {
     if(!guardOptions(g).includes(escort)||escort>free)return '机动私兵不足，请重新选择护航人数。';
     const guard=escort;
     const est=estimateVoyage(g,ship,routeId,cargoId,guard);
-    if(g.money<est.cost)return '采买货本不足，需 '+est.cost+' 两。';
-    g.money-=est.cost;
+    const pay=est.pay??est.cost;
+    if(g.money<pay)return '家银不足，尚需 '+(pay-g.money)+' 两。';
+    if(!g.economy)g.money-=est.cost;
     if(w&&est.riskAdd){w.risk=clamp(w.risk+est.riskAdd,0,100);}
     s.voyages.push({
       id:s.nextId++,shipId:ship.id,shipName:ship.name,shipType:ship.type,
@@ -137,8 +147,15 @@ globalThis.Sea = (Ming => {
       startDay:Ming.stamp(g),dueDay:Ming.stamp(g)+rDef.turns*90,cost:est.cost,
       expected:est.profit,safeOdds:est.safeOdds,eventDone:false
     });
-    if(typeof Diplomacy!=='undefined')Diplomacy.sail(g,s.voyages.at(-1));
-    log(g,'家业','扬帆出海 · '+rDef.name,ship.name+'满载'+cDef.name+'（本银 '+est.cost+' 两'+(guard?'，私兵 '+guard+' 人护航':'')+'）启程前往'+rDef.name+'，预计 '+rDef.turns+' 季返港。'+(est.riskAdd?'海禁风险 +'+est.riskAdd+'。':''));
+    const voyage=s.voyages.at(-1);
+    if(g.economy){
+      const load=Economy.load(g,cargoId,est.boxes,viewOf(g).direct,true);
+      Object.assign(voyage,{boxes:est.boxes,freight:est.freight,manifest:load.list,insurance:g.diplomacy.cover?8:0,
+        check:voyage.startDay+rDef.turns*45,checked:false,action:'',loss:0,damage:0,repair:0,storm:false});
+      Economy.boarded(g,voyage,load);
+    }
+    if(typeof Diplomacy!=='undefined')Diplomacy.sail(g,voyage);
+    log(g,'家业','扬帆出海 · '+rDef.name,(g.economy?'航'+voyage.id+' · ':'')+ship.name+'满载'+cDef.name+'（货本 '+est.cost+' 两'+(g.economy?'，本日付 '+pay+' 两':'')+(guard?'，私兵 '+guard+' 人护航':'')+'）启程前往'+rDef.name+'，预计 '+rDef.turns+' 季返港。'+(est.riskAdd?'海禁风险 +'+est.riskAdd+'。':''));
     return ship.name+'已启航前往'+rDef.name+'！'+(est.riskAdd?'（海禁风险 +'+est.riskAdd+'）':'');
   }
 
@@ -160,22 +177,30 @@ globalThis.Sea = (Ming => {
       const sh=s.ships.find(x=>x.id===v.shipId);
       v.safeOdds=Math.min(v.safeOdds,estimateVoyage(g,sh,v.route,v.cargo,v.escort,null).safeOdds);
     }
+    for(const v of s.voyages)if(v.boxes&&!v.checked&&now>=v.check){
+      v.checked=true;v.storm=random(g,1,100)>Math.min(99,v.safeOdds+(v.convoy?6:0));
+    }
     const done=s.voyages.filter(v=>now>=v.dueDay);
     if(!done.length)return;
     s.voyages=s.voyages.filter(v=>now<v.dueDay);
     for(const v of done){
       const ship=s.ships.find(x=>x.id===v.shipId),r=routeDef(v.route);
-      const ok=random(g,1,100)<=Math.min(99,v.safeOdds+(v.convoy?6:0));
+      const ok=v.boxes?!v.loss:random(g,1,100)<=Math.min(99,v.safeOdds+(v.convoy?6:0));
       // 失事残货按投入货本折价，不能按远洋售价获利。困难、现实追加修缮费。
       const salvage=g.difficulty==='easy'?.85:.45;
-      const repair=!ok&&['hard','real'].includes(g.difficulty)?Math.round(shipDef(v.shipType).cost*.15):0;
-      let gain=Math.round(ok?v.expected*random(g,92,118)/100:v.cost*salvage);
+      const repair=v.boxes?v.repair:!ok&&['hard','real'].includes(g.difficulty)?Math.round(shipDef(v.shipType).cost*.15):0;
+      const freight=(v.freight||0)+(v.insurance||0);
+      const spread=[0,14,48,66][ROUTES.indexOf(r)];
+      let gain=v.boxes?Math.round(v.expected*(v.boxes-v.loss)/v.boxes*(spread?random(g,100-spread,100+spread):100)/100):
+        Math.round(ok?v.expected*random(g,92,118)/100:v.cost*salvage);
       if(v.convoy&&typeof Diplomacy!=='undefined')gain+=Diplomacy.dock(g,v,ok,gain);
-      const rep=ok?(r.turns>=2?5:3):0,net=gain-v.cost-repair;
-      g.money+=gain-repair;g.fame+=rep;
+      const rep=ok?(r.turns>=2?5:3):0,net=g.economy?Economy.net(gain,v.cost,freight,repair):gain-v.cost-repair;
+      g.money+=gain-(v.boxes?0:repair);g.fame+=rep;
       if(ship)ship.trips++;
       s.completed++;s.gross+=gain;s.repairs+=repair;s.totalProfit+=net;
-      s.ledger.unshift({day:now,name:v.shipName,port:r.name,cost:v.cost,gain,repair,net,ok,estimated:!!v.estimatedCost});
+      s.ledger.unshift({id:v.id,day:now,name:v.shipName,port:r.name,cost:v.cost,gain,freight,repair,net,ok,
+        cargo:v.cargo,boxes:v.boxes||0,loss:v.loss||0,action:v.action||'',estimated:!!v.estimatedCost});
+      if(g.economy)Economy.dock(g,v,s.ledger[0]);
       s.ledger.length=Math.min(8,s.ledger.length);
       let extra='';
       if(ok&&v.route==='malacca'&&typeof World!=='undefined'&&random(g,1,100)<=45){
@@ -183,14 +208,14 @@ globalThis.Sea = (Ming => {
         extra=' 购回西洋火器，私兵操练 +6。';
       }
       log(g,'家业',(ok?'海舶凯旋':'海上风浪')+' · '+r.name,
-        v.shipName+(ok?'平安返港，家声 +'+rep:'遇险保住残货')+'。货本 '+v.cost+' 两，回款 '+gain+' 两，修缮 '+repair+' 两，净利 '+sign(net)+' 两。'+extra);
+        v.shipName+(ok?'平安返港，家声 +'+rep:'遇险保住残货')+'。货本 '+v.cost+' 两，运保 '+freight+' 两，回款 '+gain+' 两，修缮或求援 '+repair+' 两，净利 '+sign(net)+' 两。'+extra);
     }
   }
 
   // 航行中途偶发海上奇遇（海盗截船 / 佛郎机黑市交易）
   function voyageEvent(g){
     const s=init(g);
-    const v=s.voyages.find(x=>!x.eventDone&&x.dueDay>Ming.stamp(g)&&Ming.stamp(g)-x.startDay>=45);
+    const v=s.voyages.find(x=>!x.boxes&&!x.eventDone&&x.dueDay>Ming.stamp(g)&&Ming.stamp(g)-x.startDay>=45);
     if(!v||random(g,1,100)>32)return null;
     v.eventDone=true;
     const p=byId(g,g.head),rDef=routeDef(v.route);
@@ -242,7 +267,7 @@ globalThis.Sea = (Ming => {
     const buildSection=`<h3 class="divider">船厂造舶（不耗回合）</h3>
       <div class="cards">${SHIPS.map(sh=>`<article class="biz sea-ship-card">
         <div><h3>${sh.name}</h3><strong>载货 ×${sh.cargo} · 护航 ${sh.guard}</strong></div>
-        <p>${sh.desc}</p>
+        <p>${sh.desc}${g.money<sh.cost?' 还缺 '+(sh.cost-g.money)+' 两。':''}</p>
         ${btn('sea:build:'+sh.id,s.ships.length>=5?'船队已满':'建造 '+sh.cost+' 两','solid',s.ships.length>=5||g.money<sh.cost?'disabled':'')}
       </article>`).join('')}</div>`;
 
@@ -253,25 +278,21 @@ globalThis.Sea = (Ming => {
           <label>随船私兵护航（机动可用 ${freeArmy} 人）<select id="sea-escort">${guardOptions(g).map(n=>`<option value="${n}" ${n===v.escort?'selected':''} ${n>freeArmy?'disabled':''}>${n===20?'主将'+commander(g).name+'带队 · 20 人抵 30 人':n?n+' 名私兵护航':'不派私兵'}</option>`).join('')}</select></label>
         </div>
         <div class="sea-pick-grid">
-          <div><small class="sea-lbl">选择出洋货品</small><div class="sea-pills">${CARGOS.map(c=>btn('sea:cargo:'+c.id,`<b>${c.name}</b><small>本银 ${cargoCost(g,c.id)} 两</small>`,v.cargo===c.id?'on':'')).join('')}</div></div>
-          <div><small class="sea-lbl">选择明代航线</small><div class="sea-pills routes">${ROUTES.map(r=>btn('sea:route:'+r.id,`<b>${r.name}</b><small>${r.turns}季 · ${r.baseProfit}基利</small>`,v.route===r.id?'on':'')).join('')}</div></div>
+          <div><small class="sea-lbl">选择出洋货品</small><div class="sea-pills">${CARGOS.map(c=>btn('sea:cargo:'+c.id,`<b>${c.name}</b><small>现货 ${Economy.count(g,c.id)} 箱</small>`,v.cargo===c.id?'on':'')).join('')}</div></div>
+          <div><small class="sea-lbl">选择明代航线</small><div class="sea-pills routes">${ROUTES.map(r=>btn('sea:route:'+r.id,`<b>${r.name}</b><small>${r.turns*90} 天 · ${({ryukyu:"保价",nagasaki:"湖丝",manila:"青花",malacca:"高波动"})[r.id]}</small>`,v.route===r.id?'on':'')).join('')}</div></div>
         </div>
-        ${est?`<div class="sea-summary">
-          <div><span><b>${routeDef(v.route).name}</b>：${routeDef(v.route).desc}</span>
-          <small>货本 <b>${est.cost} 两</b> · 预计返港 ${returnDate(g,Ming.stamp(g)+routeDef(v.route).turns*90)} · 预计返银 <b>${est.profit+(g.diplomacy?.cover?16:0)} 两</b> · 平安率 <b>${g.diplomacy?.cover?Math.min(99,est.safeOdds+6):est.safeOdds}%</b>${g.diplomacy?.cover?' · 联船分险，遇险补半数货损':''}${est.riskAdd?' · 海禁风险 <b>+'+est.riskAdd+'</b>':' · 合法无风险'}${est.ctrlPort?' · 已控母港收益+20%':''}</small></div>
-          ${btn('sea:go:'+selShip.id,'扬帆出海（'+est.cost+'两）','redBtn',g.money<est.cost?'disabled':'')}
-        </div>`:'<p class="muted">当前船队均在海上航行，请推进季度等待回港结算。</p>'}
+        ${est?Market.manifest(g,v,est,selShip,btn):'<p class="muted">当前船队均在海上航行，请推进日程等待回港结算。</p>'}
       </div>`:`<div class="hint">${icon('world')}<span>尚未拥有海船。先在下方船厂造一艘江南沙船或福船，即可满载丝茶瓷器下西洋，并在「舆图 → 海贸商路」中实时查看船队航迹！</span></div>`;
 
     const activeSection=s.voyages.length?`<h3 class="divider">在航船队（到期当日返港）</h3>
       <div class="sea-voyages">${s.voyages.map(vo=>{
         const r=routeDef(vo.route),c=cargoDef(vo.cargo);
-        return `<div class="sea-v-row"><div><strong>${vo.shipName} → ${r.name}</strong><small>载货：${c.name}${vo.escort?' · 私兵护航 '+vo.escort+' 人':''}${vo.officer?' · 主将 '+byId(g,vo.officer).name:''} · 预计返银 ${vo.expected+(vo.convoy?16:0)} 两 · 平安率 ${vo.convoy?Math.min(99,vo.safeOdds+6):vo.safeOdds}%${vo.convoy?' · 联船分险':''}</small></div><span class="wm-pill is-mine">${returnDate(g,vo.dueDay)} · 余 ${vo.dueDay-Ming.stamp(g)} 天</span></div>`;
+        return `<div class="sea-v-row"><div><strong>${vo.id?'航'+vo.id+' · ':''}${vo.shipName} → ${r.name}</strong><small>载货：${c.name}${vo.boxes?' '+(vo.boxes-vo.loss)+' 箱 '+vo.action:' · 旧航次'}${vo.escort?' · 私兵护航 '+vo.escort+' 人':''}${vo.officer?' · 主将 '+byId(g,vo.officer).name:''} · 预计返银 ${Math.round(vo.expected*(vo.loss?1-vo.loss/vo.boxes:1))+(vo.convoy&&!vo.loss?16:0)} 两 · ${vo.checked?'已过风浪段':'平安率 '+(vo.convoy?Math.min(99,vo.safeOdds+6):vo.safeOdds)+'%'}${vo.convoy?' · 联船分险':''}</small></div><span class="wm-pill is-mine">${returnDate(g,vo.dueDay)} · 余 ${vo.dueDay-Ming.stamp(g)} 天</span></div>`;
       }).join('')}</div>`:'';
 
     const receipts=`<details class="voyage-book" ${s.ledger.length?'open':''}><summary>海贸账簿 · 最近八航</summary>
-      <p>净利按已返港航次的回款减去货本与修缮。造船、军饷与途中奇遇另记。遇险回收货本的 ${g.difficulty==='easy'?85:45}%${['hard','real'].includes(g.difficulty)?'，另付船价 15% 修缮':''}。${s.legacyGross?'旧账记载回款 '+s.legacyGross+' 两，不并入新账。':''}</p>
-      ${s.ledger.map(e=>`<div><b>${e.name} · ${e.port} · 净利 ${sign(e.net)} 两</b><small>${returnDate(g,e.day)}　${e.ok?'平安':'遇险'} · 货本${e.estimated?'约':''} ${e.cost} · 回款 ${e.gain} · 修缮 ${e.repair}</small></div>`).join('')}</details>`;
+      <p>航次净利扣除货本、运费、联船保费与修缮或求援。造船及军饷另记，旧航次沿用原约定。${s.legacyGross?'旧账记载回款 '+s.legacyGross+' 两，不并入新账。':''}</p>
+      ${s.ledger.map(e=>`<div><b>${e.id?'航'+e.id+' · ':''}${e.name} · ${e.port} · 净利 ${sign(e.net)} 两</b><small>${returnDate(g,e.day)}　${e.action||(e.ok?'平安':'遇险')}${e.loss?'损失 '+e.loss+' 箱':''} · 货本${e.estimated?'约':''} ${e.cost} · 回款 ${e.gain} · 运保 ${e.freight||0} · 修缮或求援 ${e.repair}</small></div>`).join('')}</details>`;
     return `<div class="sea-panel">${statusBar}${activeSection}${dispatchSection}${receipts}${buildSection}</div>`;
   }
 
@@ -284,11 +305,12 @@ globalThis.Sea = (Ming => {
       case 'cargo':v.cargo=arg;return '';
       case 'route':v.route=arg;return '';
       case 'escort':v.escort=Number(arg)||0;return '';
+      case 'source':v.direct=arg==='buy';return '';
       case 'go':return dispatch(g,Number(arg),v.route,v.cargo,v.escort);
       default:return '';
     }
   }
 
-  return {SHIPS,CARGOS,ROUTES,init,policy,activeVoyages,valid,nextStop,limitEscorts,arrive,afterSeason:arrive,voyageEvent,panel,handle};
+  return {SHIPS,CARGOS,ROUTES,init,policy,activeVoyages,valid,nextStop,estimateVoyage,limitEscorts,arrive,afterSeason:arrive,voyageEvent,panel,handle};
 })(typeof module!=='undefined'?require('./engine.js'):Ming);
 if(typeof module!=='undefined')module.exports=globalThis.Sea;

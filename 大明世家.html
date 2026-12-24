@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f5efdf">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src blob:; font-src data:">
-<title>大明世家 v2.3 · 江南家族养成录</title>
+<title>大明世家 v2.4 · 百业兴隆</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='46' height='46' x='1' y='1' rx='7' fill='%23a33827'/%3E%3Ctext x='6' y='37' font-size='35' fill='%23fff5dc'%3E明%3C/text%3E%3C/svg%3E">
 <style>
 *{box-sizing:border-box}
@@ -1877,6 +1877,86 @@ button.env-person{color:#1f5e4a;border-color:#599885}
 .pc-status{flex-wrap:wrap}
 }
 
+
+.clan-hub-tabs.em-tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.clan-hub-tabs.em-tabs button{padding:9px 2px;min-height:42px;font:700 16px/1.25 var(--serif);white-space:normal}
+.em-wrap,.em-land{--ink:#1b544a;--edge:#d2bb90;--earth:#725335;--seal:#943c2d;color:#423521;overflow-wrap:anywhere}
+.em-wrap{container-type:inline-size;margin:auto;max-width:988px;font:15px/1.65 var(--small)}
+.em-head{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:space-between;background:linear-gradient(96deg,#0d3933fa,#194b42de 40%,#35685470),var(--hills) center 61%/cover;color:#fff4d4;padding:17px 24px;border:1px solid #173e33;border-radius:8px;box-shadow:inset 0 0 0 4px #184538,inset 0 0 0 5px #dcbd7fac}
+.em-head h2{font:700 31px/1.45 var(--serif);letter-spacing:.16em;margin:1px 0}
+.em-wrap small,.em-land small,.em-wrap p{display:block;font:14px/1.65 var(--small);color:var(--earth)}
+.em-wrap p{margin:8px 0}
+.em-head small,.em-head span{color:#f1d8a3;letter-spacing:.05em;font-size:13px}
+.em-head>b,.em-seal{color:#fff4d9;border-radius:4px;background:#a54030;border:1px solid #f4d490;box-shadow:inset 0 0 0 2px #a4412c,inset 0 0 0 3px #f4d695;transform:rotate(4deg);font:700 32px/1 var(--serif);padding:9px}
+.em-seal{display:inline-block;padding:6px;font-size:16px;vertical-align:2px;margin-right:7px}
+.em-stats,.em-nav,.em-choices,.em-orders,.em-pairs,.em-split,.em-flow{display:grid;gap:10px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.em-stats{gap:0;margin:10px 0;color:#6d5631;font-size:14px;padding:7px 0;background:#f4e9cf;border:solid #d6be8e;border-width:1px 0;text-align:center}
+.em-stats span+span{border-left:1px solid var(--edge)}
+.em-stats b,.em-flow b{display:block;font:700 19px/1.5 var(--serif);color:var(--ink);font-variant-numeric:tabular-nums}
+.em-card,.em-land{background:#fffaf0da;border:1px solid var(--edge);padding:15px 18px;border-radius:7px;min-width:0;box-shadow:0 2px 4px #583f1a09}
+.em-card,.em-pairs,.em-orders{margin:12px 0}
+.em-orders .em-card{display:flex;flex-direction:column}
+.em-orders .em-card>.redBtn{margin-top:auto}
+.em-orders .em-card>small,.em-orders .em-card>.plainLink{margin-bottom:8px}
+.em-pairs .em-card,.em-orders .em-card{margin:0}
+.em-line,.em-heading,.em-entry,.em-land label,.em-actions{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.em-heading{flex-wrap:wrap;margin:0 0 10px}
+.em-heading h3{font:700 20px/1.45 var(--serif);color:var(--ink);margin:0}
+.em-line,.em-entry{border-bottom:1px dashed #d9c8a9;padding:7px 0;font-size:14px}
+.em-line strong,.em-entry strong{color:var(--ink);text-align:right;max-width:62%;font-weight:650}
+.em-line:last-child{border:0}
+.em-line+small,.em-card>small,.em-card>button,.em-actions,.em-split,.em-wrap details,.em-choices{margin-top:10px}
+.em-wrap summary{cursor:pointer;color:var(--ink);font-weight:700}
+.em-wrap summary::marker{color:var(--seal)}
+.em-nav.two,.em-pairs,.em-split{grid-template-columns:repeat(2,minmax(0,1fr))}
+.em-wrap button,.sea-panel button{white-space:normal;overflow-wrap:anywhere;min-width:0}
+.em-wrap button:not(.plainLink){min-height:42px;line-height:1.35;padding:7px 9px}
+.em-card>button:not(.plainLink),.em-split button{width:100%}
+.em-nav button,.em-choices button{color:var(--earth);border:1px solid #d9c399;background:#fbf3df;border-radius:5px;font:700 16px/1.4 var(--serif)}
+.em-nav button.active,.em-choices button.active{background:linear-gradient(120deg,#225c52,#16493d);border-color:#164639;color:#fff4d5;box-shadow:0 2px 4px #13352c25}
+.em-choices button{display:grid;gap:2px;grid-template-columns:1fr}
+.em-choices span{font:13px/1.5 var(--small)}
+.em-actions{flex-wrap:wrap}
+.em-actions button{flex:1 1 38%}
+.em-actions .plainLink{font-size:14px}
+.em-wrap select,.em-land select{max-width:100%;font:16px var(--small);border:1px solid #bba16b;color:var(--ink);background:#fffcf3;border-radius:5px;min-height:42px;padding:5px 9px}
+.em-land{background:#f3ead5a8;padding:10px 12px;margin:0 0 10px;box-shadow:none}
+.em-land label{color:var(--ink);font:700 16px var(--serif);flex-wrap:wrap;margin-bottom:5px}
+.em-wrap .em-why{font-size:13px;color:var(--seal);flex-basis:100%}
+.em-flow{grid-template-columns:1fr auto 1.1fr auto 1fr;gap:5px;text-align:center;align-items:center;background:#f2ead7;border-radius:5px;padding:9px 0;font-size:13px}
+.em-flow b{font:700 15px/1.6 var(--small)}
+.em-flow i{font-style:normal;color:#9b6e34}
+.em-stock{display:grid;grid-template-columns:1.25fr repeat(5,1fr);gap:3px;text-align:center;padding:7px 0;font-size:15px;color:#837455;border-bottom:1px solid #e7d8bd}
+.em-stock.head{font-size:14px;color:#72512b;background:#f2e8ce}
+.em-stock.has{color:var(--ink);font-weight:600}
+.em-meter{background:#e8d8b9;height:6px;border-radius:4px;overflow:hidden;display:flex}
+.em-meter i:first-child{background:#28685a}
+.em-meter i+i{background:#c58c4c}
+.em-wrap .plainLink{color:var(--seal);font-weight:700}
+.em-entry>div{flex:1}
+.em-entry .plainLink{margin-right:5px}
+.sea-panel .em-wrap{width:100%}
+.sea-panel .em-card{margin-bottom:0}
+@container (max-width:800px){.em-orders{grid-template-columns:1fr}}
+@container (max-width:580px){
+.em-card{padding:12px}.em-pairs{grid-template-columns:1fr}
+.em-nav,.em-choices,.em-split{gap:6px}
+.em-stats b{font-size:16px}.em-stats{font-size:13px}
+.em-head{padding:14px 17px}.em-head h2{font-size:26px}
+.em-head>b{font-size:25px}.em-wrap small{font-size:13px}
+.em-stock,.em-stock.head{font-size:13px;gap:1px}
+.em-wrap .em-choices button{padding:8px 2px}
+}
+@container (max-width:350px){.em-choices{grid-template-columns:repeat(2,minmax(0,1fr))}.em-head>b{font-size:21px;padding:7px}.em-actions button:not(.plainLink){font-size:14px;padding:6px 4px}.em-stats b{font-size:14px}.em-flow{gap:2px}.em-split{grid-template-columns:1fr}}
+@media(max-width:960px){.clan-hub-tabs.em-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:490px){
+.clan-hub-tabs.em-tabs button{font-size:15px}
+.sea-panel .sea-pills button{padding:8px 1px}
+.sea-panel .sea-dispatch{padding:10px}
+.sea-panel .sea-row select,.sea-panel .sea-row label,.sea-panel .sea-pick-grid>*{min-width:0;max-width:100%}
+.sea-panel .sea-v-row .wm-pill{white-space:normal}
+}
+
 </style></head>
 <body><div id="root"></div><dialog id="popup" aria-labelledby="dialogTitle"></dialog>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -2246,6 +2326,7 @@ const Ming = (() => {
     if(typeof Houses!=='undefined')Houses.init(g);
     if(typeof Diplomacy!=='undefined')Diplomacy.init(g);
     if(typeof Council!=='undefined')Council.init(g);
+    if(typeof Economy!=='undefined')Economy.init(g);
     return g;
   }
   // 以谱中父母、婚配的实际连线认亲。再婚后，过去的婚配仍可追溯。
@@ -2409,6 +2490,7 @@ const Ming = (() => {
     if(typeof Diplomacy!=='undefined')Diplomacy.init(g);
     if(g.calendar===2){
       if(typeof Council!=='undefined')Council.init(g);
+      if(typeof Economy!=='undefined')Economy.init(g);
       return g;
     }
     Object.assign(g,{calendar:2,unit:isReal(g)?1:90,day:0,dust:0,renown:0,court:null});
@@ -2435,6 +2517,7 @@ const Ming = (() => {
     const chiefs=alive(g).filter(p=>p.rank[0]===6);
     for(const p of chiefs.slice(0,-1)){p.rank[0]=5;p.formerChief=true;}
     if(typeof Council!=='undefined')Council.init(g);
+    if(typeof Economy!=='undefined')Economy.init(g);
     return g;
   }
   function validCalendar(g){
@@ -2496,7 +2579,7 @@ const Ming = (() => {
     }
     const hasMidas=alive(g).some(p=>geneTier(p,'fortune')===3);
     const modVal=(id)=>((g.mods||[]).find(m=>m.id===id)?.val)||0;
-    const baseLand=g.property.reduce((a,n,i)=>a+n*yieldOf(g,i),0);
+    const baseLand=g.property.reduce((a,n,i)=>a+(g.economy?Economy.rent(g,i):n)*yieldOf(g,i),0);
     let land=hasMidas?Math.round(baseLand*1.05):baseLand;
     if(modVal('silk_boom'))land=Math.round(land*(1+modVal('silk_boom')/100));
     if(modVal('famine'))land=Math.max(0,Math.round(land*(1-modVal('famine')/100)));
@@ -2512,6 +2595,10 @@ const Ming = (() => {
     if(sell?g.property[i]===0:g.money<cost||g.property[i]>=20)return false;
     g.property[i]+=sell?-1:1;
     g.money+=(sell?1:-1)*cost;
+    if(g.economy){
+      Economy.sync(g);
+      Economy.post(g,'置业',sell?cost:-cost,(forced?'抵债':sell?'卖出':'购入')+businesses[i].name);
+    }
     log(g,'家业',(forced?'抵债变卖':sell?'售出':'购入')+businesses[i].name+'一'+businesses[i].unit,(sell?'收银 ':'支银 ')+cost+' 两。');
     return true;
   }
@@ -2743,9 +2830,10 @@ const Ming = (() => {
       unique.add(i);
     }
     const e=g.event;
-    if(g.inbox&&(!e||!byId(g,g.inbox.actor)||!Array.isArray(g.inbox.queue)||g.inbox.queue.length>g.people.length+8||
-      !g.inbox.queue.every(t=>['sea','risk','office','hooks','letter','petition','diplomacy','council'].includes(t)||typeof t==='string'&&/^gift:\d+$/.test(t)&&byId(g,Number(t.slice(5))))))return false;
+    if(g.inbox&&(!e||!byId(g,g.inbox.actor)||!Array.isArray(g.inbox.queue)||g.inbox.queue.length>g.people.length+9||
+      !g.inbox.queue.every(t=>['sea','risk','office','hooks','letter','petition','diplomacy','council','economy'].includes(t)||typeof t==='string'&&/^gift:\d+$/.test(t)&&byId(g,Number(t.slice(5))))))return false;
     if(!e)return true;
+    if(e.commerce&&(typeof Economy==='undefined'||!Economy.validEvent(g,e)))return false;
     if(e.dispatch&&(typeof Council==='undefined'||!Council.validEvent(g,e)))return false;
     if(e.envoy&&(typeof Diplomacy==='undefined'||!Diplomacy.validEvent(g,e)))return false;
     if(g.end||!byId(g,e.id)||typeof e.title!=='string'||typeof e.story!=='string'||!Array.isArray(e.opts)||e.opts.length<2||e.opts.length>4||e.kind&&!['奇遇','宗族','仕途','大事'].includes(e.kind))return false;
@@ -2997,6 +3085,7 @@ const Ming = (() => {
     while(box.queue.length&&!g.event){
       const type=box.queue.shift();
       if(type.startsWith('gift:'))g.event=keepsake(g,byId(g,Number(type.slice(5))));
+      if(type==='economy'&&g.economy)g.event=Economy.pull(g);
       if(type==='council'&&typeof Council!=='undefined'){
         g.event=Council.pull(g);
         if(g.event&&Council.pending(g))box.queue.unshift(type);
@@ -3034,6 +3123,7 @@ const Ming = (() => {
       const truth=ev.opts.find(o=>o.odds===100);
       msg=(c===truth?'断案得当。':'判断有误。')+'真相是'+(truth?.label||'线索所指之人')+' '+msg;
     }
+    if(ok&&ev.commerce)Economy.answer(g,ev,i);
     if(ok&&ev.dispatch)Council.answer(g,ev,i);
     if(ok&&ev.envoy)Diplomacy.answer(g,ev,i);
     if(ok&&c.petition!=null&&typeof Houses!=='undefined')Houses.reply(g,p,c.petition);
@@ -3115,6 +3205,7 @@ const Ming = (() => {
     deliver(g);
     if(typeof Diplomacy!=='undefined')Diplomacy.resume(g);
     if(typeof Council!=='undefined')Council.resume(g);
+    if(g.economy)Economy.resume(g);
     if(g.event)return true;
     if(g.resume&&!isReal(g)){
       const task=g.resume;delete g.resume;
@@ -3127,6 +3218,7 @@ const Ming = (() => {
     const a=age(g,p);
     const partner=spouse(g,p);
     p.death=g.t;
+    if(g.economy){Economy.sync(g);Houses.onDeath(g,p);}
     if(partner){mod(partner,[0,0,0,-14]);partner.familyAt=Math.max(partner.familyAt||0,stamp(g)+360);}
     for(const q of children(g,p))if(q.death==null)mod(q,[0,0,0,-8]);
     if(p.sex)g.expect=g.expect.filter(e=>!e.parents.includes(p.id));
@@ -3200,6 +3292,7 @@ const Ming = (() => {
     return {...b,cost,total:round(b.net-cost)};
   }
   function settle(g){
+    if(g.money<0&&g.economy)Economy.liquidate(g);
     while(g.money<0&&g.property.some(n=>n>0))deal(g,g.property.findIndex(n=>n>0),true,true);
     if(g.money<0){
       log(g,'家业','家道中落','变卖全部产业后，仍负债 '+(-cash(g))+' 两。');
@@ -3287,6 +3380,7 @@ const Ming = (() => {
         const entering=birthday(q)+18*360-stamp(g);
         if(entering>0)until=Math.min(until,entering);
       }
+      if(g.economy)until=Economy.nextStop(g,until);
       if(typeof Sea!=='undefined')until=Sea.nextStop(g,until);
       if(typeof Diplomacy!=='undefined')until=Diplomacy.nextStop(g,until);
       const trading=birthday(p)+16*360-stamp(g);
@@ -3300,6 +3394,7 @@ const Ming = (() => {
       }
       if(typeof Houses!=='undefined')Houses.record(g,p,key,until);
       p.activeDays=(p.activeDays||0)+until;
+      if(g.economy)Economy.accrue(g,ledger,task.once?0:a.cost,until);
       addRate(g,'money','dust',(ledger.net-(task.once?0:a.cost))*until);
       if(fisc&&typeof Council!=='undefined')Council.accrue(g,fisc,until);
       if(fisc)addRate(g.court,'treasury','remainder',fisc.surplus*until);
@@ -3332,12 +3427,15 @@ const Ming = (() => {
       if(typeof Sea!=='undefined')Sea.arrive(g);
       if(typeof Diplomacy!=='undefined')Diplomacy.settle(g);
       if(typeof Council!=='undefined')Council.settle(g,seasonEnd);
+      if(g.economy)Economy.settle(g,seasonEnd);
       settle(g);
+      if(seasonEnd&&g.economy)Economy.rollover(g);
       if(!g.end&&win&&!g.endless)g.end=win;
       if(seasonEnd&&typeof Legacy!=='undefined')Legacy.afterTurn(g);
       if(!g.end&&(!win||g.endless)){
         // 保存待判定的类型和人物，轮到展示时才掷骰、登记冷却、消费伏笔。
         const queue=newborns.map(id=>'gift:'+id);
+        if(g.economy&&Economy.pending(g))queue.push('economy');
         if(seasonEnd)queue.push('sea','risk');
         if(seasonEnd||isOnce)queue.push('office');
         if(seasonEnd&&typeof SpecialEvents!=='undefined')queue.push('hooks');
@@ -3381,6 +3479,7 @@ const Ming = (() => {
   }
   function autoChoice(g){
     const options=g.event.opts;
+    if(g.event.commerce)return resolve(g,g.event.commerce==='满仓'?0:g.money+options[1].money>=0?1:0);
     if(g.event.dispatch)return resolve(g,0);
     if(g.event.envoy)return Diplomacy.auto(g);
     const p=byId(g,g.event.id);
@@ -4980,10 +5079,12 @@ globalThis.World = (Ming => {
           <span class="wm-pill ${isCtrl?'is-mine':rv&&rv.status==='active'?'is-enemy':''}">${rv&&rv.status==='puppet'?'暗脉掌控 · '+rv.title:isCtrl?g.house+'氏掌控':rv&&rv.status==='active'?rv.title+'盘踞':'朝廷管辖'}</span>
         </div>
         <div class="wm-head-links">
+          ${g.economy&&reg.id==='jiangxi'?btn('biz:source:porcelain',(isCtrl?'青花进价已减':'掌控可降青花进价')+' · 查看行市 →','plainLink'):''}
           ${COAST_PORTS.has(reg.id)?btn('shopSub:sea','出海贸易 →','plainLink'):''}
           ${rv&&rv.status==='active'?btn('world:jumpRival:'+rv.id,'去「族谱·暗谋」策反'+rv.title+' →','plainLink'):''}
         </div>
       </div>
+      ${g.economy&&['suzhou','fujian','guangdong'].includes(reg.id)?'<p>本地影响过半（含 50%），'+({suzhou:'长崎',fujian:'琉球与吕宋',guangdong:'满剌加'})[reg.id]+'航线回款提高 20%，海禁风险减半。</p>':''}
       <div class="wm-bars">
         <div><span>${g.house}氏影响力 <b>${reg.player}%</b></span><i class="wm-bar"><b style="width:${reg.player}%;background:#215d55"></b></i></div>
         ${rv?`<div><span>${rv.title}影响力 <b>${reg.rivalCtrl}%</b></span><i class="wm-bar"><b style="width:${reg.rivalCtrl}%;background:${rv.color}"></b></i></div>`:''}
@@ -5177,14 +5278,14 @@ globalThis.Sea = (Ming => {
   ];
 
   const CARGOS=[
-    {id:'silk',name:'江南湖丝',cost:36,mult:1.25,propIdx:2,desc:'拥有绸缎铺时进价减免且利润大增。'},
-    {id:'tea',name:'武夷名茶',cost:28,mult:1.12,propIdx:1,desc:'拥有茶庄时货源充沛、利润更高。'},
-    {id:'porcelain',name:'景德青花瓷',cost:46,mult:1.42,propIdx:-1,desc:'掌控江西或销往吕宋西洋时身价倍增。'}
+    {id:'silk',name:'江南湖丝',cost:36,mult:1.25,propIdx:2,desc:'绸缎铺织造或行市购入，长崎偏好湖丝。'},
+    {id:'tea',name:'武夷名茶',cost:28,mult:1.12,propIdx:1,desc:'自营茶庄焙制或向码头采购。'},
+    {id:'porcelain',name:'景德青花瓷',cost:46,mult:1.42,propIdx:-1,desc:'掌控江西可降低进价，吕宋偏好青花。'}
   ];
 
   const ROUTES=[
     {id:'ryukyu',name:'琉球 · 那霸港',turns:1,baseProfit:68,danger:14,riskBan:4,port:'fujian',x:836,y:472,desc:'近海朝贡商路，1 季往返，换取硫磺苏木，风险最低。'},
-    {id:'nagasaki',name:'东洋 · 长崎平户',turns:1,baseProfit:108,danger:30,riskBan:7,port:'suzhou',x:882,y:362,desc:'湖丝换日本石见银山白银，1 季暴利，须防倭寇截船。'},
+    {id:'nagasaki',name:'东洋 · 长崎平户',turns:1,baseProfit:108,danger:30,riskBan:7,port:'suzhou',x:882,y:362,desc:'湖丝换日本石见银山白银，湖丝溢价高，须防倭寇截船。'},
     {id:'manila',name:'吕宋 · 马尼拉',turns:2,baseProfit:215,danger:34,riskBan:8,port:'fujian',x:796,y:612,desc:'月港直航西班牙大帆船，换美洲佛头银！2 季往返，掌控福建利润 +20%。'},
     {id:'malacca',name:'西洋 · 满剌加',turns:2,baseProfit:260,danger:42,riskBan:9,port:'guangdong',x:642,y:626,desc:'重走郑和航路！带回南洋香料与红夷奇珍，2 季往返，掌控广东利润 +20%。'}
   ];
@@ -5192,7 +5293,7 @@ globalThis.Sea = (Ming => {
   const uiState=new WeakMap();
   function viewOf(g){
     let v=uiState.get(g);
-    if(!v){v={shipId:0,route:'ryukyu',cargo:'silk',escort:0};uiState.set(g,v);}
+    if(!v){v={shipId:0,route:'ryukyu',cargo:'silk',escort:0,direct:false};uiState.set(g,v);}
     return v;
   }
 
@@ -5225,7 +5326,7 @@ globalThis.Sea = (Ming => {
         [v.startDay,v.dueDay,v.cost].every(n)&&v.startDay<=Ming.stamp(g)&&v.dueDay>Ming.stamp(g)&&v.cost>=0));
   }
   function nextStop(g,days){
-    return Math.min(days,...init(g).voyages.map(v=>v.dueDay-Ming.stamp(g)).filter(n=>n>0));
+    return Math.min(days,...init(g).voyages.map(v=>(v.boxes&&!v.checked?v.check:v.dueDay)-Ming.stamp(g)).filter(n=>n>0));
   }
   function returnDate(g,d){
     const [year,season]=date(g,Math.floor(d/90));
@@ -5235,9 +5336,9 @@ globalThis.Sea = (Ming => {
   function policy(g){
     const y=date(g)[2];
     if(y>=1567||g.court){
-      return {open:true,label:g.court?'天朝开海 · 皇商宝船':'隆庆开关 · 领引下洋',mult:1.15,riskScale:0.15,desc:'朝廷已开月港海禁，领引出海合法安全，几乎不惹朝廷猜忌。'};
+      return {open:true,label:g.court?'天朝开海 · 皇商宝船':'隆庆开关 · 领引下洋',mult:1.15,riskScale:0.15,desc:'朝廷已开月港海禁，领引出海的航线溢价为 1.15 倍，几乎不惹朝廷猜忌。'};
     }
-    return {open:false,label:'严海禁期 · 私贩通番',mult:1.35,riskScale:1,desc:'隆庆开关（1567年）前出海属私贩通番，利润高达 1.35 倍，但会增加朝廷风险度（掌控福建/广东/苏州港口可减半风险）。'};
+    return {open:false,label:'严海禁期 · 私贩通番',mult:1.35,riskScale:1,desc:'隆庆开关（1567年）前出海属私贩通番，航线溢价为 1.35 倍，但会增加朝廷风险度（掌控福建/广东/苏州港口可减半风险）。'};
   }
 
   const shipDef=id=>SHIPS.find(x=>x.id===id);
@@ -5251,6 +5352,7 @@ globalThis.Sea = (Ming => {
     if(s.ships.length>=5)return '船队已达上限（5 艘），可先派出现有海船远航。';
     if(g.money<def.cost)return '家银不足，建造'+def.name+'需 '+def.cost+' 两。';
     g.money-=def.cost;
+    if(g.economy)Economy.post(g,'造船',-def.cost,def.name+' · 固定投入');
     const ship={id:s.nextId++,type:def.id,name:def.name+chineseNum(s.ships.length+1)+'号',hp:100,trips:0};
     s.ships.push(ship);
     log(g,'家业','造船下水','耗银 '+def.cost+' 两建成「'+ship.name+'」，停泊江南海港待命出航。');
@@ -5280,7 +5382,15 @@ globalThis.Sea = (Ming => {
     const defense=sDef.guard+Math.round((escort+(officer&&officer.death==null&&escort>=20?10+Math.floor(Houses.fit(g,officer,1)/2):0))*0.75)+(w?Math.floor(w.training*0.2):0);
     const safeOdds=clamp(Math.round(100-Math.max(4,rDef.danger-defense*0.45)),42,97);
     const riskAdd=g.court?0:Math.round(rDef.riskBan*pol.riskScale*(ctrlPort?0.5:1));
-    return {cost:cargoCost(g,cargoId),profit,safeOdds,riskAdd,ctrlPort};
+    if(!g.economy)return {cost:cargoCost(g,cargoId),profit,safeOdds,riskAdd,ctrlPort};
+    const boxes=Math.round(10*sDef.cargo),load=Economy.load(g,cargoId,boxes,viewOf(g).direct);
+    const freight=Math.ceil(boxes*[1.5,2,3,4][ROUTES.indexOf(rDef)]);
+    const premium=[4,cargoId==='silk'?10:5,cargoId==='porcelain'?16:13,19][ROUTES.indexOf(rDef)];
+    const unit={tea:12,silk:21,porcelain:18}[cargoId];
+    const offer=(routeId==='ryukyu'?load.price:unit)+Math.round(premium*pol.mult);
+    const gross=Math.round(offer*boxes*(ctrlPort?1.2:1));
+    // 琉球签好保价，长崎偏好生丝织成的湖丝。南洋行情留待到港才揭晓。
+    return {cost:load.cost,profit:gross,safeOdds,riskAdd,ctrlPort,boxes,freight,load,pay:load.paid+freight};
   }
 
   function dispatch(g,shipId,routeId,cargoId,escort){
@@ -5295,8 +5405,9 @@ globalThis.Sea = (Ming => {
     if(!guardOptions(g).includes(escort)||escort>free)return '机动私兵不足，请重新选择护航人数。';
     const guard=escort;
     const est=estimateVoyage(g,ship,routeId,cargoId,guard);
-    if(g.money<est.cost)return '采买货本不足，需 '+est.cost+' 两。';
-    g.money-=est.cost;
+    const pay=est.pay??est.cost;
+    if(g.money<pay)return '家银不足，尚需 '+(pay-g.money)+' 两。';
+    if(!g.economy)g.money-=est.cost;
     if(w&&est.riskAdd){w.risk=clamp(w.risk+est.riskAdd,0,100);}
     s.voyages.push({
       id:s.nextId++,shipId:ship.id,shipName:ship.name,shipType:ship.type,
@@ -5304,8 +5415,15 @@ globalThis.Sea = (Ming => {
       startDay:Ming.stamp(g),dueDay:Ming.stamp(g)+rDef.turns*90,cost:est.cost,
       expected:est.profit,safeOdds:est.safeOdds,eventDone:false
     });
-    if(typeof Diplomacy!=='undefined')Diplomacy.sail(g,s.voyages.at(-1));
-    log(g,'家业','扬帆出海 · '+rDef.name,ship.name+'满载'+cDef.name+'（本银 '+est.cost+' 两'+(guard?'，私兵 '+guard+' 人护航':'')+'）启程前往'+rDef.name+'，预计 '+rDef.turns+' 季返港。'+(est.riskAdd?'海禁风险 +'+est.riskAdd+'。':''));
+    const voyage=s.voyages.at(-1);
+    if(g.economy){
+      const load=Economy.load(g,cargoId,est.boxes,viewOf(g).direct,true);
+      Object.assign(voyage,{boxes:est.boxes,freight:est.freight,manifest:load.list,insurance:g.diplomacy.cover?8:0,
+        check:voyage.startDay+rDef.turns*45,checked:false,action:'',loss:0,damage:0,repair:0,storm:false});
+      Economy.boarded(g,voyage,load);
+    }
+    if(typeof Diplomacy!=='undefined')Diplomacy.sail(g,voyage);
+    log(g,'家业','扬帆出海 · '+rDef.name,(g.economy?'航'+voyage.id+' · ':'')+ship.name+'满载'+cDef.name+'（货本 '+est.cost+' 两'+(g.economy?'，本日付 '+pay+' 两':'')+(guard?'，私兵 '+guard+' 人护航':'')+'）启程前往'+rDef.name+'，预计 '+rDef.turns+' 季返港。'+(est.riskAdd?'海禁风险 +'+est.riskAdd+'。':''));
     return ship.name+'已启航前往'+rDef.name+'！'+(est.riskAdd?'（海禁风险 +'+est.riskAdd+'）':'');
   }
 
@@ -5327,22 +5445,30 @@ globalThis.Sea = (Ming => {
       const sh=s.ships.find(x=>x.id===v.shipId);
       v.safeOdds=Math.min(v.safeOdds,estimateVoyage(g,sh,v.route,v.cargo,v.escort,null).safeOdds);
     }
+    for(const v of s.voyages)if(v.boxes&&!v.checked&&now>=v.check){
+      v.checked=true;v.storm=random(g,1,100)>Math.min(99,v.safeOdds+(v.convoy?6:0));
+    }
     const done=s.voyages.filter(v=>now>=v.dueDay);
     if(!done.length)return;
     s.voyages=s.voyages.filter(v=>now<v.dueDay);
     for(const v of done){
       const ship=s.ships.find(x=>x.id===v.shipId),r=routeDef(v.route);
-      const ok=random(g,1,100)<=Math.min(99,v.safeOdds+(v.convoy?6:0));
+      const ok=v.boxes?!v.loss:random(g,1,100)<=Math.min(99,v.safeOdds+(v.convoy?6:0));
       // 失事残货按投入货本折价，不能按远洋售价获利。困难、现实追加修缮费。
       const salvage=g.difficulty==='easy'?.85:.45;
-      const repair=!ok&&['hard','real'].includes(g.difficulty)?Math.round(shipDef(v.shipType).cost*.15):0;
-      let gain=Math.round(ok?v.expected*random(g,92,118)/100:v.cost*salvage);
+      const repair=v.boxes?v.repair:!ok&&['hard','real'].includes(g.difficulty)?Math.round(shipDef(v.shipType).cost*.15):0;
+      const freight=(v.freight||0)+(v.insurance||0);
+      const spread=[0,14,48,66][ROUTES.indexOf(r)];
+      let gain=v.boxes?Math.round(v.expected*(v.boxes-v.loss)/v.boxes*(spread?random(g,100-spread,100+spread):100)/100):
+        Math.round(ok?v.expected*random(g,92,118)/100:v.cost*salvage);
       if(v.convoy&&typeof Diplomacy!=='undefined')gain+=Diplomacy.dock(g,v,ok,gain);
-      const rep=ok?(r.turns>=2?5:3):0,net=gain-v.cost-repair;
-      g.money+=gain-repair;g.fame+=rep;
+      const rep=ok?(r.turns>=2?5:3):0,net=g.economy?Economy.net(gain,v.cost,freight,repair):gain-v.cost-repair;
+      g.money+=gain-(v.boxes?0:repair);g.fame+=rep;
       if(ship)ship.trips++;
       s.completed++;s.gross+=gain;s.repairs+=repair;s.totalProfit+=net;
-      s.ledger.unshift({day:now,name:v.shipName,port:r.name,cost:v.cost,gain,repair,net,ok,estimated:!!v.estimatedCost});
+      s.ledger.unshift({id:v.id,day:now,name:v.shipName,port:r.name,cost:v.cost,gain,freight,repair,net,ok,
+        cargo:v.cargo,boxes:v.boxes||0,loss:v.loss||0,action:v.action||'',estimated:!!v.estimatedCost});
+      if(g.economy)Economy.dock(g,v,s.ledger[0]);
       s.ledger.length=Math.min(8,s.ledger.length);
       let extra='';
       if(ok&&v.route==='malacca'&&typeof World!=='undefined'&&random(g,1,100)<=45){
@@ -5350,14 +5476,14 @@ globalThis.Sea = (Ming => {
         extra=' 购回西洋火器，私兵操练 +6。';
       }
       log(g,'家业',(ok?'海舶凯旋':'海上风浪')+' · '+r.name,
-        v.shipName+(ok?'平安返港，家声 +'+rep:'遇险保住残货')+'。货本 '+v.cost+' 两，回款 '+gain+' 两，修缮 '+repair+' 两，净利 '+sign(net)+' 两。'+extra);
+        v.shipName+(ok?'平安返港，家声 +'+rep:'遇险保住残货')+'。货本 '+v.cost+' 两，运保 '+freight+' 两，回款 '+gain+' 两，修缮或求援 '+repair+' 两，净利 '+sign(net)+' 两。'+extra);
     }
   }
 
   // 航行中途偶发海上奇遇（海盗截船 / 佛郎机黑市交易）
   function voyageEvent(g){
     const s=init(g);
-    const v=s.voyages.find(x=>!x.eventDone&&x.dueDay>Ming.stamp(g)&&Ming.stamp(g)-x.startDay>=45);
+    const v=s.voyages.find(x=>!x.boxes&&!x.eventDone&&x.dueDay>Ming.stamp(g)&&Ming.stamp(g)-x.startDay>=45);
     if(!v||random(g,1,100)>32)return null;
     v.eventDone=true;
     const p=byId(g,g.head),rDef=routeDef(v.route);
@@ -5409,7 +5535,7 @@ globalThis.Sea = (Ming => {
     const buildSection=`<h3 class="divider">船厂造舶（不耗回合）</h3>
       <div class="cards">${SHIPS.map(sh=>`<article class="biz sea-ship-card">
         <div><h3>${sh.name}</h3><strong>载货 ×${sh.cargo} · 护航 ${sh.guard}</strong></div>
-        <p>${sh.desc}</p>
+        <p>${sh.desc}${g.money<sh.cost?' 还缺 '+(sh.cost-g.money)+' 两。':''}</p>
         ${btn('sea:build:'+sh.id,s.ships.length>=5?'船队已满':'建造 '+sh.cost+' 两','solid',s.ships.length>=5||g.money<sh.cost?'disabled':'')}
       </article>`).join('')}</div>`;
 
@@ -5420,25 +5546,21 @@ globalThis.Sea = (Ming => {
           <label>随船私兵护航（机动可用 ${freeArmy} 人）<select id="sea-escort">${guardOptions(g).map(n=>`<option value="${n}" ${n===v.escort?'selected':''} ${n>freeArmy?'disabled':''}>${n===20?'主将'+commander(g).name+'带队 · 20 人抵 30 人':n?n+' 名私兵护航':'不派私兵'}</option>`).join('')}</select></label>
         </div>
         <div class="sea-pick-grid">
-          <div><small class="sea-lbl">选择出洋货品</small><div class="sea-pills">${CARGOS.map(c=>btn('sea:cargo:'+c.id,`<b>${c.name}</b><small>本银 ${cargoCost(g,c.id)} 两</small>`,v.cargo===c.id?'on':'')).join('')}</div></div>
-          <div><small class="sea-lbl">选择明代航线</small><div class="sea-pills routes">${ROUTES.map(r=>btn('sea:route:'+r.id,`<b>${r.name}</b><small>${r.turns}季 · ${r.baseProfit}基利</small>`,v.route===r.id?'on':'')).join('')}</div></div>
+          <div><small class="sea-lbl">选择出洋货品</small><div class="sea-pills">${CARGOS.map(c=>btn('sea:cargo:'+c.id,`<b>${c.name}</b><small>现货 ${Economy.count(g,c.id)} 箱</small>`,v.cargo===c.id?'on':'')).join('')}</div></div>
+          <div><small class="sea-lbl">选择明代航线</small><div class="sea-pills routes">${ROUTES.map(r=>btn('sea:route:'+r.id,`<b>${r.name}</b><small>${r.turns*90} 天 · ${({ryukyu:"保价",nagasaki:"湖丝",manila:"青花",malacca:"高波动"})[r.id]}</small>`,v.route===r.id?'on':'')).join('')}</div></div>
         </div>
-        ${est?`<div class="sea-summary">
-          <div><span><b>${routeDef(v.route).name}</b>：${routeDef(v.route).desc}</span>
-          <small>货本 <b>${est.cost} 两</b> · 预计返港 ${returnDate(g,Ming.stamp(g)+routeDef(v.route).turns*90)} · 预计返银 <b>${est.profit+(g.diplomacy?.cover?16:0)} 两</b> · 平安率 <b>${g.diplomacy?.cover?Math.min(99,est.safeOdds+6):est.safeOdds}%</b>${g.diplomacy?.cover?' · 联船分险，遇险补半数货损':''}${est.riskAdd?' · 海禁风险 <b>+'+est.riskAdd+'</b>':' · 合法无风险'}${est.ctrlPort?' · 已控母港收益+20%':''}</small></div>
-          ${btn('sea:go:'+selShip.id,'扬帆出海（'+est.cost+'两）','redBtn',g.money<est.cost?'disabled':'')}
-        </div>`:'<p class="muted">当前船队均在海上航行，请推进季度等待回港结算。</p>'}
+        ${est?Market.manifest(g,v,est,selShip,btn):'<p class="muted">当前船队均在海上航行，请推进日程等待回港结算。</p>'}
       </div>`:`<div class="hint">${icon('world')}<span>尚未拥有海船。先在下方船厂造一艘江南沙船或福船，即可满载丝茶瓷器下西洋，并在「舆图 → 海贸商路」中实时查看船队航迹！</span></div>`;
 
     const activeSection=s.voyages.length?`<h3 class="divider">在航船队（到期当日返港）</h3>
       <div class="sea-voyages">${s.voyages.map(vo=>{
         const r=routeDef(vo.route),c=cargoDef(vo.cargo);
-        return `<div class="sea-v-row"><div><strong>${vo.shipName} → ${r.name}</strong><small>载货：${c.name}${vo.escort?' · 私兵护航 '+vo.escort+' 人':''}${vo.officer?' · 主将 '+byId(g,vo.officer).name:''} · 预计返银 ${vo.expected+(vo.convoy?16:0)} 两 · 平安率 ${vo.convoy?Math.min(99,vo.safeOdds+6):vo.safeOdds}%${vo.convoy?' · 联船分险':''}</small></div><span class="wm-pill is-mine">${returnDate(g,vo.dueDay)} · 余 ${vo.dueDay-Ming.stamp(g)} 天</span></div>`;
+        return `<div class="sea-v-row"><div><strong>${vo.id?'航'+vo.id+' · ':''}${vo.shipName} → ${r.name}</strong><small>载货：${c.name}${vo.boxes?' '+(vo.boxes-vo.loss)+' 箱 '+vo.action:' · 旧航次'}${vo.escort?' · 私兵护航 '+vo.escort+' 人':''}${vo.officer?' · 主将 '+byId(g,vo.officer).name:''} · 预计返银 ${Math.round(vo.expected*(vo.loss?1-vo.loss/vo.boxes:1))+(vo.convoy&&!vo.loss?16:0)} 两 · ${vo.checked?'已过风浪段':'平安率 '+(vo.convoy?Math.min(99,vo.safeOdds+6):vo.safeOdds)+'%'}${vo.convoy?' · 联船分险':''}</small></div><span class="wm-pill is-mine">${returnDate(g,vo.dueDay)} · 余 ${vo.dueDay-Ming.stamp(g)} 天</span></div>`;
       }).join('')}</div>`:'';
 
     const receipts=`<details class="voyage-book" ${s.ledger.length?'open':''}><summary>海贸账簿 · 最近八航</summary>
-      <p>净利按已返港航次的回款减去货本与修缮。造船、军饷与途中奇遇另记。遇险回收货本的 ${g.difficulty==='easy'?85:45}%${['hard','real'].includes(g.difficulty)?'，另付船价 15% 修缮':''}。${s.legacyGross?'旧账记载回款 '+s.legacyGross+' 两，不并入新账。':''}</p>
-      ${s.ledger.map(e=>`<div><b>${e.name} · ${e.port} · 净利 ${sign(e.net)} 两</b><small>${returnDate(g,e.day)}　${e.ok?'平安':'遇险'} · 货本${e.estimated?'约':''} ${e.cost} · 回款 ${e.gain} · 修缮 ${e.repair}</small></div>`).join('')}</details>`;
+      <p>航次净利扣除货本、运费、联船保费与修缮或求援。造船及军饷另记，旧航次沿用原约定。${s.legacyGross?'旧账记载回款 '+s.legacyGross+' 两，不并入新账。':''}</p>
+      ${s.ledger.map(e=>`<div><b>${e.id?'航'+e.id+' · ':''}${e.name} · ${e.port} · 净利 ${sign(e.net)} 两</b><small>${returnDate(g,e.day)}　${e.action||(e.ok?'平安':'遇险')}${e.loss?'损失 '+e.loss+' 箱':''} · 货本${e.estimated?'约':''} ${e.cost} · 回款 ${e.gain} · 运保 ${e.freight||0} · 修缮或求援 ${e.repair}</small></div>`).join('')}</details>`;
     return `<div class="sea-panel">${statusBar}${activeSection}${dispatchSection}${receipts}${buildSection}</div>`;
   }
 
@@ -5451,12 +5573,13 @@ globalThis.Sea = (Ming => {
       case 'cargo':v.cargo=arg;return '';
       case 'route':v.route=arg;return '';
       case 'escort':v.escort=Number(arg)||0;return '';
+      case 'source':v.direct=arg==='buy';return '';
       case 'go':return dispatch(g,Number(arg),v.route,v.cargo,v.escort);
       default:return '';
     }
   }
 
-  return {SHIPS,CARGOS,ROUTES,init,policy,activeVoyages,valid,nextStop,limitEscorts,arrive,afterSeason:arrive,voyageEvent,panel,handle};
+  return {SHIPS,CARGOS,ROUTES,init,policy,activeVoyages,valid,nextStop,estimateVoyage,limitEscorts,arrive,afterSeason:arrive,voyageEvent,panel,handle};
 })(typeof module!=='undefined'?require('./engine.js'):Ming);
 if(typeof module!=='undefined')module.exports=globalThis.Sea;
 
@@ -6439,6 +6562,7 @@ globalThis.Houses=(M=>{
     if(!r){
       if(g.money<40)return '开房需 40 两。';
       g.money-=40;
+      if(g.economy)Economy.post(g,'开房',-40,d.name+'开房 · 房银 30，开办费 10',0,'',30);
       r=b.rooms[i]={founder:p.id,lead:0,capital:30,mode:0,from:0,pupils:[],lines:[],
         last:null,terms:0,sent:0,funded:40,changed:-1,share:50};
     }else{
@@ -6447,6 +6571,7 @@ globalThis.Houses=(M=>{
       if(prev&&prev.death==null)recall(g,prev,'将'+d.name+'交给了'+p.name+'。');
     }
     r.lead=p.id;r.from=g.t+Number(!!g.day);r.pupils=[];
+    if(g.economy)Economy.sync(g);
     const msg=p.name+'出任'+d.name+d.role+'。';
     recall(g,p,msg);log(g,'宗族',d.name+'授印',msg);issue(g,r,msg);
     return msg;
@@ -6472,6 +6597,7 @@ globalThis.Houses=(M=>{
     const net=f.risk?(M.random(g,1,100)<=f.odds?f.base*2:-f.loss):f.base;
     const transfer=Math.max(0,Math.floor(net*r.share/100));
     g.money+=transfer;r.capital+=net-transfer;r.sent+=transfer;r.terms++;
+    if(g.economy)Economy.post(g,'分红',transfer,d.name+' · 净收益 '+M.sign(net),0,'',net-transfer);
     let note='';
     if(i===1&&!r.mode&&g.world?.soldiers&&World.freeSoldiers(g)>0){
       const n=Math.min(100-g.world.training,1+Math.floor(f.merit/5));
@@ -6481,8 +6607,9 @@ globalThis.Houses=(M=>{
       if(r.mode){
         const pupils=students(g,r);
         const n=1+Math.floor(f.merit/6);
+        if(g.economy)Economy.learn(g,pupils);
         for(const q of pupils){addStat(q,0,n);recall(g,q,'随'+p.name+'读书，智慧提升。');}
-        note=pupils.length?pupils.map(q=>q.name).join('、')+' 智慧各 +'+n:'暂无适龄学生';
+        note=pupils.length?pupils.map(q=>q.name).join('、')+' 智慧各 +'+n+(g.economy?' · 习得簿记':''):'暂无适龄学生';
       }else{
         const n=1+Math.floor(f.merit/8);g.fame+=n;note='家声 +'+n;
       }
@@ -6498,6 +6625,10 @@ globalThis.Houses=(M=>{
     }
     r.last={net,transfer};
     issue(g,r,p.name+' · '+d.modes[r.mode]+' '+M.sign(net)+' 两，入公账 '+transfer+' 两。'+note);
+  }
+  function onDeath(g,p){
+    const i=post(g,p);
+    if(i>=0)succession(g,room(g,i),i);
   }
   function afterSeason(g){
     book(g).rooms.forEach((r,i)=>{if(r)settle(g,r,i);});
@@ -6516,9 +6647,11 @@ globalThis.Houses=(M=>{
     if(cmd==='appoint')return appoint(g,i,byId(g,n));
     if(!r)return '此房尚未开设。';
     if(cmd==='fund'&&g.money>=20){
+      if(g.economy)Economy.post(g,'拨款',-20,defs[i].name+'注资',0,'',20);
       r.capital+=20;g.money-=20;r.funded+=20;issue(g,r,'公账注资 20 两。');return '已拨银 20 两。';
     }
     if(cmd==='draw'&&r.capital>=30){
+      if(g.economy)Economy.post(g,'拨款',20,defs[i].name+'调回',0,'',-20);
       r.capital-=20;g.money+=20;r.sent+=20;issue(g,r,'调回公账 20 两。');return '已调回 20 两。';
     }
     if(cmd==='pupil'&&i===2&&children(g).some(q=>q.id===n)){
@@ -6536,10 +6669,12 @@ globalThis.Houses=(M=>{
     if(cmd==='share'&&[20,50,80].includes(n)){
       r.share=n;return '季末将盈利的 '+n+'% 交公。';
     }
-    if(cmd==='sign'&&!b.pledge&&r.lead&&r.terms&&r.capital>=20){
-      r.capital-=20;
+    const grain=cmd==='grain'&&g.economy&&Economy.count(g,'rice')>=5;
+    if((grain||cmd==='sign'&&r.capital>=20)&&!b.pledge&&r.lead&&r.terms){
+      if(grain)Economy.pledge(g);
+      else {r.capital-=20;if(g.economy)Economy.post(g,'备粮',0,'粮约用房银',0,'',-20);}
       b.pledge={i,signer:r.lead,head:g.head,due:g.t+2,outcome:-1,reply:false};
-      const line=byId(g,r.lead).name+'签下闽地粮约，以房银 20 两备粮，两季后交割。';
+      const line=byId(g,r.lead).name+'签下闽地粮约，'+(grain?'拨稻谷 5 箱':'以房银 20 两备粮')+'，两季后交割。';
       issue(g,r,line);log(g,'宗族','一纸粮约',line);return line;
     }
     return '条件不足，账目未改动。';
@@ -6697,6 +6832,7 @@ globalThis.Houses=(M=>{
         ${button('choose',g.money<40?'开房还差 '+(40-g.money)+' 两':'择人开房 · 40 两','','redBtn block',!suggestion||g.money<40)}`}
       </section>
       <section class="house-letter"><div class="house-title"><b>闽地粮约 · 隔代家书</b><i>${c?.reply?'阅':c?'契':'约'}</i></div><p>${pledgeStory(g)}</p>
+        ${!c&&r&&g.economy&&Economy.count(g,'rice')>=5?button('grain','签粮约 · 用库存稻谷 5 箱','','light',!r.terms||!p):''}
         ${!c&&r?button('sign',r.terms?'签下粮约 · 房银 20 两':'经营满一季可签约','','solid',!r.terms||!p||r.capital<20):''}
       </section>
       ${i===0&&typeof Embassy!=='undefined'?btn('env:detail:r1','春茶来信 · '+Embassy.tea(g)+' ›','house-link'):''}
@@ -6704,8 +6840,8 @@ globalThis.Houses=(M=>{
     </div>`;
   }
 
-  return {init,initPerson,record,adapt,seasonMind,afterSeason,petition,reply,letter,decide,handle,valid,fit,escort,schoolCost,
-    families,post,remote,seal,traits,interests,defs,note,roster,panel,pledgeStory};
+  return {init,initPerson,record,adapt,seasonMind,onDeath,afterSeason,petition,reply,letter,decide,handle,valid,fit,escort,schoolCost,
+    families,leader,inOffice,post,remote,seal,traits,interests,defs,note,roster,panel,pledgeStory};
 })(typeof module!=='undefined'?require('./engine.js'):Ming);
 if(typeof module!=='undefined')module.exports=globalThis.Houses;
 
@@ -6899,6 +7035,7 @@ globalThis.Diplomacy=(M=>{
       if(!won){r.cash+=8;line='压价落败，只收回 8 两。';}
     }else if(id==='r2'){
       r.cash-=60;g.money+=60;
+      if(g.economy)Economy.post(g,'借款',60,'票号借入本金');
       d.loan={due:stamp(g)+180,amount:66,late:false};
       line='借得 60 两，180 天后到期自动还 66 两。';aff=0;
     }else if(id==='r3'){
@@ -6908,6 +7045,7 @@ globalThis.Diplomacy=(M=>{
       World.station(g,r.region,20);w.training=clamp(w.training+5);g.fame+=4;
       line='合练守军，辽东增驻 20 人，家声 +4。';
     }else{
+      if(g.economy)Economy.post(g,'运输',-8,'岭南联船保费');
       r.cash+=8;d.cover=true;line='已付 8 两，下一航次由岭南商船护送。';
     }
     update(g,id,r.title+' · '+line,aff);
@@ -6925,6 +7063,10 @@ globalThis.Diplomacy=(M=>{
   }
   function repay(g){
     const d=g.diplomacy,t=d.loan,r=house(g,'r2');
+    if(g.economy){
+      Economy.post(g,'还本',-60,'票号还本');
+      Economy.post(g,'利息',60-t.amount,t.late?'含逾期利息':'票号付息',60-t.amount);
+    }
     g.money-=t.amount;r.cash+=t.amount;d.loan=null;
     update(g,r.id,'向'+r.title+'清偿 '+t.amount+' 两。',t.late?0:6,t.late?2:5);
   }
@@ -6942,7 +7084,10 @@ globalThis.Diplomacy=(M=>{
   function breach(g,r){
     const z=bond(g,r.id),trade=z.trade;
     z.trade=z.ally=z.peace=0;
-    if(trade)r.cash+=30;
+    if(trade){
+      r.cash+=30;
+      if(g.economy)Economy.post(g,'商契',0,r.title+' · 违约损失',-30);
+    }
     update(g,r.id,'撕毁与'+r.title+'的契书，互保中止。'+(trade?'我方货本 30 两损失，对方收回本金。':''),-30,-20);
   }
   function penalty(g,id,resale=false){
@@ -6965,6 +7110,7 @@ globalThis.Diplomacy=(M=>{
     switch(cmd){
       case 'visit':z.visit=g.t;update(g,id,'拜访'+r.title+'，'+r.intent,4);return r.intent;
       case 'trade':
+        if(g.economy)Economy.post(g,'商契',-30,r.title+' · 订立商契');
         z.trade=stamp(g)+90;r.cash-=30;
         update(g,id,'与'+r.title+'各出 30 两，90 天后各收 42 两。');break;
       case 'ally':z.ally=stamp(g)+360;z.aided=false;update(g,id,'与'+r.title+'结盟四季，彼此不争地。');break;
@@ -7008,6 +7154,7 @@ globalThis.Diplomacy=(M=>{
       update(g,r.id,r.title+'验茶付清 '+gain+' 两，公账净得 18 两。',delayed?3:10,4);
     }
     Object.assign(t,{state:broken?'broken':'kept',end:stamp(g),received:gain,settler:g.head,receiver:r.headName,net:gain-t.paid});
+    if(g.economy)Economy.post(g,'茶约',gain,'一纸茶约 · '+(broken?'解约':'收讫'),t.net);
     if(broken){t.decider=g.head;t.decision=resale?'转售':'撤单';t.decided=stamp(g);}
     if(follow(g,t))enqueue(g,'letter');
   }
@@ -7017,6 +7164,7 @@ globalThis.Diplomacy=(M=>{
       const z=bond(g,id),r=house(g,id);
       if(z.trade&&now>=z.trade){
         z.trade=0;g.money+=42;r.cash+=42;
+        if(g.economy)Economy.post(g,'商契',42,r.title+' · 商契回款',12);
         update(g,id,'与'+r.title+'的商契交割，双方各收 42 两。',6,3);
       }
     }
@@ -7087,12 +7235,14 @@ globalThis.Diplomacy=(M=>{
   function answer(g,e,i){
     const d=g.diplomacy,t=d.tea,id=e.envoy,r=house(g,'r1'),now=stamp(g);
     if(id==='tea'){
+      if(g.economy&&!i)Economy.post(g,'茶约',-30,'一纸茶约 · 现金备货');
       d.tea={state:i?'declined':'signed',start:now,signer:g.head,partner:r.headName,partnerKey:r.headKey,due:now+90,paid:i?0:30};
       update(g,'r1',i?'婉拒'+r.title+'的春茶订单。':head(g).name+'与'+r.title+'签下春茶订单，公账付 30 两，'+when(g,now+90)+'交割。');
     }else if(id==='rain'){
       if(i===2){finishTea(g,true);return;}
       Object.assign(t,{state:i?'delay':'repair',decision:i?'延期':'补货',decider:g.head,decided:now});
       if(i)t.due+=30;else t.paid+=12;
+      if(g.economy&&!i)Economy.post(g,'茶约',-12,'一纸茶约 · 雨损补茶');
       update(g,'r1',head(g).name+'决定'+t.decision+'，改在'+when(g,t.due)+'交割。');
     }else if(id==='letter'){
       const kept=t.state==='kept';
@@ -7629,7 +7779,7 @@ globalThis.Council=(M=>{
     }
     if(cmd==='clear')s.guide=null;
     if(cmd==='pass'&&!M.succession(g,id))return false;
-    Diplomacy.resume(g);resume(g);
+    Diplomacy.resume(g);resume(g);if(g.economy)Economy.resume(g);
     return true;
   }
   const eligibleChief=(g,p)=>free(g,p)&&p.kin&&(p.rank[0]>=3||p.s[0]>=90);
@@ -7961,6 +8111,11 @@ globalThis.Palace=((M,C,B)=>{
     const h=C.head(g),s=g.council,d=g.diplomacy,t=s.guide;
     const people=C.successionList(g),grown=people.filter(p=>age(g,p)>=18),kids=people.filter(p=>age(g,p)<18);
     const contracts=[];
+    if(g.economy){
+      for(const o of g.economy.orders)if(o.state==='已签')contracts.push('单'+o.id+' · '+Economy.goods[o.k]+'未交 '+(o.n-o.sent)+' 箱，余 '+(o.due-stamp(g))+' 天');
+      for(const b of g.economy.bills)contracts.push(b.ref+' · '+b.n+' 箱待回款，余 '+(b.due-stamp(g))+' 天');
+      for(const v of g.sea.voyages)contracts.push('航'+v.id+' · '+v.shipName+'返港余 '+(v.dueDay-stamp(g))+' 天');
+    }
     if(d.loan)contracts.push('票号借款 '+d.loan.amount+' 两，余 '+(d.loan.due-stamp(g))+' 天');
     if(Diplomacy.ongoing(d.tea))contracts.push('春茶交期余 '+(d.tea.due-stamp(g))+' 天');
     if(g.housebook.pledge?.outcome===-1)contracts.push('闽地粮约待交割');
@@ -8161,6 +8316,629 @@ globalThis.Palace=((M,C,B)=>{
   }
   return {panel,click,attach};
 })(Ming,Council,Campaign);
+
+/* 百业兴隆。货权从批次转至作坊、契单或航次，移库不再扣一次货本。 */
+globalThis.Economy=(M=>{
+  'use strict';
+  const {stamp,byId,log,clamp,sign,choice}=M;
+  const goods={rice:'稻谷',leaf:'毛茶',tea:'成茶',thread:'生丝',silk:'湖丝',porcelain:'青花瓷'};
+  const keys=Object.keys(goods),base=[4,6,12,9,21,18],places=['江南','辽东','广东'];
+  const names=['义仓粮单','驿递急茶','南洋丝契'];
+  const recipes={tea:{raw:'leaf',fee:2,days:10,shop:1},silk:{raw:'thread',fee:3,days:15,shop:2}};
+  const qty=a=>a.reduce((n,l)=>n+l.n,0),cost=a=>a.reduce((n,l)=>n+l.n*l.unit,0);
+  const count=(g,k)=>qty(g.economy.lots.filter(l=>l.k===k));
+  const held=(g,k)=>qty(g.economy.orders.filter(o=>o.k===k).flatMap(o=>o.hold));
+  const working=(g,k)=>g.economy.jobs.reduce((n,j)=>n+(j.k===k?j.n:0),0);
+  const transit=(g,k)=>g.sea.voyages.reduce((n,v)=>n+(v.cargo===k?(v.boxes||0)-(v.loss||0):0),0)+
+    g.economy.bills.reduce((n,b)=>n+(b.k===k?b.n:0),0);
+  const space=g=>g.economy.cap-keys.reduce((n,k)=>n+count(g,k)+held(g,k)+working(g,k),0);
+  const stock=g=>cost(g.economy.lots)+cost(g.economy.orders.flatMap(o=>o.hold))+g.economy.jobs.reduce((n,j)=>n+cost(j.input)+j.fee,0);
+  const travelling=g=>g.economy.bills.reduce((n,b)=>n+b.cost,0)+g.sea.voyages.reduce((n,v)=>n+v.cost-(v.damage||0),0);
+  const net=(gain,principal,freight,repair)=>gain-principal-freight-repair;
+  const when=(g,d)=>M.date(g,Math.floor(d/90)).slice(0,2).join('')+'第'+(d%90+1)+'日';
+  const integer=Number.isSafeInteger,positive=n=>integer(n)&&n>0;
+  const enabled=g=>!g.event&&!g.end;
+  const boss=(g,i)=>Houses.inOffice(g,i)?Houses.leader(g,i):null;
+  const local=(g,r)=>g.world.regions.find(x=>x.id===r)?.player||0;
+  const mentor=(g,p)=>g.economy.learned.includes(p?.id);
+  function hands(g){
+    const p=boss(g,0);
+    return {manager:p,escort:!!boss(g,1),bonus:p?1+Number(Houses.fit(g,p,0)>=6)+Number(mentor(g,p)):0,
+      road:!!(local(g,'suzhou')>=50||local(g,'guangdong')>=50||Diplomacy.bond(g,'r1').trade>stamp(g))};
+  }
+  function learn(g,pupils){
+    const e=g.economy;
+    for(const p of pupils)if(!mentor(g,p))e.learned.push(p.id);
+  }
+  // 银钱用原日历的九十分之一两记账，房银拨转只记往来，合并时相抵。
+  const cash90=g=>g.money*90+(g.dust||0);
+  const rooms=g=>g.housebook.rooms.reduce((n,r)=>n+(r?.capital||0),0);
+  const position=g=>({public:cash90(g),room:rooms(g),stock:stock(g),away:travelling(g)});
+  const open=g=>({t:g.t,start:position(g),totals:{},profit:0,rows:[]});
+  function post(g,kind,cash,label,profit=0,ref='',room=0){
+    const b=g.economy.book;
+    b.totals[kind]=(b.totals[kind]||0)+cash*90;
+    b.profit+=profit;
+    const row={day:stamp(g),kind,cash,room,label,profit,ref};
+    b.rows.unshift(row);
+    if(b.rows.length>96)b.rows.pop();
+  }
+  function accrue(g,rate,action,days){
+    const a=g.economy.book.totals;
+    for(const [k,v] of Object.entries({'田租铺收':rate.land,'俸禄营生':rate.salary+rate.work,'属地贡银':rate.territory,
+      '内帑拨入':rate.grant,'家用军饷':-rate.living-rate.army-rate.palace,'日程':-action})){
+      if(v)a[k]=(a[k]||0)+v*days;
+    }
+  }
+  function report(g,b=g.economy.book){
+    const end=b.end||position(g),change=end.public-b.start.public,room=end.room-b.start.room;
+    const rest=change-Object.values(b.totals).reduce((a,n)=>a+n,0);
+    return {...b,end,change,room,combined:change+room*90,rest};
+  }
+  function summary(g,ref,text){
+    const e=g.economy;
+    e.receipts=e.receipts.filter(x=>x.ref!==ref);
+    e.receipts.unshift({ref,text});
+    e.receipts.length=Math.min(80,e.receipts.length);
+  }
+  function spend(g,kind,value,label,ref=''){
+    g.money-=value;post(g,kind,-value,label,0,ref);
+  }
+  function init(g){
+    if(g.economy!=null)return g.economy;
+    const e=g.economy={version:1,key:g.seed>>>0,cap:60,next:1,active:[0,0,0],plan:[0,0,0],used:[0,0,0],
+      lots:[],jobs:[],orders:[],bills:[],overflow:[],lost:Object.fromEntries(keys.map(k=>[k,0])),
+      receipts:[],learned:[],charity:-1,supply:-1,last:null};
+    e.book=open(g);market(g);
+    return e;
+  }
+  // 行情使用独立的确定性散列。开局、读档以及查看行情都不消耗剧情随机数。
+  function noise(g,i){
+    let x=(g.economy.key^Math.imul(g.t+1,0x45d9f3b)^Math.imul(i+1,0x9e3779b1))>>>0;
+    x=Math.imul(x^(x>>>16),0x7feb352d);x=Math.imul(x^(x>>>15),0x846ca68b);
+    return (x^(x>>>16))>>>0;
+  }
+  function market(g){
+    const e=g.economy;
+    if(e.t===g.t)return;
+    e.t=g.t;
+    const famine=g.mods.some(m=>m.id==='famine'),war=!!g.council?.army.active;
+    e.market=places.map((name,r)=>{
+      const reg=['suzhou','liaodong','guangdong'][r],z=Diplomacy.bond(g,['r1','r4','r5'][r]);
+      const friend=clamp(Math.floor(z.affinity/15)+Math.floor(local(g,reg)/12),-6,12);
+      const prices=keys.map((k,i)=>{
+        const season=(k==='rice'&&g.t%4===2||['leaf','tea'].includes(k)&&g.t%4===0)?-12:0;
+        const percent=100+[[0,-5,-4,0,-6,2],[18,4,12,6,12,10],[1,8,6,-6,13,-6]][r][i]+season+
+          (famine&&i===0?42:0)+(war&&r===1?i===0?28:10:0)+(noise(g,r*6+i)%23)-11-friend;
+        const buy=clamp(Math.round(base[i]*percent/100),Math.ceil(base[i]*.6)+1,Math.floor(base[i]*1.8));
+        return {buy,sell:clamp(Math.floor(buy*(.82+friend/400)),Math.ceil(base[i]*.6),buy-1),left:40};
+      });
+      return {name,friend,war:war&&r===1,famine,prices};
+    });
+    e.orders=names.map((name,i)=>{
+      const k=['rice','tea','silk'][i],n=[8,6,6][i],price=quote(g,k,i).buy+[2,6,15][i]+noise(g,20+i)%3;
+      const due=g.t*90+[75,30,85][i];
+      return {id:g.t*3+i+1,i,k,n,price,due,fee:[1,2,4][i],delay:[7,3,90][i],risk:[0,5,30][i],
+        state:due<=stamp(g)?'过期':'待签',hold:[],sent:0,payer:0,agent:0,bonus:0,deposit:0};
+    });
+  }
+  function quote(g,k,r=0){
+    const q=g.economy.market[r]?.prices[keys.indexOf(k)];
+    if(!q)return null;
+    const discount=k==='porcelain'&&local(g,'jiangxi')>=50?2:0;
+    const buy=Math.max(Math.ceil(base[keys.indexOf(k)]*.6)+1,q.buy-discount);
+    return {buy,sell:Math.min(buy-1,q.sell),left:q.left,discount:q.buy-buy};
+  }
+  function put(g,k,n,unit,src,day=stamp(g)){
+    const e=g.economy,prev=e.lots.at(-1);
+    if(prev&&prev.day===day&&prev.src===src&&prev.unit===unit&&prev.k===k)prev.n+=n;
+    else e.lots.push({id:e.next++,day,k,n,unit,src});
+  }
+  // 对预留、出库和预览用同一套拆批规则。成本随批次转移，释放时恢复原入库顺序。
+  function take(list,k,n,commit=true){
+    const out=[];
+    for(const l of list){
+      if(l.k!==k||!n)continue;
+      const m=Math.min(l.n,n);out.push({...l,n:m});n-=m;
+      if(commit)l.n-=m;
+    }
+    if(commit)for(let i=list.length-1;i>=0;i--)if(!list[i].n)list.splice(i,1);
+    return out;
+  }
+  function release(g,o){
+    const a=g.economy.lots;
+    for(const l of o.hold){
+      const same=a.find(x=>x.id===l.id);
+      if(same)same.n+=l.n;else a.push(l);
+    }
+    a.sort((a,b)=>a.id-b.id);o.hold=[];
+  }
+  function buy(g,k,n,r=0){
+    const e=g.economy,q=quote(g,k,r);
+    if(!enabled(g)||!q||!positive(n)||n>space(g)||n>q.left||g.money<n*q.buy)return false;
+    e.market[r].prices[keys.indexOf(k)].left-=n;
+    put(g,k,n,q.buy,places[r]+'采买');
+    spend(g,'采购',n*q.buy,places[r]+' · '+goods[k]+' × '+n);return true;
+  }
+  function sell(g,k,n,r=0,forced=false){
+    const q=quote(g,k,r);
+    if(!q||!enabled(g)&&!forced||!positive(n)||count(g,k)<n)return false;
+    const out=take(g.economy.lots,k,n),gain=n*q.sell;
+    g.money+=gain;post(g,'现卖',gain,(forced?'抵债 · ':'')+places[r]+goods[k]+' × '+n,gain-cost(out));return true;
+  }
+  function plan(g,i,n){
+    if(!enabled(g)||!integer(i)||!integer(n)||!(i>=0&&i<3&&n>=0&&n<=g.property[i]))return false;
+    g.economy.plan[i]=n;return true;
+  }
+  function sync(g){
+    const e=g.economy;
+    for(let i=0;i<3;i++){
+      e.plan[i]=Math.min(e.plan[i],g.property[i]);e.active[i]=Math.min(e.active[i],g.property[i]);
+    }
+    for(const o of e.orders)if(o.state==='已签'&&(byId(g,o.agent)?.death!=null||o.payer&&g.housebook.rooms[0]?.lead!==o.agent)){
+      close(g,o,'交印解约',true);
+    }
+    e.learned=e.learned.filter(id=>byId(g,id)?.death==null);
+  }
+  const rent=(g,i)=>g.property[i]-(g.economy?(g.t===g.economy.t?g.economy.active:g.economy.plan)[i]:0);
+  const harvest=(t,i)=>i===0?(t%4===2?7:4):i===1?(t%4===0?8:5):8;
+  function capacity(g,k){
+    const f=recipes[k],e=g.economy;
+    if(!f)return 0;
+    const h=hands(g);
+    return Math.max(0,e.active[f.shop]*(k==='tea'?8:8+h.bonus+Number(h.road))-e.used[f.shop]);
+  }
+  function craft(g,k,n){
+    const f=recipes[k],e=g.economy;
+    if(!enabled(g)||!f||!positive(n)||capacity(g,k)<n||count(g,f.raw)<n||g.money<n*f.fee)return false;
+    e.used[f.shop]+=n;
+    const input=take(e.lots,f.raw,n),fee=f.fee*n;
+    e.jobs.push({k,n,fee,input,due:stamp(g)+f.days});
+    spend(g,'加工',fee,goods[f.raw]+' → '+goods[k]+' × '+n);
+    return true;
+  }
+  function expand(g,n=1,forced=false){
+    const e=g.economy;
+    if(!forced&&!enabled(g)||!positive(n)||e.cap+40*n>1220||g.money<50*n)return false;
+    e.cap+=40*n;spend(g,'扩仓',n*50,'增设 '+n*40+' 个仓位');return true;
+  }
+  function donate(g,army=false){
+    const e=g.economy,key=army?'supply':'charity',w=g.council.army;
+    if(!enabled(g)||count(g,'rice')<5||e[key]===g.t||army&&(!g.court||w.grain>=100&&(!w.active||w.active.grain>=100)))return false;
+    e[key]=g.t;
+    const rice=take(e.lots,'rice',5);
+    if(army){w.grain=clamp(w.grain+8);if(w.active)w.active.grain=clamp(w.active.grain+8);}
+    else {g.fame+=4;if(g.court)g.court.trust=clamp(g.court.trust+1);}
+    post(g,'支粮',0,army?'拨军粮 5 箱':'开仓赈济 5 箱',-cost(rice));return true;
+  }
+  function pledge(g){
+    const lots=take(g.economy.lots,'rice',5);post(g,'支粮',0,'闽地粮约用粮 5 箱',-cost(lots));
+  }
+  function produce(g){
+    const e=g.economy;
+    for(const [i,k] of ['rice','leaf'].entries()){
+      const all=e.active[i]*harvest(g.t-1,i),n=Math.min(space(g),all);
+      if(n)put(g,k,n,0,M.businesses[i].name+'自营');
+      if(n<all)e.overflow.push({k,n:all-n});
+      if(all)log(g,'家业','自营收成',goods[k]+'收成 '+all+' 箱，入仓 '+n+' 箱。'+(all>n?'余货等候处置。':''));
+    }
+    e.active=e.plan.slice();e.used=[0,0,0];market(g);
+  }
+  const order=(g,id)=>g.economy.orders.find(o=>o.id===id);
+  const orderRef=o=>'单'+o.id;
+  function terms(g,o){
+    const h=hands(g),agent=o.agent?byId(g,o.agent):h.manager||byId(g,g.head);
+    const bonus=o.agent?o.bonus:h.manager?1+Number(mentor(g,agent)):0;
+    const fee=o.fee+Number(h.escort&&o.risk>0),risk=h.escort?Math.floor(o.risk/3):o.risk;
+    const n=o.n-o.sent,need=n-qty(o.hold),lots=take(g.economy.lots,o.k,need,false);
+    const missing=need-qty(lots),value=cost(o.hold)+cost(lots)+missing*quote(g,o.k).buy;
+    const price=o.price+bonus,net=Math.round(n*price*(1-risk*.005))-value-fee*n;
+    return {agent,bonus,fee,risk,price,net,missing,value,n,escort:!!(h.escort&&o.risk)};
+  }
+  function trace(g,o){
+    const ref=orderRef(o),old=g.economy.receipts.find(x=>x.ref===ref);
+    const label=names[o.i]+' · '+goods[o.k]+' '+o.sent+' / '+o.n+' 箱 · '+o.state+
+      ' · 经手 '+(byId(g,o.agent)?.name||'待定')+' · 收货期限 '+when(g,o.due);
+    summary(g,ref,label+(old?.text.includes('｜')?'｜'+old.text.split('｜').slice(1).join('｜'):''));
+  }
+  function addReceipt(g,ref,line){
+    const receipt=g.economy.receipts.find(x=>x.ref===ref);
+    summary(g,ref,(receipt?.text||ref)+'｜'+line);
+  }
+  function reserve(g,id){
+    const o=order(g,id);
+    if(!enabled(g)||o?.state!=='已签')return false;
+    const a=take(g.economy.lots,o.k,o.n-o.sent-qty(o.hold));
+    o.hold.push(...a);o.hold.sort((a,b)=>a.id-b.id);return a.length>0;
+  }
+  function accept(g,id){
+    const o=order(g,id);
+    if(!enabled(g)||o?.state!=='待签'||stamp(g)>=o.due||g.money<o.n)return false;
+    const t=terms(g,o);
+    o.state='已签';o.agent=t.agent.id;o.payer=Number(!!boss(g,0));o.bonus=t.bonus;o.deposit=o.n;
+    spend(g,'押银',o.deposit,names[o.i]+' · 每箱押一两',orderRef(o));
+    reserve(g,id);trace(g,o);return true;
+  }
+  function close(g,o,state,refund=false){
+    if(o?.state!=='已签')return false;
+    const n=o.deposit,ref=orderRef(o);
+    release(g,o);o.state=state;o.deposit=0;
+    if(refund)g.money+=n;
+    post(g,'押银',refund?n:0,names[o.i]+' · '+state+(refund?' 退押':' 没收押银 '+n+' 两'),refund?0:-n,ref);
+    trace(g,o);log(g,'家业',ref+' · '+state,'已寄出的货仍按期收款，余货解封。'+(refund?'退回':'扣除')+'押银 '+n+' 两。');
+    return true;
+  }
+  const cancel=(g,id)=>enabled(g)&&close(g,order(g,id),'解约');
+  function send(g,id,n){
+    const o=order(g,id);
+    if(!enabled(g)||o?.state!=='已签'||!positive(n)||qty(o.hold)<n||stamp(g)>=o.due)return false;
+    const t=terms(g,o),fee=t.fee*n,ref=orderRef(o);
+    if(g.money<fee||t.agent.death!=null||o.payer&&g.housebook.rooms[0]?.lead!==o.agent)return false;
+    const input=take(o.hold,o.k,n),due=stamp(g)+o.delay;
+    const b={ref,k:o.k,n,due,fee,cost:cost(input),expected:n*t.price,risk:t.risk,agent:o.agent};
+    g.economy.bills.push(b);spend(g,'运输',fee,names[o.i]+'寄出 '+n+' 箱',ref);
+    o.sent+=n;o.deposit-=n;g.money+=n;post(g,'押银',n,'按交付数量退押',0,ref);
+    if(o.sent===o.n)o.state='交齐';
+    trace(g,o);addReceipt(g,ref,n+' 箱，'+input.map(l=>l.src+' '+l.n+' × '+l.unit).join('、')+'，本 '+b.cost+'、运 '+fee+'，'+when(g,due)+' 收款');
+    return true;
+  }
+  function paid(g,b){
+    const bad=b.risk&&M.random(g,1,100)<=b.risk,gain=bad?Math.floor(b.expected/2):b.expected;
+    if(bad)g.economy.lost[b.k]+=Math.ceil(b.n/2);
+    const profit=gain-b.fee-b.cost;
+    g.money+=gain;post(g,'订单回款',gain,goods[b.k]+(bad?'途中受损，回款折半':'如约交割'),profit,b.ref);
+    const line=when(g,stamp(g))+' 收 '+gain+'，净利 '+sign(profit)+' 两';
+    addReceipt(g,b.ref,line);log(g,'家业',b.ref+' · '+(bad?'折价回款':'如期入账'),line);
+  }
+  // 船货清单。直购从码头装船，不占仓位；部分备货时只补缺口。
+  function load(g,k,n,direct=false,commit=false){
+    const e=g.economy,list=direct?[]:take(e.lots,k,n,commit),used=qty(list),q=quote(g,k);
+    const extra=n-used;
+    if(extra)list.push({k,n:extra,day:stamp(g),unit:q.buy,src:'码头补购',id:0});
+    return {list,used,extra,price:q.buy,paid:q.buy*extra,cost:cost(list)};
+  }
+  const shipRef=v=>'航'+v.id;
+  function boarded(g,v,load){
+    const ref=shipRef(v);
+    if(load.paid)spend(g,'采购',load.paid,'码头补购 '+load.extra+' 箱',ref);
+    spend(g,'运输',v.freight,'起航 · '+v.shipName,ref);
+    summary(g,ref,v.shipName+' · '+goods[v.cargo]+' '+v.boxes+' 箱 · 货本 '+v.cost+
+      ' 两，运费 '+v.freight+' 两。'+load.list.map(l=>l.src+' '+l.n+' × '+l.unit+' 两').join('，')+'。'+when(g,v.dueDay)+' 预计返港');
+  }
+  function dock(g,v,b){
+    const ref=shipRef(v);
+    if(!v.boxes&&b.repair)post(g,'维修',-b.repair,v.shipName+'旧航次修缮',0,ref);
+    post(g,'海贸回款',b.gain,v.shipName+' · '+b.port,b.net,ref);
+    if(!v.boxes)summary(g,ref,v.shipName+' · 旧航次，沿用已付货本 '+v.cost);
+    addReceipt(g,ref,when(g,b.day)+' · '+b.port+' 回款 '+b.gain+'，净利 '+sign(b.net)+' 两');
+  }
+  function nextStop(g,n){
+    const e=g.economy;
+    for(const x of [...e.jobs,...e.bills,...e.orders.filter(o=>o.state==='已签')]){
+      const left=x.due-stamp(g);if(left>0)n=Math.min(n,left);
+    }
+    return n;
+  }
+  function settle(g,seasonEnd){
+    const e=g.economy,now=stamp(g);
+    sync(g);
+    for(const j of e.jobs)if(j.due<=now){
+      for(const l of j.input)put(g,j.k,l.n,l.unit+recipes[j.k].fee,j.k==='tea'?'焙茶 · '+l.src:'织造 · '+l.src);
+      log(g,'家业','作坊交货',goods[j.k]+' '+j.n+' 箱入库，货本含工钱 '+(cost(j.input)+j.fee)+' 两。');
+    }
+    e.jobs=e.jobs.filter(j=>j.due>now);
+    for(const o of e.orders)if(o.due<=now){
+      if(o.state==='已签')close(g,o,'违约');else if(o.state==='待签')o.state='过期';
+    }
+    for(const b of e.bills)if(b.due<=now)paid(g,b);
+    e.bills=e.bills.filter(b=>b.due>now);
+    if(seasonEnd)produce(g);
+  }
+  function rollover(g){
+    const e=g.economy;e.book.end=position(g);e.last=e.book;e.book=open(g);
+  }
+  function liquidate(g){
+    const e=g.economy;
+    // 先卖可用库存，再解约；在途及加工中的货物不能提前兑现。
+    const sellLoose=()=>{
+      for(const k of keys){
+        if(g.money>=0)return;
+        const n=Math.min(count(g,k),Math.ceil(-g.money/quote(g,k).sell));
+        if(n)sell(g,k,n,0,true);
+      }
+    };
+    sellLoose();
+    for(const o of e.orders)if(g.money<0&&o.hold.length){close(g,o,'抵债解约');sellLoose();}
+    for(const l of e.overflow)if(g.money<0){
+      const price=quote(g,l.k).sell,n=Math.min(l.n,Math.ceil(-g.money/price));
+      l.n-=n;g.money+=price*n;post(g,'现卖',price*n,'待入仓收成抵债',price*n);
+    }
+    e.overflow=e.overflow.filter(l=>l.n);
+  }
+  const storm=g=>g.sea.voyages.find(v=>v.storm);
+  const pending=g=>!!(storm(g)||g.economy.overflow.length);
+  const rescue=v=>Math.ceil(v.cost*.23)+8;
+  const repair=v=>Math.ceil(v.cost*.09)+4;
+  const toLose=v=>Math.ceil(v.boxes*.55);
+  const lotsValue=(g,l)=>quote(g,l.k).sell*l.n;
+  function pull(g){
+    const v=storm(g),e=g.economy,id=g.head;
+    if(v){
+      const date=when(g,v.dueDay),port=when(g,v.dueDay+30);
+      return {kind:'大事',id,commerce:shipRef(v),era:'海上急信',title:v.shipName+' · 风浪入舱',
+        story:shipRef(v)+'正驶往'+Sea.ROUTES.find(r=>r.id===v.route).name+'。'+v.boxes+' 箱'+goods[v.cargo]+'，原定 '+date+' 返港。弃货将按剩余箱数收款，另两策保全货物。'+(v.convoy?'联船按约分担货损。':''),
+        opts:[choice('弃货保船 · 舍 '+toLose(v)+' 箱，按期回港'),choice('靠港修缮 · 延至 '+port,[],-repair(v)),choice('付费求援 · 如期返港',[],-rescue(v))]};
+    }
+    if(!e.overflow.length)return null;
+    const n=qty(e.overflow),value=e.overflow.reduce((s,l)=>s+lotsValue(g,l),0),units=Math.ceil(n/40);
+    const opts=[choice('现卖余货 · 按江南收价',[],value)];
+    if(e.cap+40*units<=1220)opts.push(choice('扩仓 '+units*40+' 格 · 收下全部余货',[],-50*units));
+    opts.push(choice('减产 · 放弃余货，这些庄田下季改收租'));
+    return {kind:'大事',id,commerce:'满仓',era:'收成报单',title:'仓廪已满 · 余货待定',
+      story:'尚有'+e.overflow.map(l=>goods[l.k]+' '+l.n+' 箱').join('、')+'未入仓。加工和预留的货已占仓位。若减产，将记损耗 '+n+' 箱。'+(opts.length===2?'仓容已达上限。':''),opts};
+  }
+  function validEvent(g,ev){
+    if(!g.economy)return false;
+    const x=pull(g);
+    return x&&x.commerce===ev.commerce&&x.id===ev.id&&Array.isArray(ev.opts)&&x.opts.length===ev.opts.length&&
+      JSON.stringify(x.opts)===JSON.stringify(ev.opts);
+  }
+  // 选项银钱由 Ming.resolve 一次入账。
+  function answer(g,ev,i){
+    const e=g.economy,v=storm(g),money=ev.opts[i].money;
+    if(v){
+      v.storm=false;v.action=['弃货','修缮','求援'][i];
+      if(i===0){
+        v.loss=toLose(v);e.lost[v.cargo]+=v.loss;
+        v.damage=cost(take(v.manifest,v.cargo,v.loss,false));
+      }else{
+        v.repair=-money;if(i===1)v.dueDay+=30;
+      }
+      const line=v.action+(i===0?'损失 '+v.loss+' 箱':'支 '+v.repair+' 两')+'，'+when(g,v.dueDay)+' 返港';
+      post(g,i===2?'求援':i===1?'维修':'海损',money,line,0,shipRef(v));
+      addReceipt(g,shipRef(v),line);return;
+    }
+    if(!i)post(g,'现卖',money,'满仓现卖 '+qty(e.overflow)+' 箱',money);
+    else if(money<0){
+      e.cap+=-money/50*40;post(g,'扩仓',money,'收成满仓，增设仓位');
+      for(const l of e.overflow)put(g,l.k,l.n,0,'自营扩仓');
+    }else for(const l of e.overflow){
+      e.lost[l.k]+=l.n;e.plan[l.k==='rice'?0:1]=0;
+      post(g,'减产',0,goods[l.k]+'放弃 '+l.n+' 箱');
+    }
+    e.overflow=[];
+  }
+  function resume(g){
+    if(g.end||g.event||!pending(g))return;
+    g.event=pull(g);
+  }
+  function valid(g){
+    try{
+      const e=g.economy,n=(x,a=0,b=1e9)=>integer(x)&&x>=a&&x<=b,now=stamp(g);
+      const list=(xs,num,fn)=>Array.isArray(xs)&&xs.length<=num&&xs.every(fn);
+      const triple=(xs,f)=>Array.isArray(xs)&&xs.length===3&&xs.every(f);
+      const str=x=>typeof x==='string',ref=x=>str(x)&&/^([航单][1-9]\d*)?$/.test(x);
+      const good=k=>keys.includes(k),batch=l=>good(l.k)&&n(l.n,1,1220)&&n(l.unit,0,200)&&str(l.src)&&n(l.day,0,now);
+      const lot=l=>batch(l)&&n(l.id,1,e.next-1);
+      if(e.version!==1||!n(e.key,0,4294967295)||e.t!==g.t||!n(e.cap,60,1220)||(e.cap-60)%40||!positive(e.next)||
+        !triple(e.plan,(x,i)=>n(x,0,g.property[i]))||!triple(e.active,(x,i)=>n(x,0,g.property[i]))||!triple(e.used,x=>n(x,0,240))||
+        !list(e.lots,e.cap,lot)||!keys.every(k=>n(e.lost[k]))||!n(e.charity,-1,g.t)||!n(e.supply,-1,g.t)||
+        !list(e.learned,g.people.length,x=>integer(x)&&byId(g,x))||new Set(e.learned).size!==e.learned.length)return false;
+      if(new Set(e.lots.map(l=>l.id)).size!==e.lots.length||e.lots.some((l,i)=>i&&l.id<=e.lots[i-1].id))return false;
+      if(!triple(e.market,(m,i)=>m.name===places[i]&&n(m.friend,-6,12)&&Array.isArray(m.prices)&&m.prices.length===6&&
+        m.prices.every((q,j)=>n(q.buy,1,Math.floor(base[j]*1.8))&&n(q.sell,Math.ceil(base[j]*.6),q.buy-1)&&n(q.left,0,40))))return false;
+      if(!list(e.jobs,400,j=>Object.hasOwn(recipes,j.k)&&n(j.n,1,240)&&list(j.input,e.cap,lot)&&j.input.every(l=>l.k===recipes[j.k].raw)&&
+        qty(j.input)===j.n&&j.fee===j.n*recipes[j.k].fee&&n(j.due,now+1,now+recipes[j.k].days)))return false;
+      if(!triple(e.orders,(o,i)=>o.i===i&&o.id===g.t*3+i+1&&o.n===[8,6,6][i]&&o.k===['rice','tea','silk'][i]&&
+        o.due===g.t*90+[75,30,85][i]&&o.delay===[7,3,90][i]&&o.risk===[0,5,30][i]&&o.fee===[1,2,4][i]&&
+        n(o.price,1,60)&&n(o.bonus,0,2)&&n(o.payer,0,1)&&n(o.sent,0,o.n)&&list(o.hold,o.n,l=>lot(l)&&l.k===o.k)&&
+        qty(o.hold)+o.sent<=o.n&&['待签','已签','解约','交齐','违约','过期','抵债解约','交印解约'].includes(o.state)&&
+        (o.state==='已签'?o.deposit===o.n-o.sent&&o.deposit>0&&o.due>now&&byId(g,o.agent)?.death===null:o.deposit===0&&!o.hold.length)&&
+        (o.state!=='交齐'||o.sent===o.n)&&(['待签','过期'].includes(o.state)?o.agent===0&&o.sent===0:integer(o.agent)&&byId(g,o.agent))))return false;
+      if(!list(e.bills,40,b=>ref(b.ref)&&b.ref.startsWith('单')&&n(b.n,1,8)&&good(b.k)&&n(b.due,now+1,now+90)&&
+        n(b.fee,0,48)&&n(b.cost,0,2000)&&n(b.expected,1,500)&&n(b.risk,0,30)&&byId(g,b.agent))||space(g)<0||
+        !list(e.overflow,2,l=>['rice','leaf'].includes(l.k)&&n(l.n,1,160)))return false;
+      const live=new Set(g.sea.voyages.map(v=>v.id));
+      if(live.size!==g.sea.voyages.length)return false;
+      if(!g.sea.voyages.every(v=>{
+        if(v.boxes==null)return v.manifest==null&&!v.storm;
+        const days=Sea.ROUTES.find(r=>r.id===v.route).turns*90;
+        return positive(v.id)&&v.boxes===Math.round(Sea.SHIPS.find(sh=>sh.id===v.shipType).cargo*10)&&
+          list(v.manifest,v.boxes,l=>batch(l)&&l.k===v.cargo)&&qty(v.manifest)===v.boxes&&cost(v.manifest)===v.cost&&
+          v.insurance===(v.convoy?8:0)&&typeof v.checked==='boolean'&&typeof v.storm==='boolean'&&
+          v.freight===Math.ceil(v.boxes*[1.5,2,3,4][Sea.ROUTES.findIndex(r=>r.id===v.route)])&&
+          v.repair===(v.action==='修缮'?repair(v):v.action==='求援'?rescue(v):0)&&v.loss===(v.action==='弃货'?toLose(v):0)&&n(v.loss,0,v.boxes)&&v.damage===cost(take(v.manifest,v.cargo,v.loss,false))&&
+          v.dueDay===v.startDay+days+(v.action==='修缮'?30:0)&&v.check===v.startDay+days/2&&
+          (v.checked?v.check<=now:v.check>now)&&(!v.storm||v.checked&&v.check===now&&!v.action)&&
+          (v.action===''||['修缮','求援','弃货'].includes(v.action)&&v.checked)&&n(v.expected,1,5000);
+      }))return false;
+      const pos=p=>[p.public,p.room,p.stock,p.away].every(integer);
+      const book=b=>pos(b.start)&&integer(b.profit)&&Object.values(b.totals).every(integer)&&
+        list(b.rows,96,r=>str(r.kind)&&str(r.label)&&ref(r.ref)&&[r.room,r.cash,r.profit].every(integer)&&n(r.day,0,now));
+      if(!book(e.book)||e.book.t!==g.t||e.last&&(!book(e.last)||e.last.t!==g.t-1||!pos(e.last.end))||
+        !list(e.receipts,80,r=>ref(r.ref)&&str(r.text)))return false;
+      if(g.event?.commerce&&!validEvent(g,g.event))return false;
+      return !pending(g)||!!g.end||!!(g.event?.commerce||g.inbox?.queue.includes('economy')||g.event);
+    }catch{return false;}
+  }
+  return {goods,keys,places,recipes,names,init,valid,validEvent,when,hands,learn,mentor,qty,cost,space,stock,travelling,net,
+    count,held,working,transit,quote,post,report,accrue,summary,plan,sync,rent,harvest,capacity,expand,craft,donate,pledge,
+    buy,sell,terms,order,accept,reserve,cancel,send,load,boarded,dock,nextStop,settle,rollover,liquidate,pending,pull,answer,resume};
+})(typeof module!=='undefined'?require('./engine.js'):Ming);
+if(typeof module!=='undefined')module.exports=globalThis.Economy;
+
+/* 百业兴隆 · 仓单、市集、契书与季账。挑选中的数量和页签不写入存档。 */
+globalThis.Market=((M,E)=>{
+  'use strict';
+  const {goods,keys,places,when,qty}=E,{sign,stamp}=M;
+  const state=new WeakMap(),fmt=n=>n.toLocaleString('zh-CN',{maximumFractionDigits:2});
+  const money=n=>fmt(n/90),signed=n=>(n>0?'+':'')+fmt(n);
+  const row=(key,v)=>`<div class="em-line"><span>${key}</span><strong>${v}</strong></div>`;
+  const title=(a,b='')=>`<div class="em-heading"><h3>${a}</h3><small>${b}</small></div>`;
+  const group=items=>`<div class="em-pairs">${items.join('')}</div>`;
+  const card=(a,b,html)=>`<section class="em-card">${title(a,b)}${html}</section>`;
+  const tag=t=>`<span class="em-seal">${t}</span>`;
+  const showReason=s=>s?`<small class="em-why">${s}</small>`:'';
+  const select=(name,n,max,label='箱')=>`<select data-store="${name}" aria-label="选择数量">${Array.from({length:max},(_,j)=>`<option value="${j+1}" ${n===j+1?'selected':''}>${j+1} ${label}</option>`).join('')}</select>`;
+  const action=(btn,cmd,t,why='',cls='solid')=>btn('biz:'+cmd,t,cls,why?'disabled aria-label="'+t+'，'+why+'"':'')+showReason(why);
+  function view(g){
+    if(!state.has(g))state.set(g,{r:0,k:'tea',n:6,tea:5,silk:5,last:0});
+    return state.get(g);
+  }
+  function attach(g,render){
+    document.querySelectorAll('[data-store]').forEach(el=>el.addEventListener('change',()=>{
+      const name=el.dataset.store,n=Number(el.value);
+      if(name.startsWith('plan'))E.plan(g,+name.slice(-1),n-1);
+      else view(g)[name]=n;
+      render();
+    }));
+  }
+  function land(g,i){
+    const e=g.economy,b=M.businesses[i],n=g.property[i],next=e.plan[i],own=e.active[i];
+    if(!n)return '';
+    const expected=i===2?'基础织造 '+own*8+' 箱／季':(i?'毛茶':'稻谷')+'预计 '+own*E.harvest(g.t,i)+' 箱入仓';
+    return `<div class="em-land"><label>下季自营<select data-store="plan${i}" aria-label="${b.name}下季自营数量">
+      ${Array.from({length:n+1},(_,j)=>`<option value="${j+1}" ${next===j?'selected':''}>${j?j+' '+b.unit:'全部收租'}</option>`).join('')}</select></label>
+      <small>本季收租 ${n-own} · 自营 ${own}${own?'，'+expected:''}。${next!==own?'下季起收租 '+(n-next)+'，自营 '+next+'。':''}${i===2?'到仓库用生丝织造。':'整季自营后收成。'}</small></div>`;
+  }
+  function hero(g,page){
+    const e=g.economy,items={store:['仓廪','货分批入库，旧货先出','存'],market:['三地行市','每季开市，季内同价','市'],orders:['商号契书','见货交割，照期兑银','契'],book:['四季总账','这一季的钱去了哪里','账']};
+    const [h,t,z]=items[page];
+    return `<div class="em-head"><div><small>${M.date(g).slice(0,2).join('')} · 第 ${g.day+1} 日</small><h2>${h}</h2><span>${t}</span></div><b>${z}</b></div>
+    <div class="em-stats"><span>公账余银<b>${fmt(M.cash(g))}</b></span><span>仓位使用<b>${e.cap-E.space(g)} / ${e.cap}</b></span><span>在途货本<b>${fmt(E.travelling(g))}</b></span></div>`;
+  }
+  function storage(g,btn){
+    const e=g.economy,v=view(g),h=E.hands(g);
+    const lots=keys.map(k=>{
+      const a=[E.count(g,k),E.held(g,k),E.working(g,k),E.transit(g,k),e.lost[k]];
+      return `<div class="em-stock${a.some(Boolean)?' has':''}"><b>${goods[k]}</b>${a.map(n=>'<span>'+(n||'·')+'</span>').join('')}</div>`;
+    }).join('');
+    const history=e.lots.concat(e.orders.flatMap(o=>o.hold.map(l=>({...l,src:'单'+o.id+'预留 · '+l.src})))).sort((a,b)=>a.id-b.id);
+    const jobs=e.jobs.map(j=>row(goods[j.k]+' × '+j.n,when(g,j.due)+' 完工')).join('');
+    const table=card('货栈清册','单位为箱 · 损耗为历季累计',`<div class="em-stock head"><b>货物</b><span>可用</span><span>预留</span><span>加工</span><span>在途</span><span>损耗</span></div>${lots}
+      <details><summary>验看批次 · 仓内货本 ${E.stock(g)} 两</summary>
+      ${history.map(l=>`<p>仓${l.id} · ${goods[l.k]} × ${l.n} · 每箱 ${l.unit} 两<small>${l.src} · ${when(g,l.day)}</small></p>`).join('')||'暂无货物，先去采买或安排自营。'}</details>
+      ${jobs}<div class="em-actions">${btn('shopSub:market','去采买','solid')}${action(btn,'expand','扩 40 格 · 50 两',e.cap>=1220?'仓容已满级':g.money<50?'公账不足 50 两':'','light')}</div>`);
+    const crafts=Object.entries(E.recipes).map(([k,f])=>{
+      const n=v[k],limit=E.capacity(g,k),raw=E.count(g,f.raw),pay=n*f.fee;
+      const reason=!e.active[f.shop]?'须先在田庄商铺安排'+M.businesses[f.shop].name+'自营，下季生效':limit<n?'本季加工额度仅余 '+limit+' 箱':raw<n?'还缺 '+(n-raw)+' 箱'+goods[f.raw]:g.money<pay?'公账不足':'';
+      return card(k==='tea'?'焙茶坊':'湖丝织房',f.days+' 天完工',
+        `<div class="em-flow"><span>${goods[f.raw]}<b>${raw} 箱</b></span><i>→</i><span>工钱<b>${f.fee} 两／箱</b></span><i>→</i><span>${goods[k]}<b>${E.count(g,k)} 箱</b></span></div>
+         <p>本季还可做 ${limit} 箱 · ${when(g,stamp(g)+f.days)} 入库</p>
+         ${k==='silk'?'<small>每铺基础 8 箱，掌柜加 '+h.bonus+'，苏广港口或姑苏商路加 '+Number(h.road)+'。</small>':''}
+         <div class="em-actions">${select(k,n,Math.max(10,Math.min(40,limit)))}${action(btn,'craft:'+k,'开工 · '+pay+' 两',reason)}</div>
+         ${raw<n?btn('biz:source:'+f.raw,'采购'+goods[f.raw]+' ›','plainLink'):''}`);
+    });
+    const short=E.count(g,'rice')<5?'可用稻谷不足 5 箱':'';
+    return table+group(crafts)+card('义仓与军需','每项每季一次',`<p>赈济用稻谷 5 箱，家声 +4，登基后民心 +1。供军用 5 箱，军粮 +8，亦惠及在外官军。分房签闽地粮约也可用 5 箱抵备粮款。</p>
+      <div class="em-actions">${action(btn,'give','开仓赈济',e.charity===g.t?'本季已赈济':short)}
+      ${action(btn,'supply','军前供粮',!g.court?'称帝后可供军':e.supply===g.t?'本季已供军':g.council.army.grain===100&&(g.council.army.active?.grain??100)===100?'军粮已满':short,'light')}</div>`);
+  }
+  function bazaar(g,btn){
+    const {r,k,n}=view(g),m=g.economy.market[r],q=E.quote(g,k,r),stock=E.count(g,k);
+    const a=n*q.buy,b=n*q.sell,whyBuy=n>q.left?'本地货源还剩 '+q.left+' 箱':n>E.space(g)?'仓位不足，先卖货或扩仓':g.money<a?'尚缺 '+(a-g.money)+' 两':'';
+    const whySell=n>stock?'可售仅 '+stock+' 箱':'';
+    const pricing=`<div class="em-nav">${places.map((p,i)=>btn('biz:place:'+i,p,i===r?'active':'')).join('')}</div>
+      <p>当地关系对进价影响 ${sign(-m.friend)}% · ${m.war?'边关用兵，军需看涨':'商路通行'} · ${m.famine?'灾年粮贵':'年景平稳'}</p>
+      <div class="em-choices">${keys.map(id=>{
+        const p=E.quote(g,id,r);
+        return btn('biz:goods:'+id,`<b>${goods[id]}</b><span>买 ${p.buy} · 卖 ${p.sell}</span>`,k===id?'active':'');
+      }).join('')}</div>`;
+    return card('择地看价','每箱银两 · 买入／卖出',pricing)+
+      card(places[r]+' · '+goods[k],q.discount?'掌控江西，进价减 '+q.discount+' 两':'季内余货 '+q.left+' 箱',`<div class="em-heading"><span>可售 ${stock} · 预留 ${E.held(g,k)}</span>${select('n',n,40)}</div>
+      <div class="em-split"><div>${action(btn,'buy','买入 · '+a+' 两',whyBuy)}</div><div>${action(btn,'sell','卖出 · '+b+' 两',whySell,'light')}</div></div>
+      <small>每地每货季供 40 箱。现货当日交割，预留货不能售出。海船可另向码头补货。</small>`)+
+      card('三地比价 · '+goods[k],'当季锁价',places.map((s,j)=>{const p=E.quote(g,k,j);return row(s,'买入 '+p.buy+'　卖出 '+p.sell);}).join(''));
+  }
+  function contracts(g,btn){
+    const e=g.economy,h=E.hands(g);
+    const deliveries=e.bills.map(b=>row(b.ref+' · '+goods[b.k]+' × '+b.n,when(g,b.due)+' 应收 '+b.expected+' 两'+(b.risk?' · 折半风险 '+b.risk+'%':''))).join('');
+    const orders=e.orders.map(o=>{
+      const t=E.terms(g,o),ready=qty(o.hold),open=o.state==='待签',live=o.state==='已签',id=o.id;
+      const n=Math.min(ready,view(g)['ship'+id]||ready);
+      const buttons=open?action(btn,'accept:'+id,'押 '+o.n+' 两 · 签约预留',g.money<o.n?'押银不足':'','redBtn'):
+        live?`<div class="em-actions">${n?select('ship'+id,n,ready):''}${action(btn,'send:'+id,'交货 · 运费 '+n*t.fee+' 两',!n?'尚未备货':n*t.fee>g.money?'运费不足':'')}</div>
+        <div class="em-actions">${ready<t.n?action(btn,'reserve:'+id,'追加预留',!E.count(g,o.k)?'可用库存为零':'','light'):''}${btn('biz:cancel:'+id,'解约 · 扣押银 '+o.deposit+' 两','plainLink')}</div>`:
+        o.agent?btn('biz:receipt:单'+id,'验看单据 ›','plainLink'):'';
+      const heading=`<div class="em-heading"><h3>${tag(['稳','急','洋'][o.i])}${E.names[o.i]}</h3><small>单${o.id} · ${o.state}</small></div>`;
+      const detail=!open&&!live?`<p>${goods[o.k]} · 已交 ${o.sent} / ${o.n} 箱</p>`:
+        `<p>${t.agent.name}经手 · ${when(g,o.due)} 前交货</p>
+        <div class="em-meter"><i style="width:${100*o.sent/o.n}%"></i><i style="width:${100*(live?ready:o.n-t.missing)/o.n}%"></i></div>
+        ${row(goods[o.k]+' · 共 '+o.n+' 箱',live?'已交 '+o.sent+' · 预留 '+ready:'已备 '+(o.n-t.missing)+' · 缺 '+t.missing)}
+        ${row('单价 '+t.price+' 两','运费 '+t.fee+' 两／箱')}
+        ${row('剩余预计净利',signed(t.net)+' 两')}
+        <small>按现有货本、江南补价及风险估算。${o.delay} 天回款，${t.risk?t.risk+'% 概率折半':'保价全收'}${t.escort?'，含镖局护送':''}。${t.bonus?'掌柜加价每箱 '+t.bonus+' 两。':''}交一箱退押一两，逾期或解约扣未交押银。</small>
+        ${t.missing?btn('biz:source:'+o.k+':'+t.missing,'补购 '+t.missing+' 箱 · 江南 '+E.quote(g,o.k).buy*t.missing+' 两 ›','plainLink'):''}`;
+      return `<section class="em-card">${heading}${detail}${buttons}</section>`;
+    }).join('');
+    return (deliveries?card('在途交单','到期自动收银',deliveries):'')+
+      `<div class="em-orders">${orders}</div>`+card('三房协力','管事交印或故去，解封余货并退押',
+      `<p>${h.manager?'掌柜 '+h.manager.name+' 在任，接单加价。':'未设掌柜时由家主签约。'}镖局主将在府时，风险订单每箱多付一两，风险降至约三分之一。书院收徒可习簿记，学成后任掌柜可再加价一两。</p>
+      <small>习得簿记 · ${e.learned.map(id=>M.byId(g,id).name).join('、')||'暂无'}</small>${btn('house:open:0','查看分房与管事 ›','plainLink')}`);
+  }
+  function ledger(g,btn){
+    const e=g.economy,prev=e.last&&view(g).last,b=E.report(g,prev?e.last:e.book);
+    const loan=g.diplomacy.loan;
+    const tabs=`<div class="em-nav two">${btn('biz:period:0','本季',!prev?'active':'')}${btn('biz:period:1',e.last?'上一季':'暂无上季',prev?'active':'',e.last?'':'disabled')}</div>`;
+    const details=b.rows.map(x=>`<div class="em-entry"><div>${x.ref?btn('biz:receipt:'+x.ref,x.ref+' ›','plainLink'):''}<b>${x.kind}</b> · ${x.label}<small>${when(g,x.day)}${x.room?' · 房银 '+sign(x.room):''}${x.profit?' · 已实现 '+sign(x.profit):''}</small></div><strong>${signed(x.cash)}</strong></div>`).join('');
+    return tabs+card(M.date(g,b.t).slice(0,2).join('')+' · 总览','单位为两',
+      row('公账期初 → 期末',money(b.start.public)+' → '+money(b.end.public))+row('公账现金变化',money(b.change))+
+      row('三房银变化',signed(b.room))+row('合并现金变化',money(b.combined))+
+      row('仓内货本',b.start.stock+' → '+b.end.stock)+row('在途货本',b.start.away+' → '+b.end.away)+
+      row('已实现商利',signed(b.profit))+
+      '<small>现金按公账与三房合计，互拨抵消。仓内含预留和加工，按实际银本计。商利在交割时扣货本、运保和修缮，另计弃约、支粮与利息。造船及置业单列。</small>')+
+      group([card('公账分项','含按日折算',Object.entries(b.totals).map(([k,n])=>row(k,money(n))).join('')+row('其他往来与事件',money(b.rest))),
+      card('票号借据','当前',loan?row('未还本金','60 两')+row('应付利息',loan.amount-60+' 两')+row(loan.late?'逾期再扣':'到期自动扣款',when(g,loan.due)):'<p>暂无借款</p>')])+
+      card('逐笔往来','最近 96 笔 · 点击单号或航号查账',details||'<p>本季未另记收付。日常租金、俸禄和开销见公账分项。</p>');
+  }
+  function panel(g,page,btn){
+    return '<div class="em-wrap">'+hero(g,page)+({store:storage,market:bazaar,orders:contracts,book:ledger})[page](g,btn)+'</div>';
+  }
+  function click(g,parts,ctx){
+    const [,cmd,arg,x]=parts,{btn,dialog,persist,closeDialog,confirmDialog,toast,change}=ctx;
+    const v=view(g),id=Number(arg),e=g.economy;
+    if(cmd==='receipt'){
+      const text=e.receipts.find(x=>x.ref===arg)?.text;
+      dialog('验看凭据 · '+arg,text?text.split('｜').map(s=>'<p>'+s+'</p>').join(''):'<p>旧凭据已封存，请查阅当季收付。</p>','receipt');return;
+    }
+    if(cmd==='source'){v.k=arg;v.r=0;v.n=+x||5;change('market');return;}
+    if(cmd==='cancel')return confirmDialog('解约退货','未交押银不退。余货解除预留，已寄出的批次仍会到期回款。','biz:break:'+arg,'确认解约','close');
+    if(cmd==='break')closeDialog();
+    if(['period','place','goods'].includes(cmd)){
+      if(cmd==='place')v.r=id;else if(cmd==='period')v.last=id;else v.k=arg;
+      ctx.render();return;
+    }
+    const op={
+      expand:()=>E.expand(g),give:()=>E.donate(g),supply:()=>E.donate(g,true),buy:()=>E.buy(g,v.k,v.n,v.r),
+      sell:()=>E.sell(g,v.k,v.n,v.r),craft:()=>E.craft(g,arg,v[arg]),accept:()=>E.accept(g,id),reserve:()=>E.reserve(g,id),
+      break:()=>E.cancel(g,id),send:()=>{
+        const o=E.order(g,id);return !!o&&E.send(g,id,Math.min(qty(o.hold),v['ship'+id]||o.n));
+      }
+    };
+    const now=Date.now(),fingerprint=parts.join(':');
+    if(v.sent===fingerprint&&now-v.at<370)return;
+    if(!op[cmd]?.())return toast('货物或银两不足，单据未改动。');
+    v.sent=fingerprint;v.at=now;
+    persist();
+    toast(({buy:goods[v.k]+' '+v.n+' 箱入仓',sell:'已收银 '+E.quote(g,v.k,v.r).sell*v.n+' 两',
+      send:'交货成功，回款日见在途交单',reserve:'已按批次追加预留',accept:'已签约，现货优先预留',craft:'作坊已接单，完工后自动入库',
+      expand:'仓位增至 '+e.cap,break:'已解约，余货可用',give:'开仓赈济，家声 +4',supply:'粮草已送达'})[cmd]);
+  }
+  function manifest(g,v,est,ship,btn){
+    const l=est.load,route=Sea.ROUTES.find(r=>r.id===v.route),due=stamp(g)+route.turns*90;
+    const gain=est.profit+(g.diplomacy.cover?16:0),risk=100-Math.min(99,est.safeOdds+(g.diplomacy.cover?6:0));
+    const net=gain-est.cost-est.freight-(g.diplomacy.cover?8:0);
+    return `<div class="em-wrap"><div class="em-nav two">${btn('sea:source:stock','库存优先',!v.direct?'active':'')}${btn('sea:source:buy','全部采购',v.direct?'active':'')}</div>
+      ${card(goods[v.cargo]+' · '+est.boxes+' 箱','预计 '+when(g,due)+' 返港',
+        `<p>${route.desc}</p>${row('出库 '+l.used+' 箱 · 补购 '+l.extra+' 箱','补货 '+l.paid+' 两')}
+        ${row('货本 '+est.cost+' 两','运费 '+est.freight+' 两')}
+        ${row('预计回款 '+gain,'顺利净利 '+sign(net))}
+        <small>补价每箱 ${l.price} 两。${['琉球锁价，顺利返航全额收款','长崎偏好湖丝，售价浮动 ±14%','吕宋偏好青花瓷，售价浮动 ±48%','满剌加售价浮动 ±66%'][Sea.ROUTES.indexOf(route)]}。途中遇险率 ${risk}%，可弃货、修缮或求援。${est.riskAdd?'朝廷风险 +'+est.riskAdd+'。':''}${est.ctrlPort?'母港收益 +20%。':''}${g.diplomacy.cover?'含联船保费 8 两与分险。':''}</small>
+        ${btn('sea:go:'+ship.id,'确认出航 · 今日付 '+est.pay+' 两','redBtn block',g.money<est.pay?'disabled':'')}${showReason(g.money<est.pay?'还差 '+(est.pay-g.money)+' 两':'')}`)}
+      </div>`;
+  }
+  return {land,panel,attach,click,manifest};
+})(Ming,Economy);
 
 /* 族谱的房、婚配、连线全部从人物关系推导。视图状态不写入游戏存档。 */
 const Pedigree=(()=>{
@@ -8543,7 +9321,7 @@ function get(slot){
   let data;
   try {
     data=localStorage.getItem(prefix+slot);if(data==null)return null;
-    const obj=JSON.parse(data),old=obj?.calendar!==2||!obj?.diplomacy||!obj?.council;
+    const obj=JSON.parse(data),old=obj?.calendar!==2||!obj?.diplomacy||!obj?.council||!obj?.economy;
     if(valid(obj)){
       if(slot==='auto'&&old){
         try{if(!localStorage.getItem(prefix+'previous'))localStorage.setItem(prefix+'previous',data);}catch{}
@@ -8807,10 +9585,11 @@ function render(reset=false){
  pedigree.attach();
  attachWorld();
  if(tab==='office')Palace.attach(game,render);
+ if(tab==='shop')Market.attach(game,()=>persist());
  if(reset)window.scrollTo({top:0,behavior:'instant'});
  if(game.end)endDialog();else if(game.event)eventDialog();
 }
-function initExtensions(g){Legacy.init(g);Seasons.init(g);World.init(g);Sea.init(g);World.syncKin(g);Houses.init(g);Diplomacy.init(g);Council.init(g);}
+function initExtensions(g){Legacy.init(g);Seasons.init(g);World.init(g);Sea.init(g);World.syncKin(g);Houses.init(g);Diplomacy.init(g);Council.init(g);Economy.init(g);}
 function persist(reset=false){initExtensions(game);save();render(reset);}
 function changeTab(next,reset=true){
  if(autoplay)stopAuto(false);
@@ -8883,19 +9662,20 @@ function treasury(){
 }
 function shop(){
  const g=game,b=M.balance(g),voyN=Sea.init(g).voyages.length;
- const subNav=`<div class="clan-hub-tabs" role="tablist" aria-label="产业栏目">
-  ${btn('shopSub:land',icon('shop',18)+'田庄商铺',shopSub==='land'?'on':'')}
-  ${btn('shopSub:sea',icon('world',18)+'远洋海贸'+(voyN?'<b>'+voyN+' 航行中</b>':''),shopSub==='sea'?'on':'')}
+ const subNav=`<div class="clan-hub-tabs em-tabs" role="tablist" aria-label="产业栏目">
+  ${btn('shopSub:land','田庄商铺',shopSub==='land'?'on':'')}
+  ${[['store','仓库'],['market','行市'],['orders','接单'],['sea','远洋海贸'+(voyN?' · '+voyN:'')],['book','账本']].map(([k,n])=>btn('shopSub:'+k,n,shopSub===k?'on':'')).join('')}
  </div>`;
  if(shopSub==='sea')return subNav+Sea.panel(g,{btn,icon});
+ if(shopSub!=='land')return subNav+Market.panel(g,shopSub,btn);
  const cols=[['产业进账',b.land],['官职俸禄',b.salary],['族人营生',b.work],...(b.territory?[['地盘贡银',b.territory]]:[]),...(g.court?[['内帑净入',b.grant-b.palace]]:[]),['家用开支',-b.living],...(b.army?[['私兵军饷',-b.army]]:[]),['每季净收支',b.net]];
  return `${subNav}${treasury()}${btn('house:open:0','分房经营 · '+game.housebook.rooms.filter(Boolean).length+'/3 房　查看季末分红与独立房银 ›','house-link')}<h3 class="divider">家银 ${fmt(M.cash(g))} 两 · 每季收支</h3><div class="account${g.court?' royalAccount':''}">${cols.map(([label,v])=>`<div>${label}<strong class="${v<0?'minus':''}">${compactSign(v)} 两</strong></div>`).join('')}</div>
  <div class="cards">${M.businesses.map((b,i)=>{
   const n=g.property[i],buy=M.price(g,i),sell=M.price(g,i,true);
-  return `<article class="biz"><div class="row">${art([3,5,2][i])}<div><h3>${b.name}　${n} ${b.unit}</h3><strong>每${b.unit}本季收入 ${M.yieldOf(g,i)} 两</strong></div></div>
-  <p>${b.desc}</p>${i===1?btn('env:detail:r1','一纸茶约 · '+Embassy.tea(g)+' ›','house-link'):''}<div class="row buttons">${btn('sell:'+i,n?'卖出 '+sell+' 两':'暂无可售','light',!n?'disabled':'')}${btn('buy:'+i,n>=20?'已达上限':'买入 '+buy+' 两','solid',g.money<buy||n>=20?'disabled':'')}</div></article>`;
+  return `<article class="biz"><div class="row">${art([3,5,2][i])}<div><h3>${b.name}　${n} ${b.unit}</h3><strong>每${b.unit}本季租收 ${M.yieldOf(g,i)} 两</strong></div></div>
+  <p>${b.desc}</p>${Market.land(g,i)}${i===1?btn('env:detail:r1','一纸茶约 · '+Embassy.tea(g)+' ›','house-link'):''}<div class="row buttons">${btn('sell:'+i,n?'卖出 '+sell+' 两':'暂无可售','light',!n?'disabled':'')}${btn('buy:'+i,n>=20?'已达上限':'买入 '+buy+' 两','solid',g.money<buy||n>=20?'disabled':'')}</div></article>`;
  }).join('')}</div>
- <div class="hint">${icon('coin')}<span>置业不耗回合，每类最多 20 份。上方收支尚未计入主动安排与奇遇。每季宅费 ${M.rule(game).base} 两，成人另需 ${M.rule(game).adult} 两，孩子 ${M.rule(game).child} 两。${b.independent?'各分房另行负担 '+b.independent+' 两，其日常营生与家用独立核算。':''}按日折算，推进时若欠银，将自动变卖产业抵债，仍有欠款则破产。</span></div>`;
+ <div class="hint">${icon('coin')}<span>置业不耗回合，每类最多 20 份。上方收支尚未计入主动安排与奇遇。每季宅费 ${M.rule(game).base} 两，成人另需 ${M.rule(game).adult} 两，孩子 ${M.rule(game).child} 两。${b.independent?'各分房另行负担 '+b.independent+' 两，其日常营生与家用独立核算。':''}按日折算，推进时若欠银，先清仓抵债，再变卖产业，仍有欠款则破产。</span></div>`;
 }
 function office(p){
  const g=game,r=g.route,lv=p.rank[r],step=M.nextRank(g,p,r);
@@ -9009,7 +9789,7 @@ function preview(){
  dialog(M.units[game.unit]+'收支',`<div class="estimate"><div class="row">${art(M.keys.indexOf(chosen))}<div class="flex"><h3>${p.name} · ${a.label}</h3><p>${info}</p></div></div>
  ${rows.map(([key,val])=>'<div class="line"><span>'+key+'</span><b class="'+(val<0?'minus':'')+'">'+M.sign(val)+' 两</b></div>').join('')}
  <div class="line total"><span>预计结余</span><strong>${fmt(M.cash(game))} 两　${M.sign(b.total)}　合 ${fmt(M.round(M.cash(game)+b.total))} 两</strong></div>
- <p class="muted">按 ${game.unit} 天和现有家人、产业估算，含换季差异。婚育、升迁、额外事件可能改变实收。零头会累计。${M.support(game,p)}</p>
+ <p class="muted">按 ${game.unit} 天和现有家人、产业估算，含换季差异。未计入订单与船队回款、分红、借据和额外事件。零头会累计。${M.support(game,p)}</p>
  ${btn('close','返回安排','solid block')}</div>`,'preview');
 }
 function editPerson(p){
@@ -9077,9 +9857,9 @@ function eventDialog(){
  const career=e.kind==='仕途',kin=e.kind==='宗族',epic=e.kind==='大事',crisis=e.opts.some(c=>c.world)&&!epic,p=M.byId(game,e.id);
  const artIndex=e.envoy?2:career?(e.route===1?1:0):crisis?1:epic?(e.histId?0:2):e.opts[0].state?0:/茶庄|丝|贩|古玩/.test(e.title)?2:-1;
  const pic=artIndex>=0?scene(artIndex,true):kin?portrait(M.byId(game,e.opts[0].child)||p):scene((game.t+3)%4);
- const heading=e.dispatch?(e.dispatch==='adult'?'家业传承':e.dispatch==='supply'?'辽东军报':'御前急报'):e.envoy?(e.title.startsWith('一纸茶约')?'一纸茶约':'世家来信'):e.opts[0].petition!=null?'家中来信':e.opts[0].houseVote!=null?'分房经营 · 家书':career?'仕途抉择':crisis?'朝廷风波':e.histId?'大明史册大事':epic?'江湖奇缘 · 特殊事件':kin?'家中喜讯':e.opts[0].state?'御前议事':'途中奇遇';
+ const heading=e.commerce?'百业兴隆':e.dispatch?(e.dispatch==='adult'?'家业传承':e.dispatch==='supply'?'辽东军报':'御前急报'):e.envoy?(e.title.startsWith('一纸茶约')?'一纸茶约':'世家来信'):e.opts[0].petition!=null?'家中来信':e.opts[0].houseVote!=null?'分房经营 · 家书':career?'仕途抉择':crisis?'朝廷风波':e.histId?'大明史册大事':epic?'江湖奇缘 · 特殊事件':kin?'家中喜讯':e.opts[0].state?'御前议事':'途中奇遇';
  const eraBadge=e.era?`<span class="era-badge ${e.histId?'':'spec'}">${e.era}</span>`:'';
- dialog(heading,`<div class="eventHead ${e.envoy||e.dispatch?'env-message':kin?'birthScene':''}">${e.envoy||e.dispatch?'':pic}<div>${eraBadge}<small>${when(game)} · ${p.name}</small><h2>${e.envoy?e.title.replace(/^一纸茶约 · /,''):e.title}</h2></div></div><p>${e.story}</p>${game.resume?'<p class="muted">选择后将继续「'+game.resume.label+'」，余 '+game.resume.left+' 天。</p>':''}
+ dialog(heading,`<div class="eventHead ${e.envoy||e.dispatch||e.commerce?'env-message':kin?'birthScene':''}">${e.envoy||e.dispatch||e.commerce?'':pic}<div>${eraBadge}<small>${when(game)} · ${p.name}</small><h2>${e.envoy?e.title.replace(/^一纸茶约 · /,''):e.title}</h2></div></div><p>${e.story}</p>${game.resume?'<p class="muted">选择后将继续「'+game.resume.label+'」，余 '+game.resume.left+' 天。</p>':''}
  <div class="choices">${e.opts.map((c,i)=>{
  if(e.specId?.startsWith('mystery_'))return btn('event:'+i,'<strong>'+c.label+'</strong>','choice');
   const info=[planDetail({inc:c.attr,cost:-c.money,rep:c.fame}),c.child?M.byId(game,c.child).name+M.attrs[c.course]+' +6':'',M.eventExtra(game,c)].filter(Boolean).join('，');
@@ -9123,7 +9903,8 @@ function tick(){
  }catch(e){stopAuto();console.error(e);toast('托管已中止，当前进度已保留。');}
 }
 function help(){
- dialog('玩法说明 · v2.3',`<div class="help">
+ dialog('玩法说明 · v2.4',`<div class="help">
+ <h3>百业兴隆</h3><p>产业 → 田庄商铺可按数量安排下季自营，余下照常收租。自营水田和茶庄满一季后收获，绸缎铺用生丝加工。仓库能查看批次、焙茶、织造、赈济与供军。在行市购销，去接单预留、交货，或从远洋海贸装船。账本可核对收付和船单。</p>
  <h3>心愿与谈心</h3><p>点击人物头像可查看性情、心愿、记忆和信任。日程上的「愿」标出当下心愿。累计安排 30 天，季末兑现。长期违愿可能收到家书。点击「围炉谈心」可缓和关系。</p>
  <h3>分房经营</h3><p>在「族谱 → 分房经营」选一名成年族人授印。每房拨银 40 两，满一季结账。先开商号可求稳，镖局能为海船派将，书院能栽培晚辈。三房独立记账，分红在季末另结，不计入日常预估。遇到周转困难可调回房银。</p>
  <h3>一门三房</h3><p>经营一季后，任一房都能签下闽地粮约。两季后由家主裁决，交接家业后再推进一天或以上，继任者会收到家书。三房齐开且回信入谱即可达成可选目标，不影响拜相或称帝通关。</p>
@@ -9143,7 +9924,7 @@ function help(){
  <p>自主婚育默认开启。家主与当前安排的角色由你决定。其他成年族人可以从族外择偶，自筹婚资，另立门户。你能在族谱中为全族暂停，或在人物详情中单独接管。已在孕期的孩子仍会出生。</p>
  <h3>家训与人脉</h3><p>在族谱中立家训、领传家宝。家训每年春天惠及家主与晚辈，传家宝能让新生儿与养子女受益。仕途第二、第四阶可结交世代往来的人脉。托管会代选剧情，家训和传家宝留给你决定。</p>
  <h3>人物与收支</h3><p>轻点立绘可查看人物、改名或更换衣饰。选中一项活动，人物栏会预览数值变化。点「预计净收支」可查看所选期间的家用和俸禄。数值最多显示两位小数，余数保留。</p>
- <h3>通关与破产</h3><p>任一族人升至内阁首辅（宰相结局）或受禅称帝即可通关。通关后可继续无尽模式。推进时负债会自动卖产，仍欠银即破产。</p>
+ <h3>通关与破产</h3><p>任一族人升至内阁首辅（宰相结局）或受禅称帝即可通关。通关后可继续无尽模式。推进时负债先卖库存，必要时解约和卖产，仍欠银即破产。</p>
  <h3>皇位与国库</h3><p>称帝后可在「仕途」册立皇储、禅让与颁诏。退位后尊为太上皇，驾崩后按顺位继承。皇室内帑计入家银，可在「产业」查看国库明细。赈济提升民心，修渠增加税收。</p>
  <h3>传承家业</h3><p>十八岁后可说亲。配偶离世后，守丧一年可再婚。婚后选择「绵延子嗣」，成功后三季迎来新生儿。女方超过四十五岁可收养，夫妻每人最多三个在世子女。亲生子女有机会继承双亲的相貌、属性和特质，养子女有独立的相貌与天赋。产后需休养 180 天。可在族谱中切换族人、设定志向，或将家业传给成年晚辈。若家主辞世，由族人或旁支承继。</p>
  <h3>人物属性</h3>${attrDesc.map((s,i)=>`<p><b>${M.attrs[i]}</b>　${s}</p>`).join('')}
@@ -9168,7 +9949,7 @@ function valid(g){
   if(g.end&&(!['win','loss'].includes(g.end.type)||!int(g.end.t)||g.end.t<0||!dayOK(g.end.day)))return false;
   if(!Sea.valid(g)||!M.validExtras(g)||g.people.some(p=>p.outfit!=null&&(!int(p.outfit)||p.outfit<0||p.outfit>8)))return false;
   M.migrate(g);
-  return M.validCalendar(g)&&Houses.valid(g)&&Diplomacy.valid(g)&&Council.valid(g);
+  return M.validCalendar(g)&&Houses.valid(g)&&Diplomacy.valid(g)&&Council.valid(g)&&Economy.valid(g);
  }catch{return false;}
 }
 // 只在核对时向副本写入允许调整的字段。游戏的时间、血缘和官位始终由引擎管理。
@@ -9316,7 +10097,8 @@ function reviewEdit(){
   if(!sets.has(f.target))sets.set(f.target,[]);
   sets.get(f.target).push(`<div class="tuneChange"><span>${f.name}</span><s>${pretty(f.base)}</s>${icon('arrow',14)}<b>${pretty(f.value)}</b></div>`);
  }
- Council.sync(g);
+ Council.sync(g);Economy.sync(g);
+ if(g.money!==game.money)Economy.post(g,'校订',g.money-game.money,'修改器 · 家银调整');
  g.editRef=Date.now()+'-'+(game.seed>>>0);
  if(!valid(g))return editError('这次改动未通过存档检查，请重新调整。');
  bench.ready=g;
@@ -9527,7 +10309,10 @@ document.addEventListener('click',e=>{
    tab='clan';clanSub=['tree','houses','intrigue','legacy'].includes(v)?v:'tree';render(false);break;
  }
  case 'shopSub':{
-   tab='shop';shopSub=v==='sea'?'sea':'land';render(false);break;
+   tab='shop';shopSub=['store','market','orders','sea','book'].includes(v)?v:'land';render(false);break;
+ }
+ case 'biz':{
+   Market.click(game,parts,{btn,dialog,persist,closeDialog,confirmDialog,toast,render,change:page=>{tab='shop';shopSub=page;render(true);}});break;
  }
  case 'sea':{
    const msg=Sea.handle(game,v,w);

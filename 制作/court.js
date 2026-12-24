@@ -113,7 +113,7 @@ globalThis.Council=(M=>{
     }
     if(cmd==='clear')s.guide=null;
     if(cmd==='pass'&&!M.succession(g,id))return false;
-    Diplomacy.resume(g);resume(g);
+    Diplomacy.resume(g);resume(g);if(g.economy)Economy.resume(g);
     return true;
   }
   const eligibleChief=(g,p)=>free(g,p)&&p.kin&&(p.rank[0]>=3||p.s[0]>=90);

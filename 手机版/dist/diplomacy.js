@@ -188,6 +188,7 @@ globalThis.Diplomacy=(M=>{
       if(!won){r.cash+=8;line='压价落败，只收回 8 两。';}
     }else if(id==='r2'){
       r.cash-=60;g.money+=60;
+      if(g.economy)Economy.post(g,'借款',60,'票号借入本金');
       d.loan={due:stamp(g)+180,amount:66,late:false};
       line='借得 60 两，180 天后到期自动还 66 两。';aff=0;
     }else if(id==='r3'){
@@ -197,6 +198,7 @@ globalThis.Diplomacy=(M=>{
       World.station(g,r.region,20);w.training=clamp(w.training+5);g.fame+=4;
       line='合练守军，辽东增驻 20 人，家声 +4。';
     }else{
+      if(g.economy)Economy.post(g,'运输',-8,'岭南联船保费');
       r.cash+=8;d.cover=true;line='已付 8 两，下一航次由岭南商船护送。';
     }
     update(g,id,r.title+' · '+line,aff);
@@ -214,6 +216,10 @@ globalThis.Diplomacy=(M=>{
   }
   function repay(g){
     const d=g.diplomacy,t=d.loan,r=house(g,'r2');
+    if(g.economy){
+      Economy.post(g,'还本',-60,'票号还本');
+      Economy.post(g,'利息',60-t.amount,t.late?'含逾期利息':'票号付息',60-t.amount);
+    }
     g.money-=t.amount;r.cash+=t.amount;d.loan=null;
     update(g,r.id,'向'+r.title+'清偿 '+t.amount+' 两。',t.late?0:6,t.late?2:5);
   }
@@ -231,7 +237,10 @@ globalThis.Diplomacy=(M=>{
   function breach(g,r){
     const z=bond(g,r.id),trade=z.trade;
     z.trade=z.ally=z.peace=0;
-    if(trade)r.cash+=30;
+    if(trade){
+      r.cash+=30;
+      if(g.economy)Economy.post(g,'商契',0,r.title+' · 违约损失',-30);
+    }
     update(g,r.id,'撕毁与'+r.title+'的契书，互保中止。'+(trade?'我方货本 30 两损失，对方收回本金。':''),-30,-20);
   }
   function penalty(g,id,resale=false){
@@ -254,6 +263,7 @@ globalThis.Diplomacy=(M=>{
     switch(cmd){
       case 'visit':z.visit=g.t;update(g,id,'拜访'+r.title+'，'+r.intent,4);return r.intent;
       case 'trade':
+        if(g.economy)Economy.post(g,'商契',-30,r.title+' · 订立商契');
         z.trade=stamp(g)+90;r.cash-=30;
         update(g,id,'与'+r.title+'各出 30 两，90 天后各收 42 两。');break;
       case 'ally':z.ally=stamp(g)+360;z.aided=false;update(g,id,'与'+r.title+'结盟四季，彼此不争地。');break;
@@ -297,6 +307,7 @@ globalThis.Diplomacy=(M=>{
       update(g,r.id,r.title+'验茶付清 '+gain+' 两，公账净得 18 两。',delayed?3:10,4);
     }
     Object.assign(t,{state:broken?'broken':'kept',end:stamp(g),received:gain,settler:g.head,receiver:r.headName,net:gain-t.paid});
+    if(g.economy)Economy.post(g,'茶约',gain,'一纸茶约 · '+(broken?'解约':'收讫'),t.net);
     if(broken){t.decider=g.head;t.decision=resale?'转售':'撤单';t.decided=stamp(g);}
     if(follow(g,t))enqueue(g,'letter');
   }
@@ -306,6 +317,7 @@ globalThis.Diplomacy=(M=>{
       const z=bond(g,id),r=house(g,id);
       if(z.trade&&now>=z.trade){
         z.trade=0;g.money+=42;r.cash+=42;
+        if(g.economy)Economy.post(g,'商契',42,r.title+' · 商契回款',12);
         update(g,id,'与'+r.title+'的商契交割，双方各收 42 两。',6,3);
       }
     }
@@ -376,12 +388,14 @@ globalThis.Diplomacy=(M=>{
   function answer(g,e,i){
     const d=g.diplomacy,t=d.tea,id=e.envoy,r=house(g,'r1'),now=stamp(g);
     if(id==='tea'){
+      if(g.economy&&!i)Economy.post(g,'茶约',-30,'一纸茶约 · 现金备货');
       d.tea={state:i?'declined':'signed',start:now,signer:g.head,partner:r.headName,partnerKey:r.headKey,due:now+90,paid:i?0:30};
       update(g,'r1',i?'婉拒'+r.title+'的春茶订单。':head(g).name+'与'+r.title+'签下春茶订单，公账付 30 两，'+when(g,now+90)+'交割。');
     }else if(id==='rain'){
       if(i===2){finishTea(g,true);return;}
       Object.assign(t,{state:i?'delay':'repair',decision:i?'延期':'补货',decider:g.head,decided:now});
       if(i)t.due+=30;else t.paid+=12;
+      if(g.economy&&!i)Economy.post(g,'茶约',-12,'一纸茶约 · 雨损补茶');
       update(g,'r1',head(g).name+'决定'+t.decision+'，改在'+when(g,t.due)+'交割。');
     }else if(id==='letter'){
       const kept=t.state==='kept';
