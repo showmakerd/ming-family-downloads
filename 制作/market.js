@@ -100,7 +100,7 @@ globalThis.Market=((M,E)=>{
         ${row('剩余预计净利',signed(t.net)+' 两')}
         <small>按现有货本、江南补价及风险估算。${o.delay} 天回款，${t.risk?t.risk+'% 概率折半':'保价全收'}${t.escort?'，含镖局护送':''}。${t.bonus?'掌柜加价每箱 '+t.bonus+' 两。':''}交一箱退押一两，逾期或解约扣未交押银。</small>
         ${t.missing?btn('biz:source:'+o.k+':'+t.missing,'补购 '+t.missing+' 箱 · 江南 '+E.quote(g,o.k).buy*t.missing+' 两 ›','plainLink'):''}`;
-      return `<section class="em-card">${heading}${detail}${buttons}</section>`;
+      return `<section class="em-card" data-order="${id}">${heading}${detail}${buttons}</section>`;
     }).join('');
     return (deliveries?card('在途交单','到期自动收银',deliveries):'')+
       `<div class="em-orders">${orders}</div>`+card('三房协力','管事交印或故去，解封余货并退押',

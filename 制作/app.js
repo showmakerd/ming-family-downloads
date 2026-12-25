@@ -19,8 +19,9 @@ try{
  if(Object.hasOwn(modes,mode))displayMode=mode;
  else if(matchMedia('(prefers-reduced-motion: reduce)').matches)displayMode='reduced';
 }catch{}
-let game,tab='home',clanSub='tree',shopSub='land',chosen='study',filter='全部',historyN=30, saving=true, sound=false,autoplay=null,autoTimer,toastTimer,openType='',lock=false,previousFocus=null;
-let unreadableAuto=null,firstEntry=false;
+let game,tab='home',clanSub='tree',shopSub='land',chosen='study',filter='全部',historyN=30,sound=false,autoplay=null,autoTimer,toastTimer,openType='',lock=false,previousFocus=null;
+let firstEntry=false,recovering=false,autoBase,lastAuto='',autoIssue='',backupIssue='';
+let sessionOnly=false,returnGame=null,temporary=null,slots={};
 let autoPrefs={mode:'civil',speed:780,length:0},lastTouched=0;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>n.toLocaleString('zh-CN'), short=n=>Math.abs(n)>=1e8?M.round(n/1e8)+'亿':Math.abs(n)>=10000?M.round(n/10000)+'万':fmt(n);
@@ -30,29 +31,88 @@ const when=(g,t=g.t,d=t===g.t?g.day:0)=>M.date(g,t)[0]+' · '+monthDay(t,d||0), 
 const btn=(action,label,cls='',attrs='')=>`<button type="button" data-act="${action}" class="${cls}" ${attrs}>${label}</button>`;
 const roundBtn=(action,ic,text)=>btn(action,icon(ic,20),'round',`title="${text}" aria-label="${text}"`);
 const right=icon('arrow',15),rule='<i class="rule"></i>';
+const deskUI={btn,esc,short},deskFilters=new WeakMap();
+let deskTrip=null;
 function toast(msg,n=2400){
   const el=$('#toast');el.textContent=msg;el.classList.add('visible');
   clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('visible'),n);
 }
-function get(slot){
-  let data;
-  try {
-    data=localStorage.getItem(prefix+slot);if(data==null)return null;
-    const obj=JSON.parse(data),old=obj?.calendar!==2||!obj?.diplomacy||!obj?.council||!obj?.economy||!obj?.scenarioId||!obj?.scrollBook;
-    if(valid(obj)){
-      if(slot==='auto'&&old){
-        try{if(!localStorage.getItem(prefix+'previous'))localStorage.setItem(prefix+'previous',data);}catch{}
-      }
-      return obj;
-    }
-  } catch{}
-  if(slot==='auto'&&data!=null)unreadableAuto=data;
-  return null;
+// 浏览器拒绝访问时，槽位内容未知。只有明确读到 null 才可视作空槽。
+const slotStatus={empty:'尚无存档',ok:'可读取',broken:'数据损坏',version:'版本暂不支持',denied:'浏览器拒绝访问',quota:'本机存储空间不足',blocked:'浏览器拒绝写入',changed:'存档已在别处变化',temporary:'仅本次打开'};
+function rawSlot(slot){
+ try{
+  const raw=localStorage.getItem(prefix+slot);
+  return {slot,raw,kind:raw===null?'empty':'raw'};
+ }catch{return {slot,kind:'denied'};}
 }
-function save(slot='auto'){
-  if(unreadableAuto!==null)return false;
-  try{localStorage.setItem(prefix+slot,JSON.stringify(game));saving=true;return true;}
-  catch{if(saving)toast('浏览器无法写入存档，请在存档中导出备份。',4500);saving=false;return false;}
+function parseSlot(raw,slot){
+ try{
+  const data=JSON.parse(raw),undo=slot==='editorUndo',g=undo?data.before:data;
+  if(undo&&typeof data.ref!=='string')throw Error();
+  const old=g?.calendar!==2||!g?.diplomacy||!g?.council||!g?.economy||!g?.scenarioId||!g?.scrollBook;
+  return {slot,raw,old,ref:undo?data.ref:null,...valid(g)};
+ }catch{return {slot,raw,kind:'broken'};}
+}
+function get(slot){
+ const s=rawSlot(slot);
+ return s.kind==='raw'?parseSlot(s.raw,slot):s;
+}
+// 每次落笔都重读并与当时看到的原文比较，包括确认框打开期间的跨标签更换。
+function checkSlot(before){
+ const now=rawSlot(before.slot);
+ if(now.kind==='denied'||before.kind==='denied')return {slot:before.slot,kind:'denied'};
+ if(now.raw!==before.raw)return {slot:before.slot,kind:'changed'};
+ return {slot:before.slot,kind:'ok'};
+}
+function writeSlot(before,raw){
+ const result=checkSlot(before),slot=before.slot;
+ if(result.kind!=='ok')return result;
+ try{
+  if(raw===null)localStorage.removeItem(prefix+slot);
+  else localStorage.setItem(prefix+slot,raw);
+  return {slot,raw,kind:'ok'};
+ }catch(e){return {slot,kind:e.name==='QuotaExceededError'?'quota':'blocked'};}
+}
+function protectOriginal(){
+ if(!autoBase.old||autoBase.kind!=='ok')return;
+ const prior=rawSlot('previous');
+ if(prior.kind==='raw'){
+  if(prior.raw!==autoBase.raw)backupIssue='更新前原档已有内容，本次未替换。';
+  else backupIssue='';
+  return;
+ }
+ const copy=writeSlot(prior,autoBase.raw);
+ if(copy.kind!=='ok'){
+  backupIssue='更新前原档未写成，'+slotStatus[copy.kind]+'。已保护原自动档。';
+  return copy;
+ }
+ backupIssue='';
+}
+function save(slot='auto',g=game){
+ pedigree.invalidate();
+ if(slot!=='auto')return writeSlot(slots[slot],JSON.stringify(g));
+ if(sessionOnly&&g===game)return {slot,kind:'temporary'};
+ const check=checkSlot(autoBase);
+ const result=check.kind!=='ok'?check:protectOriginal()||writeSlot(autoBase,JSON.stringify(g));
+ if(result.kind==='ok'){
+  autoBase=result;
+  lastAuto=g.house+'氏 · '+when(g);
+  autoIssue='';
+ }else if(g===game||result.kind==='changed'||result.kind==='denied'){
+  autoIssue='自动保存失败，'+slotStatus[result.kind]+'。';
+ }
+ if(g===game)showSaveWarning();
+ return result;
+}
+function showSaveWarning(){
+ const msg=sessionOnly?'仅本次打开，自动保存已暂停。':autoIssue;
+ let el=root.querySelector('.warning[data-save]');
+ if(!msg){el?.remove();return;}
+ if(!el){
+  el=document.createElement('div');el.className='warning';el.dataset.save='';
+  el.setAttribute('role','status');(root.querySelector('header')||root).append(el);
+ }
+ el.textContent=msg+'请到「存档」导出备份。';
 }
 const lifeStage=p=>{const a=M.age(game,p);return a<2?0:a<6?1:a<16?2:a<38?3:a<60?4:5;};
 const looks=p=>{
@@ -165,9 +225,9 @@ function unitTabs(){
 function dayPlans(p){
  const raw=M.keys.map(key=>M.plan(game,p,key,null)),selected=M.keys.indexOf(chosen);
  const list=raw.map(a=>scalePlan(a));
- return {list,a:raw[selected],inc:autoplay?null:list[selected].inc};
+ return {list,a:raw[selected],inc:autoplay?null:list[selected].inc,report:autoplay?null:Desk.review(game,raw[selected])};
 }
-function schedule({list,a}){
+function schedule({list,a,report}){
  const wish=person().mind.wish;
  const plans=list.map((a,i)=>{
    const key=a.key,sel=key===(autoplay?game.lastKey:chosen);
@@ -175,28 +235,38 @@ function schedule({list,a}){
    return btn('choose:'+key,art(i)+`<span class="actText"><strong>${a.label}</strong><small>${a.desc}</small></span>${sel?'<i class="tick">'+icon('check',14)+'</i>':''}`,
      'action'+(i===wish?' wish-action':'')+(sel?' picked':'')+(a.why?' costly':''),`aria-pressed="${sel}" title="${a.why||extra}"`);
  }).join('');
- const net=autoplay?0:M.estimate(game,a).total;
+ const net=autoplay?0:M.round(report.total-report.initial);
  const run=autoplay?`<div class="runState"><span class="pulse"></span><span>${autoNames[autoplay.mode]} · 托管中 ${autoplay.left>=0?'余 '+autoplay.left+' 天':''}</span></div>${btn('stop',icon('pause')+'暂停托管','redBtn')}`:
   (M.isReal(game)?btn('preview',icon('coin',19)+'今日收支','outlineBtn'):btn('auto',icon('auto',20)+'开启托管','outlineBtn'))+btn('advance',(a.act==='marry'?'挑选姻缘':'度过'+M.units[game.unit])+icon('next',21),'redBtn',`title="${a.why||a.label+'，预计家银 '+M.sign(net)+' 两'}"`);
- const risk=M.cash(game)+net<0&&!a.why;
- const hint=autoplay?'管家正在安排':a.why?'家银不足':risk?(game.property.some(n=>n)?'可能变卖产业':'可能破产'):a.act==='marry'?'聘礼 32 两起':'预计净收支 '+compactSign(net)+' 两';
- return box(`${head('plan','日程安排',btn(autoplay?'stop':risk||a.why?'tab:shop':'preview',hint+(autoplay?'':icon('help',15)),'little tip'+(risk||a.why?' minus':'')))}${unitTabs()}<div class="activities">${plans}</div><div class="controls">${run}</div>`,'schedule');
+ const risk=report?.short||report?.urgent.length;
+ const hint=autoplay?'管家正在安排':a.why?'家银不足':report.urgent.length?'有 '+report.urgent.length+' 单将到期':report.short?'需备 '+short(report.short)+' 两':a.act==='marry'?'聘礼 32 两起':'预计净收支 '+compactSign(net)+' 两';
+ return box(`${head('plan','日程安排',btn(autoplay?'stop':'preview',hint+(autoplay?'':icon('help',15)),'little tip'+(risk||a.why?' minus':'')))}${unitTabs()}<div class="activities">${plans}</div><div class="controls">${run}</div>`,'schedule');
 }
 function timeline(logs,full=false){
  return `<div class="timeline ${full?'full':''}">${logs.map(l=>`<div class="record"><div class="time"><span>${when(game,l.t,l.day||0)}</span>${full?`<span class="mark">${l.kind}</span>`:''}</div>
  <p><b>${l.headline}</b>${full?'':'。'}${full?'':l.body}</p>${full?`<div>${l.body}</div>`:''}</div>`).join('')}</div>`;
 }
-function side(p){
+function side(p,report){
  const g=game,step=M.nextRank(g,p,g.route);
  const target=g.court?'皇帝 · '+M.ruler(g).name:!step?'功业已成':step.ready?step.exam+' · 可尝试':step.exam+' · '+step.lack[0][0]+' '+step.lack[0][1]+'/'+step.lack[0][2];
  const goal=btn('tab:office',`<div class="targetIcon">${icon('office',28)}</div><div><small>${g.court?'第'+M.chinese(g.court.history.length)+'任 · 朝政与传位':routeNames[g.route]}</small><strong>${target}</strong></div>${right}`,'target'+(step?.ready?' ready':''));
  return box(`${head('logs','家族纪事',btn('scroll:0','家史'+right,'plainLink tiny'))}
+ ${report?Desk.home(g,report,deskUI):''}
  ${game.opening&&M.stamp(game)<360?btn('opening',icon('logs',18)+'<span><b>'+Scenarios.get(g.scenarioId).name+'</b><small>'+esc(Scenarios.status(g)[0])+'</small></span>'+icon('arrow',16),'sc-shortcut'):''}
  <div class="recent">${timeline(g.logs.slice(0,3))}</div>${goal}`,'diary');
 }
+// 手机把案头放到日程前，横屏切回纪事栏。始终只有一个按钮和一组筛选条件。
+const compactDesk=matchMedia('(max-width:740px)');
+function placeDesk(){
+ const button=root.querySelector('.desk-home');
+ if(!button)return;
+ if(compactDesk.matches)root.querySelector('.schedule')?.before(button);
+ else root.querySelector('.diary .sc-shortcut,.diary .recent')?.before(button);
+}
+compactDesk.addEventListener?.('change',placeDesk);
 function home(p){
  const plans=dayPlans(p);
- return `${Chronicle.plaques(game,btn,displayMode)}<main class="wrap dashboard">${profile(p,plans.inc)}${schedule(plans)}${side(p)}</main>`;
+ return `${Chronicle.plaques(game,btn,displayMode)}<main class="wrap dashboard">${profile(p,plans.inc)}${schedule(plans)}${side(p,plans.report)}</main>`;
 }
 function goHome(){return btn('tab:home',icon('back',16)+'返回家宅','plainLink tiny');}
 function page(p){
@@ -221,17 +291,27 @@ function attachWorld(){
  }
 }
 function render(reset=false){
+ if(deskTrip&&(tab==='home'||game!==deskTrip.game||game.focus!==deskTrip.focus||M.stamp(game)!==deskTrip.day||game.event||game.end))deskTrip=null;
  const manor=Chronicle.estate(game);
  globalThis.mingArt?.('hills','activities',['estate','summer','autumn','winter'][game.t%4],
    tab==='home'&&manor!==2&&manor!==4?'manors':'',manor===4||['office','world','shop'].includes(tab)?'vistas':'');
  const p=person();document.body.className=(tab==='home'?'mainpage':'inner')+' season'+game.t%4+' display-'+displayMode+' manor-'+manor;
- root.innerHTML=navigation()+banner()+(tab==='home'?home(p):page(p))+(saving?'':'<div class="warning">浏览器未能保存进度，请使用右上角存档导出。</div>');
+ root.innerHTML=navigation()+banner()+(tab==='home'?home(p):page(p));
+ if(tab==='home'&&compactDesk.matches)placeDesk();
+ showSaveWarning();
  pedigree.attach();
+ if(tab!=='clan'||clanSub!=='tree')pedigree.preload(tab==='home'&&!firstEntry&&!recovering&&!autoplay?game:null,displayMode);
  attachWorld();
  if(tab==='logs')scrollView.attach(game);
  if(tab==='office')Palace.attach(game,render);
  if(tab==='shop')Market.attach(game,()=>persist());
- if(reset)window.scrollTo({top:0,behavior:'instant'});
+ if(deskTrip)root.insertAdjacentHTML('beforeend',deskReturn('desk-back'));
+ if(reset){
+  // 进入大谱时给当前人物及其家史留出一行。由家史返回走原位恢复，不能移动谱窗。
+  const mark=tab==='clan'&&clanSub==='tree'&&root.querySelector('.ft-node.ft-picked');
+  const bottom=mark?mark.getBoundingClientRect().bottom+window.scrollY+16:0;
+  window.scrollTo({top:Math.max(0,bottom-window.innerHeight),behavior:'instant'});
+ }
  if(!firstEntry){if(game.end)endDialog();else if(game.event)eventDialog();}
 }
 function initExtensions(g){Legacy.init(g);Seasons.init(g);World.init(g);Sea.init(g);World.syncKin(g);Houses.init(g);Diplomacy.init(g);Council.init(g);Economy.init(g);Appearance.init(g);Chronicle.init(g);}
@@ -452,15 +532,81 @@ function scene(index,vista=false){
  globalThis.mingArt?.(vista?'vistas':'festivals');
  return '<div aria-hidden="true" class="painting '+(vista?'vista':'seasonPrint')+'" style="--row:'+index+'"></div>';
 }
+function deskReturn(cls){
+ return btn('desk:back',icon('back',16)+(deskTrip.preview?'返回原安排':'返回案头'),cls);
+}
+function deskCommand(cmd,arg){
+ if(firstEntry||game.event||game.end||game.resume||autoplay)return;
+ const state=deskFilters.get(game)||{range:'season',filter:'all'};
+ deskFilters.set(game,state);
+ if(cmd==='preview'){preview();return;}
+ if(cmd==='back'){
+  if(!deskTrip||deskTrip.game!==game)return;
+  const trip=deskTrip;deskTrip=null;
+  closeDialog();chosen=trip.chosen;tab='home';render();
+  window.scrollTo({top:trip.top,behavior:'instant'});
+  if(trip.preview){preview();return;}
+  cmd='open';
+ }
+ if(cmd==='range'||cmd==='filter')state[cmd]=arg;
+ const rows=Desk.visible(game,state);
+ if(['open','range','filter'].includes(cmd)){
+  dialog('掌家案头',Desk.sheet(game,rows,state,deskUI),'desk');return;
+ }
+ if(cmd==='continue'){
+  if(openType==='preview')runSchedule(true);
+  return;
+ }
+ const item=cmd==='order'?Desk.list(game).find(r=>r.source==='order'&&r.id===Number(arg)):
+  cmd==='orders'?{page:'orders'}:rows[Number(arg)];
+ if(!item)return;
+ deskTrip={game,day:M.stamp(game),focus:game.focus,chosen,top:window.scrollY,preview:openType==='preview'};
+ closeDialog();
+ const {page,target}=item;
+ if(page==='opening'||page==='person'){
+  if(page==='opening')openingDialog();else details(M.byId(game,target));
+  pop.querySelector('.dialogBody').insertAdjacentHTML('beforeend',deskReturn('plainLink block'));return;
+ }
+ if(page==='war'||page==='ministries'){
+  tab='office';Palace.click(game,['pc','page',page],{render});return;
+ }
+ if(page==='houses'||page==='env'){
+  tab='clan';clanSub=page==='houses'?'houses':'intrigue';
+  if(page==='houses')houseIndex=target;else Embassy.open(game,'detail',target);
+  render(true);return;
+ }
+ tab='shop';shopSub=page==='receipt'?'book':page;render(true);
+ const anchor=page==='sea'?document.querySelectorAll('.sea-voyages .sea-v-row')[target]:
+  page==='orders'?root.querySelector('[data-order="'+target+'"]'):null;
+ if(anchor){anchor.classList.add('desk-target');anchor.scrollIntoView({block:'center'});}
+ if(page==='receipt'){
+  if(game.economy.receipts.some(x=>x.ref===target)){
+   Market.click(game,['biz','receipt',target],{dialog});
+   pop.querySelector('.dialogBody').insertAdjacentHTML('beforeend',deskReturn('plainLink block'));
+  }else toast('旧凭据已封存，请在账本核对收付。');
+ }
+}
+function runSchedule(confirmed=false){
+ if(game.event||game.end||game.resume||autoplay||firstEntry)return;
+ const raw=M.plan(game,person(),chosen,null);
+ if(raw.why){toast(raw.why);return;}
+ if(!confirmed&&Desk.review(game,raw).urgent.length){preview();return;}
+ if(raw.act==='marry')marriage();
+ else act(chosen);
+}
 function preview(){
- const p=person(),raw=M.plan(game,p,chosen,null),a=scalePlan(raw),b=M.estimate(game,raw);
+ const p=person(),raw=M.plan(game,p,chosen,null),a=scalePlan(raw),report=Desk.review(game,raw),b=report.estimate;
  const info=a.act==='marry'?'聘礼按所选人家收取，未成只扣 4 两。':a.act==='baby'?'求子成功率 '+a.odds+'%，成功后三季迎来孩子。':planDetail({...a,cost:0});
  const rows=[['产业收入',b.land],['官职俸禄',b.salary],['族人营生',b.work],...(b.territory?[['地盘与贡银',b.territory]]:[]),...(game.court?[['拨入内帑',b.grant],['宫廷开支',-b.palace]]:[]),['宅费与家用',-b.living],...(b.army?[['私兵军饷',-b.army]]:[]),[a.label,-b.cost]];
  dialog(M.units[game.unit]+'收支',`<div class="estimate"><div class="row">${art(M.keys.indexOf(chosen))}<div class="flex"><h3>${p.name} · ${a.label}</h3><p>${info}</p></div></div>
+ ${Desk.warning(game,report,deskUI)}
+ ${raw.why?'<p class="minus">'+esc(raw.why)+'</p>':''}
+ <h4>日常收支</h4>
  ${rows.map(([key,val])=>'<div class="line"><span>'+key+'</span><b class="'+(val<0?'minus':'')+'">'+M.sign(val)+' 两</b></div>').join('')}
- <div class="line total"><span>预计结余</span><strong>${fmt(M.cash(game))} 两　${M.sign(b.total)}　合 ${fmt(M.round(M.cash(game)+b.total))} 两</strong></div>
- <p class="muted">按 ${game.unit} 天和现有家人、产业估算，含换季差异。未计入订单与船队回款、分红、借据和额外事件。零头会累计。${M.support(game,p)}</p>
- ${btn('close','返回安排','solid block')}</div>`,'preview');
+ <div class="line total"><span>公账现银 ${report.initial} 两</span><strong>日常合计 ${M.sign(b.total)} 两</strong></div>
+ ${Desk.balances(game,report,deskUI)}
+ <p class="muted">按 ${report.days} 天和现有家人、产业估算，含换季差异。零头会累计。${M.support(game,p)}</p>
+ <div class="desk-actions">${btn('desk:open','看案头','plainLink')}${btn('close','返回安排','light')}${raw.why?'':btn('desk:continue',report.urgent.length?'照常推进':a.act==='marry'?'挑选姻缘':'确认安排','solid')}</div></div>`,'preview');
 }
 function editPerson(p){
  const choices=['随年龄与身份',...looks(p)];
@@ -573,7 +719,9 @@ function tick(){
  }catch(e){stopAuto();console.error(e);toast('托管已中止，当前进度已保留。');}
 }
 function help(){
- dialog('玩法说明 · v3.0',`<div class="help">
+ dialog('玩法说明 · v3.1',`<div class="help">
+ <h3>掌家有方</h3><p>家宅案头按期限列出要办的事与待收的款。出门前先看安排会越过哪些期限，办妥再回来。路上货款可能折损，预留还债的银子时请看公账缺口。</p>
+ <p>点人物选「绘制小像」，可试换六项。选「随龄」让部件随年岁与身份变化。子女继承父母的底稿，换衣和改眉眼不会改变遗传。换设备前，请在存档页导出 JSON 留底。</p>
  <h3>山河家谱</h3><p>点家宅下的门牌进三房，点景别选显示方式。点人物头像可绘制小像、查看此人家史或定位族谱。族谱可按姓名、房支、婚配查人。进舆图搜索省镇和船名。纪事里的家史长卷可按人和年份查阅，在「一纸茶约」中翻看每笔损益。勾选想留下的条目，再导出纪念页。</p>
  <h3>百业兴隆</h3><p>产业 → 田庄商铺可按数量安排下季自营，余下照常收租。自营水田和茶庄满一季后收获，绸缎铺用生丝加工。仓库能查看批次、焙茶、织造、赈济与供军。在行市购销，去接单预留、交货，或从远洋海贸装船。账本可核对收付和船单。</p>
  <h3>心愿与谈心</h3><p>点击人物头像可查看性情、心愿、记忆和信任。日程上的「愿」标出当下心愿。累计安排 30 天，季末兑现。长期违愿可能收到家书。点击「围炉谈心」可缓和关系。</p>
@@ -605,6 +753,13 @@ function help(){
  <p class="muted">本作以明代江南为背景，官阶、考期、女性入仕、年号与称帝情节均作游戏化改编。</p></div>${btn('close','知道了','solid block')}`,'help');
 }
 function valid(g){
+ if(g?.version!=null&&g.version!==1||g?.calendar>2||
+    ['diplomacy','council','economy','opening','scrollBook'].some(k=>g?.[k]?.version>1))return {kind:'version'};
+ if(!checkGame(g))return {kind:'broken'};
+ try{initExtensions(g);return {kind:'ok',game:g};}
+ catch{return {kind:'broken'};}
+}
+function checkGame(g){
  try{
   if(!g||g.version!==1||!M.validSurname(g.house))return false;
   const int=Number.isSafeInteger, arr=(x,n)=>Array.isArray(x)&&x.length===n&&x.every(int);
@@ -627,17 +782,11 @@ function valid(g){
 }
 // 只在核对时向副本写入允许调整的字段。游戏的时间、血缘和官位始终由引擎管理。
 let bench=null;
-const undoKey=prefix+'editorUndo';
-function readUndo(){
- if(!game.editRef)return null;
- try{
-  const u=JSON.parse(localStorage.getItem(undoKey));
-  return u?.ref===game.editRef&&valid(u.before)?u.before:null;
- }catch{return null;}
-}
 function startEditor(id){
  const p=M.byId(game,id)||person();
  if(game.end||game.event||game.resume||p.death!=null)return;
+ if(sessionOnly)return toast('仅本次打开期间无法写入修改备份。');
+ slots.editorUndo=get('editorUndo');
  bench={id:p.id,page:'person',changes:new Map(),fields:[],ready:null};
  editScreen();
 }
@@ -715,7 +864,7 @@ function editScreen(){
  dialog('专属修改器',`<div class="tabs">${btn('editPage:person','人物属性',isPerson?'on':'')}${btn('editPage:assets','家族资产',isPerson?'':'on')}</div>
  ${isPerson?people():assets()}
  <p class="muted tuneNote">填写整数，未改动的数值保留零头。可切换族人和家产一起修改。</p>
- ${readUndo()?btn('undoEdit','恢复修改前的进度'+right,'plainLink undoEntry'):''}
+ ${slots.editorUndo.game&&slots.editorUndo.ref===game.editRef?btn('undoEdit','恢复修改前的进度'+right,'plainLink undoEntry'):''}
  <div class="tuneFoot"><div id="tuneError" role="alert"></div><div class="row buttons">${btn('close','取消','light')}${btn('reviewEdit','核对修改','solid')}</div></div>`,'editor');
  pop.querySelector('#tuneWho')?.addEventListener('change',e=>{
   if(!collectFields()){e.target.value=bench.id;return;}
@@ -773,58 +922,82 @@ function reviewEdit(){
  Council.sync(g);Economy.sync(g);
  if(g.money!==game.money)Economy.post(g,'校订',g.money-game.money,'修改器 · 家银调整');
  g.editRef=Date.now()+'-'+(game.seed>>>0);
- if(!valid(g))return editError('这次改动未通过存档检查，请重新调整。');
+ if(valid(g).kind!=='ok')return editError('这次改动未通过存档检查，请重新调整。');
+ bench.undo=get('editorUndo');
  bench.ready=g;
  const list=[...sets].map(([id,lines])=>{
   const p=M.byId(game,id);
   return `<h4>${p?p.name+' · '+relation(p):game.house+'氏家业'}</h4>${lines.join('')}`;
  }).join('');
- dialog('核对修改',`${list}<p class="muted">共 ${bench.changes.size} 项。确认后会在本机保留修改前的进度，替换上一次修改备份。三个手动存档保持不变。</p>
+ dialog('核对修改',`${list}<p class="muted">共 ${bench.changes.size} 项。确认后会在本机保留修改前的进度，替换上一次修改备份（${slotStatus[bench.undo.kind]}）。三个手动存档保持不变。</p>
  <div class="tuneFoot"><div id="tuneError" role="alert"></div><div class="row buttons">${btn('backEdit','返回调整','light')}${btn('commitEdit','确认修改','redBtn')}</div></div>`,'reviewEdit');
 }
 function commitEdit(){
  if(openType!=='reviewEdit'||!bench?.ready||game.event||game.end)return;
- const g=bench.ready;
- initExtensions(g);
- let prior;
- try{
-  prior=localStorage.getItem(undoKey);
-  localStorage.setItem(undoKey,JSON.stringify({ref:g.editRef,before:game}));
-  try{localStorage.setItem(prefix+'auto',JSON.stringify(g));}
-  catch(e){
-   if(prior==null)localStorage.removeItem(undoKey);else localStorage.setItem(undoKey,prior);
-   throw e;
-  }
- }catch{return editError('无法保存备份，修改尚未生效。请检查本机存储空间。');}
- game=g;saving=true;closeDialog();render();
+ const g=bench.ready,prior=bench.undo,check=checkSlot(autoBase);
+ if(sessionOnly||check.kind!=='ok')return editError('修改尚未生效，'+slotStatus[sessionOnly?'temporary':check.kind]+'。请先导出备份。');
+ const backup=writeSlot(prior,JSON.stringify({ref:g.editRef,before:game}));
+ if(backup.kind!=='ok')return editError('无法保存修改前的备份，'+slotStatus[backup.kind]+'。修改尚未生效。');
+ const result=save('auto',g);
+ if(result.kind!=='ok'){
+  // 回滚仅限本次写入的副本，不碰确认后被其他标签页换掉的备份。
+  const rollback=writeSlot(backup,prior.raw);
+  showSaveWarning();
+  return editError('修改尚未生效，自动保存失败，'+slotStatus[result.kind]+'。'+(rollback.kind==='ok'?'原修改备份未变。':'未能还原上次修改备份，请检查本机存储。'));
+ }
+ game=g;closeDialog();render();
  toast('修改已生效，可在「存档」中恢复修改前的进度。');
 }
 function undoEdit(){
- const g=readUndo();
- if(!g)return;
+ const g=slots.editorUndo.game;
+ if(!g||slots.editorUndo.ref!==game.editRef)return;
  confirmDialog('恢复修改前的进度','将回到'+when(g)+'修改前的状态。上次修改及其后的游戏进度会一并撤销。三个手动存档保持不变。','restoreEdit','确认恢复','save');
 }
-function restoreEdit(){
- const g=readUndo();
- if(!g)return;
- try{localStorage.setItem(prefix+'auto',JSON.stringify(g));}
- catch{return dialog('未能恢复','<p>存储空间不足，当前进度保持不变。</p>','confirm');}
- loadGame(g,false);toast('已恢复修改前的进度。');
+function slotText(s){
+ if(!s.game)return '<span class="'+(s.kind==='empty'?'muted':'minus')+'">'+slotStatus[s.kind]+'</span>';
+ const g=s.game;
+ return `<strong>${g.house}氏 · ${Scenarios.get(g.scenarioId).name} · ${when(g)}${g.end?'　已结局':g.endless?'　无尽':''}</strong><small>${M.date(g)[2]} 年 · ${M.rule(g).name}${g.editRef?' · 已修改':''}　${M.byId(g,g.head).name}　家银 ${short(M.cash(g))} 两　家声 ${g.fame}</small>`;
 }
-function slotText(g){
- return g?`<strong>${g.house}氏 · ${Scenarios.get(g.scenarioId).name} · ${when(g)}${g.end?'　已结局':g.endless?'　无尽':''}</strong><small>${M.date(g)[2]} 年 · ${M.rule(g).name}${g.editRef?' · 已修改':''}　${M.byId(g,g.head).name}　家银 ${short(M.cash(g))} 两　家声 ${g.fame}</small>`:'<span class="muted">尚无存档</span>';
+function rawButton(s){
+ return s.raw==null?'':btn('raw:'+s.slot,'下载原文','plainLink');
 }
-function saveDialog(){
- const recovering=unreadableAuto!==null;
- const notice=firstEntry?'选择已有进度，或从 JSON 备份接续家业。':recovering?'原存档已保留。请先导出原文件，再读取手动存档、导入备份或重新开局。确认后才会替换自动存档。':saving?'本局进度已自动保存。也可单独留存三个进度。':'无法写入本地存档，请导出备份。';
- dialog(firstEntry?'读取或导入存档':recovering?'自动存档无法读取':'存档与重开',`<p>${notice}</p>${recovering||firstEntry?'':'<div class="sc-slot">'+Scenarios.get(game.scenarioId).name+' · '+M.date(game)[2]+' 年 · '+when(game)+'</div>'}
- ${recovering||firstEntry||game.end||game.event?'':'<div class="row buttons tunePair">'+btn('difficulty','难度 · '+M.rule(game).name,'light')+btn('editor',icon('tune',17)+'专属修改器','light')+'</div>'}
- ${readUndo()?btn('undoEdit','恢复修改前的进度'+right,'plainLink undoEntry'):''}
- ${recovering||firstEntry?'':btn('display','显示方式 · '+modes[displayMode]+' ›','house-link')}
- <div class="slots">${[1,2,3].map(n=>{const s=get(n);return `<div class="slot"><b>${M.chinese(n)}</b><div class="flex">${slotText(s)}</div>
- ${recovering||firstEntry?'':btn('write:'+n,'存入','light')}${btn('read:'+n,'读取','solid',!s?'disabled':'')}</div>`;}).join('')}</div>
- ${get('previous')?'<div class="row spread"><p class="muted">已在本机保留更新前的自动存档。</p>'+btn('previous','恢复旧进度','plainLink')+'</div>':''}
+function replacementNote(){
+ if(sessionOnly)return '成功后将替换本机自动档，结束临时游玩。';
+ return recovering?'确认后会替换原自动档（'+slotStatus[autoBase.kind]+'），请先下载原文。':'确认后将替换当前自动进度，三个手动存档保留。';
+}
+function saveDialog(report=''){
+ temporary=null;
+ slots=Object.fromEntries(['auto',1,2,3,'previous','editorUndo'].map(slot=>[slot,get(slot)]));
+ const {auto,previous,editorUndo:undo}=slots,playing=!recovering&&!firstEntry;
+ const stale=auto.kind!=='denied'&&auto.raw!==autoBase.raw;
+ const issue=sessionOnly?'仅本次打开，自动保存已暂停。关闭前请导出备份。':
+  auto.kind==='denied'?'浏览器拒绝访问，无法确认本机存档。可继续游玩并导出备份。':
+  stale?'本机自动档已在别处变化，已暂停写入。请先导出当前进度。':
+  recovering?slotStatus[auto.kind]+'，原自动档已保留。请下载原文后再读档或立户。':
+  firstEntry?'选择已有进度，或从 JSON 备份接续家业。':
+  autoIssue?autoIssue+'当前进度尚未保存，请导出备份。':'可另存三个手动进度。';
+ const autoNote=lastAuto?'<small>上次自动保存至 '+lastAuto+'</small>':'';
+ const backups=[
+  stale||recovering||autoBase.old?['本机自动档',auto,stale&&auto.game?btn('readAuto','切到本机进度','plainLink'):'']:null,
+  previous.kind!=='empty'?['更新前的自动档',previous,previous.game?btn('previous','恢复旧进度','plainLink'):'']:null,
+  undo.kind!=='empty'?['修改前的撤销备份',undo,playing&&undo.game&&game.editRef===undo.ref?btn('undoEdit','恢复修改前的进度'+right,'plainLink undoEntry'):'']:null
+ ].filter(Boolean).map(([label,s,action])=>`<div class="slot"><div class="flex"><b>${label}</b>${slotText(s)}${rawButton(s)}</div>${action}</div>`).join('');
+ dialog(firstEntry?'读取或导入存档':recovering?'自动存档无法读取':'存档与重开',`
+ ${report?'<p role="status"><b>'+report+'</b></p>':''}
+ <p class="${autoIssue||sessionOnly||recovering||stale||auto.kind==='denied'?'minus':''}">${issue}</p>${autoNote}
+ ${backupIssue?'<p class="minus">'+backupIssue+'</p>':''}
+ ${playing?'<div class="sc-slot">当前 · '+game.house+'氏 · '+Scenarios.get(game.scenarioId).name+' · '+M.date(game)[2]+' 年 · '+when(game)+'</div>':''}
+ ${returnGame?btn('returnGame','返回原局 · '+returnGame.house+'氏 · '+when(returnGame),'house-link'):''}
+ ${!playing||game.end||game.event?'':'<div class="row buttons tunePair">'+btn('difficulty','难度 · '+M.rule(game).name,'light')+btn('editor',icon('tune',17)+'专属修改器','light',sessionOnly?'disabled':'')+'</div>'}
+ ${playing?btn('display','显示方式 · '+modes[displayMode]+' ›','house-link'):''}
+ <div class="slots">${[1,2,3].map(n=>{const s=slots[n];return `<div class="slot"><b>${M.chinese(n)}</b><div class="flex">${slotText(s)}${s.game?'':rawButton(s)}</div>
+ ${playing?btn('write:'+n,'存入','light',s.kind==='denied'?'disabled':''):''}${btn('read:'+n,'读取','solid',s.game?'':'disabled')}</div>`;}).join('')}</div>
+ ${backups}
  <div class="row buttons">${firstEntry?'':btn('export',recovering?'导出原文件':'导出备份','light')}${btn('import','导入备份','light')}${firstEntry?btn('close','返回立户','solid'):btn('new','重新开局','solid')}</div>`,'save',recovering);
+}
+function writeManual(n){
+ const result=save(n);
+ return saveDialog('手动档'+M.chinese(n)+(result.kind==='ok'?'已存入。':'写入失败，'+slotStatus[result.kind]+'。请核对后重试。'));
 }
 function confirmDialog(title,desc,action,text='确定',cancel='save'){
  dialog(title,`<p>${desc}</p><div class="row buttons">${btn(cancel,'取消','light')}${btn(action,text,'redBtn')}</div>`,'confirm');
@@ -895,7 +1068,7 @@ function reviewStart(sn,gn,sex){
  dialog('核对户帖',`<div class="sc-art sc-${d.id}"><div><small>${s.year} 年　·　${s.place}</small><h2>${d.sn+d.gn}</h2><span>${d.sex?'女':'男'}家主 · 十八岁</span></div></div>
  <p><b>${s.name} · ${M.difficulties[d.level].name}</b>　${d.story?'首年家书开启':'自行经营'}</p>
  <p>祖银 ${M.difficulties[d.level].start} 两，${s.gift}。${s.load}。${Scenarios.rules(d.level)}</p>
- <div class="levelNote">确认立户会替换当前自动进度，三个手动存档保留。</div>
+ <div class="levelNote">${autoBase.kind==='denied'?'浏览器拒绝访问，立户后请手动导出备份。':replacementNote()}</div>
  <div class="row buttons">${btn('amend','返回修改','light')}${btn('found','确认立户','redBtn')}</div>`,'found');
 }
 function readLevel(){
@@ -912,26 +1085,76 @@ function talents(p){
  }).join('')}</div><p class="muted aptNote">习文、习武、行商、游历依次培养四项资质，每季增加 2 点。每满 40 点提升一阶，日常加成从下季起更新。</p>`;
 }
 // 入口只接收已校验的存档或引擎新建的进度。
-function loadGame(g,write=true){
- if(!g)return toast('存档无法读取，请选择本游戏导出的备份。');
+function activate(g,once=false){
  closeDialog();stopAuto(false);
- unreadableAuto=null;firstEntry=false;game=g;chosen='study';tab='home';clanSub='tree';shopSub='land';initExtensions(g);
- if(write)save();else saving=true;
+ if(once){if(!firstEntry&&!recovering&&!sessionOnly)returnGame=game;}
+ else returnGame=null;
+ temporary=null;sessionOnly=once;recovering=false;firstEntry=false;draft=null;
+ game=g;chosen='study';tab='home';clanSub='tree';shopSub='land';
  render(true);autoPrefs.mode=g.route?'military':'civil';
 }
-function download(){
- const u=URL.createObjectURL(new Blob([unreadableAuto??JSON.stringify(game)],{type:'application/json'}));
- const link=document.createElement('a');link.download=unreadableAuto!==null?'大明世家_未能读取的自动存档.json':'大明世家_'+game.house+'氏_'+Scenarios.get(game.scenarioId).name+'_'+M.date(game)[2]+'年_'+when(game).replace(' · ','')+'.json';
+function loadGame(source){
+ // 读档和写回均成功后才切换当前局。导入或开局的候选不来自本机槽位。
+ if(!source?.game)return saveDialog('候选进度无法读取，当前进度未变。');
+ const fromSlot=source.slot!=null;
+ if(fromSlot&&checkSlot(source).kind!=='ok')return saveDialog('所选存档已变化或无法访问，请重新核对。当前进度未变。');
+ const g=source.game;
+ if(source.slot==='auto'){
+  autoBase=source;
+  lastAuto='';autoIssue='';backupIssue='';
+  activate(g);save();return;
+ }
+ const result=save('auto',g);
+ if(result.kind==='ok'){
+  activate(g);
+  if(source.slot==='editorUndo')toast('已恢复修改前的进度。');
+  return result;
+ }
+ // 第一次立户时没有已玩的原局，可直接继续游玩，并持续显示未写入提示。
+ if(firstEntry&&source.found&&result.kind!=='changed'){
+  autoIssue='自动保存失败，'+slotStatus[result.kind]+'。';
+  activate(g);toast(autoIssue+'请导出备份。',4500);return result;
+ }
+ temporary=source;
+ showSaveWarning();
+ dialog('自动保存失败',`<p>${slotStatus[result.kind]}。没有替换自动档或手动档。${backupIssue}</p>
+ <p>仅本次打开「${g.house}氏 · ${when(g)}」会暂停自动保存。关闭前请导出备份。${firstEntry||recovering?'':'可在存档页返回原局。'}</p>
+ <div class="row buttons">${btn('save',firstEntry?'返回立户前':recovering?'返回存档':'留在原局','light')}${btn('openOnce','仅本次打开','solid')}</div>`,'switchFailure');
+ return result;
+}
+function openOnce(){
+ if(!temporary)return;
+ if(temporary.slot!=null&&checkSlot(temporary).kind!=='ok')return saveDialog('所选存档已变化或无法访问，请重新核对。');
+ activate(temporary.game,true);
+}
+function download(raw,name){
+ const u=URL.createObjectURL(new Blob([raw],{type:'application/json'}));
+ const link=document.createElement('a');link.download='大明世家_'+name+'.json';
  link.href=u;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);
+}
+function exportSlot(s){
+ if(s?.raw==null)return;
+ const label={auto:'自动存档',previous:'更新前原档',editorUndo:'修改前备份'}[s.slot]||'手动档'+M.chinese(s.slot);
+ download(s.raw,label+'_原文');
 }
 let imported=null;
 $('#import').addEventListener('change',async e=>{
- const f=e.target.files[0];e.target.value='';if(!f)return;
- try{if(f.size>8000000)throw Error();const g=JSON.parse(await f.text());if(!valid(g))throw Error();
- imported=g;confirmDialog('导入备份','将载入 '+g.house+'氏 · '+Scenarios.get(g.scenarioId).name+' · '+when(g)+' 的进度，替换当前自动存档。','acceptImport','确认导入');}
- catch{dialog('无法导入','<p>文件无效，请选择由《大明世家》导出的 JSON 存档。</p>'+btn('save','返回存档','light'));}
+ const f=e.target.files[0],view=pop.firstElementChild;e.target.value='';if(!f)return;
+ imported=null;
+ let source;
+ try{
+  if(f.size<=8000000)source=parseSlot(await f.text());
+ }catch{}
+ if(!pop.open||view!==pop.firstElementChild)return;
+ if(!source?.game){
+  const msg=source?.kind==='version'?'版本暂不支持':f.size>8000000?'文件过大':'文件无效';
+  dialog('无法导入','<p>'+msg+'，请选择由《大明世家》导出的 JSON 存档。</p>'+btn('save','返回存档','light'));
+  return;
+ }
+ const g=source.game;
+ imported=source;
+ confirmDialog('导入备份','将载入 '+g.house+'氏 · '+Scenarios.get(g.scenarioId).name+' · '+when(g)+' 的进度。'+replacementNote(),'acceptImport','确认导入');
 });
-
 
 let audio,beat,measure=0;
 function note(hz,volume=.038,time=1.8,delay=0){
@@ -971,7 +1194,7 @@ function act(key,index=0){
 function dismiss(){
  if(lock)return;
  closeDialog();
- if(firstEntry)newDialog(true);else if(unreadableAuto!==null)saveDialog();else if(game.end)endDialog();else if(game.event)eventDialog();
+ if(firstEntry)newDialog(true);else if(recovering)saveDialog();else if(game.end)endDialog();else if(game.event)eventDialog();
 }
 pop.addEventListener('cancel',e=>{e.preventDefault();dismiss();});
 pop.addEventListener('click',e=>{if(e.target===pop){
@@ -985,7 +1208,7 @@ document.addEventListener('keydown',e=>{
 });
 document.addEventListener('click',e=>{
  const el=e.target.closest('button[data-act]');
- if(!el||el.disabled||(!pop.contains(el)&&pop.open))return;
+ if(!el||!el.isConnected||el.disabled||pop.contains(el)!==pop.open)return;
  const parts=el.dataset.act.split(':'),[k,v,w,x]=parts,n=Number(v);
  if(autoplay&&k!=='sound'&&k!=='stop'){
    stopAuto(false);render();
@@ -1109,7 +1332,7 @@ document.addEventListener('click',e=>{
  case 'backEdit':editScreen();break;
  case 'commitEdit':commitEdit();break;
  case 'undoEdit':undoEdit();break;
- case 'restoreEdit':restoreEdit();break;
+ case 'restoreEdit':loadGame(slots.editorUndo);break;
  case 'difficulty':difficultyDialog();break;
  case 'setLevel':{
    const level=readLevel();
@@ -1125,6 +1348,7 @@ document.addEventListener('click',e=>{
  case 'abdicate':if(M.royal(game,'abdicate',n)){closeDialog();persist();toast(M.ruler(game).name+'即位。');}break;
  case 'edict':if(M.decree(game,n)){persist();toast(game.logs[0].headline+' · '+game.logs[0].body);}break;
  case 'preview':preview();break;
+ case 'desk':deskCommand(v,w);break;
  case 'edit':editPerson(M.byId(game,n));break;
  case 'identity':applyIdentity(M.byId(game,n));break;
  case 'festival':beats=null;festival();break;
@@ -1146,17 +1370,14 @@ document.addEventListener('click',e=>{
  case 'choose':{
    chosen=v;const plans=dayPlans(person());
    $('.schedule').outerHTML=schedule(plans);
+   $('.desk-home').outerHTML=Desk.home(game,plans.report,deskUI);
    $('.profile .meters').outerHTML=meters(person(),plans.inc);
    if(plans.a.why)toast(plans.a.why);break;
  }
  case 'advance':{
    if(Date.now()-lastTouched<280)break;
    lastTouched=Date.now();
-   if(chosen==='love'&&M.familyPlan(game,person()).act==='marry'){
-     const a=M.plan(game,person(),chosen,null);
-     if(a.why)toast(a.why);else marriage();
-   }
-   else act(chosen);break;
+   runSchedule();break;
  }
  case 'marry':act('love',n);break;
  case 'filter':filter=v;historyN=30;render();break;
@@ -1197,8 +1418,8 @@ document.addEventListener('click',e=>{
  case 'era':draft.id=v;drawEra();break;
  case 'amend':newDialog(true);break;
  case 'found':{
-   const d=draft;draft=null;
-   loadGame(M.create(Date.now(),d.sex,d.sn,d.level,d.gn,d.id,d.story));break;
+   const d=draft;
+   if(d)loadGame({...valid(M.create(Date.now(),d.sex,d.sn,d.level,d.gn,d.id,d.story)),found:true});break;
  }
  case 'start':{
    const sn=($('#newSurname')?.value||'').trim(),gn=($('#newGiven')?.value||'').trim();
@@ -1207,27 +1428,33 @@ document.addEventListener('click',e=>{
    reviewStart(sn,gn,n);break;
  }
  case 'write':{
-   let occupied=true;
-   try{occupied=localStorage.getItem(prefix+n)!==null;}catch{}
-   if(occupied)confirmDialog('覆盖存档','会替换第'+M.chinese(n)+'个手动存档。','overwrite:'+n,'确认存入');
-   else {save(n);saveDialog();}
+   const s=slots[n];
+   if(s.kind==='empty')writeManual(n);
+   else confirmDialog('覆盖存档','会替换第'+M.chinese(n)+'个手动存档（'+slotStatus[s.kind]+'）。'+(s.game?when(s.game):'建议先下载原文。'),'overwrite:'+n,'确认存入');
    break;
  }
- case 'overwrite':save(n);saveDialog();break;
- case 'read':confirmDialog('读取存档','会用第'+M.chinese(n)+'个存档替换当前自动进度。','load:'+n,'确认读取');break;
- case 'load':loadGame(get(n));break;
- case 'previous':confirmDialog('恢复旧进度','将用首次更新前的自动存档替换当前进度，并按新规则整理帝系。手动存档保持不变。','restore','确认恢复');break;
- case 'restore':loadGame(get('previous'));break;
- case 'export':download();break;
+ case 'overwrite':writeManual(n);break;
+ case 'read':confirmDialog('读取存档','将读取第'+M.chinese(n)+'个手动存档。'+replacementNote(),'load:'+n,'确认读取');break;
+ case 'load':loadGame(slots[n]);break;
+ case 'previous':confirmDialog('恢复旧进度','将读取更新前原档，并按新规则整理帝系。'+replacementNote(),'restore','确认恢复');break;
+ case 'restore':loadGame(slots.previous);break;
+ case 'readAuto':confirmDialog('切到本机进度','当前未保存的进度会丢失，建议先导出备份。','confirmAuto','确认切换');break;
+ case 'confirmAuto':loadGame(slots.auto);break;
+ case 'openOnce':openOnce();break;
+ case 'returnGame':confirmDialog('返回原局','将放弃仅本次打开的进度。需要留存时，请先导出备份。','confirmReturn','返回原局');break;
+ case 'confirmReturn':if(returnGame)activate(returnGame);break;
+ case 'raw':exportSlot(slots[v]);break;
+ case 'export':if(recovering)exportSlot(autoBase);else download(JSON.stringify(game),game.house+'氏_'+Scenarios.get(game.scenarioId).name+'_'+M.date(game)[2]+'年_'+when(game).replace(' · ',''));break;
  case 'import':$('#import').click();break;
  case 'acceptImport':loadGame(imported);imported=null;break;
  }
 });
-game=get('auto');
-firstEntry=!game&&unreadableAuto===null;
-game??=M.create();
+autoBase=get('auto');
+recovering=['version','broken'].includes(autoBase.kind);
+firstEntry=['empty','denied'].includes(autoBase.kind);
+game=autoBase.game??M.create();
 autoPrefs.mode=game.route?'military':'civil';
-if(unreadableAuto!==null){initExtensions(game);render();saveDialog();}
+if(recovering){initExtensions(game);render();saveDialog();}
 else if(firstEntry){initExtensions(game);render();newDialog();}
 else persist();
 })();

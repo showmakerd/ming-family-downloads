@@ -48,6 +48,7 @@
 .ft-open .ft-canvas{touch-action:pan-x pan-y pinch-zoom}
 .ft-pins span{position:absolute;transform:translateY(-50%);display:block;left:0;padding:10px 6px 10px 4px;border:1px solid #d4c097;border-left:0;border-radius:0 5px 5px 0;background:#f5eedaf5;box-shadow:1px 1px 4px #6b532518;font:600 14px/1.2 var(--serif);writing-mode:vertical-rl;letter-spacing:.15em}
 .ft-group{display:contents}
+.ft-frame{contain:layout paint}
 .ft-node,.ft-guide{width:108px;height:170px;position:absolute;display:flex;align-items:center;flex-direction:column}
 .ft-guide{height:44px;justify-content:center;margin-top:13px;color:#756b56;font:14px/1.3 var(--small);border:1px dashed #bbaa87;border-radius:5px;background:#f6f1e6}
 .ft-circle-btn{width:100%;height:122px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:1px;padding:1px 0 0;border-radius:10px;color:#353d31;background:transparent}
@@ -206,4 +207,12 @@
 }
 @media(max-height:520px){
  .ft-open .ft-stats,.ft-open .ft-filters,.ft-open .ft-key{display:none}
+}
+/* 族谱中相同层级共享字型和字号，减少首次布局重复匹配字体。 */
+.ft-panel :is(.ft-config,.ft-stats,.ft-bar button,.ft-context,.ft-context .plainLink,.ft-modes button,.ft-key,.ft-tip,.ft-filters button,.ft-fold,.ft-history,.ft-pins span){font:14px/1.35 var(--small)}
+.ft-panel :is(.ft-circle-btn small,.ft-caption,.ft-avatar-wrap .ft-badge,.ft-tag){font:12px/1.2 var(--small)}
+.ft-panel .ft-circle-btn strong{font:700 15px/1.25 var(--small)}
+.ft-panel .ft-zoom button:not(.ft-pct),.ft-panel .ft-fold[aria-expanded=true]{font-size:20px}
+@media(max-width:480px){
+ .ft-panel :is(.ft-stats,.ft-history,.ft-bar button,.ft-context .plainLink,.ft-modes button,.ft-key,.ft-filters button,.ft-config){font-size:13px}
 }

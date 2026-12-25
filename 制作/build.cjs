@@ -5,8 +5,8 @@ const path=require('node:path');
 process.chdir(__dirname);
 const read=f=>fs.readFileSync(f,'utf8').replace(/\r\n/g,'\n');
 const sheets=['estate','summer','autumn','winter','people','activities','hills','young','stages','vistas','festivals','faces','mature','royals','manors'];
-const scripts=['engine.js','icons.js','legacy.js','seasons.js','world.js','sea.js','exam.js','events.js','houses.js','diplomacy.js','embassy.js','campaign.js','court.js','palace.js','economy.js','market.js','scenarios.js','appearance.js','chronicle.js','atlas.js','pedigree.js'];
-const styles=['style','legacy','detail','dynasty','pedigree','workshop','world','houses','diplomacy','court','market','scenarios','appearance','chronicle','atlas'].map(n=>read(n+'.css')).join('\n');
+const scripts=['engine.js','icons.js','legacy.js','seasons.js','world.js','sea.js','exam.js','events.js','houses.js','diplomacy.js','embassy.js','campaign.js','court.js','palace.js','economy.js','market.js','scenarios.js','appearance.js','chronicle.js','atlas.js','pedigree.js','desk.js'];
+const styles=['style','legacy','detail','dynasty','pedigree','workshop','world','houses','diplomacy','court','market','scenarios','appearance','chronicle','atlas','desk'].map(n=>read(n+'.css')).join('\n');
 
 // 两个可打印的 ASCII 字符可表示 13 位。跳过 <，保证原始数据不会结束 script 标签。
 // 画稿仅改变封装，构建时逐字节回读校验。网页不必再把数 MB 的 data URL 作为 CSS 解析。
@@ -73,7 +73,7 @@ function offline(file,art,app,extraCSS=''){
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f5efdf">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src blob:; font-src data:">
-<title>大明世家 v3.0 · 山河家谱</title>
+<title>大明世家 v3.1 · 掌家有方</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='46' height='46' x='1' y='1' rx='7' fill='%23a33827'/%3E%3Ctext x='6' y='37' font-size='35' fill='%23fff5dc'%3E明%3C/text%3E%3C/svg%3E">
 <style>${css}</style></head>
 <body><div id="root"></div><dialog id="popup" aria-labelledby="dialogTitle"></dialog>

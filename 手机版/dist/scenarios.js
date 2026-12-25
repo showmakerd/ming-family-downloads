@@ -391,6 +391,6 @@ globalThis.Scenarios=(M=>{
       return !!g.end||Boolean(waiting)===!!pending(g);
     }catch{return false;}
   }
-  return {list,get,rules,setup,begin,note,season,settle,nextStop,pending,pull,resume,answer,validEvent,valid,auto,debtText,status};
+  return {list,get,rules,setup,begin,note,season,settle,nextStop,pending,pull,resume,answer,validEvent,valid,auto,debtText,status,owed,levy};
 })(typeof module!=='undefined'?require('./engine.js'):Ming);
 if(typeof module!=='undefined')module.exports=globalThis.Scenarios;

@@ -130,4 +130,35 @@ for(const sex of [0,1]){
   }
   A.deepEqual(clone(g),before);
 }
-console.log('分层小像通过 · 亲生手足、独立变化、收养、再婚、暗脉归宗、改姓、幼主、退位、旧画和四龄发式');
+{
+  // 六项都与先天底稿不同。创建子女前反复看两位家长，完整比较其余游戏进度。
+  const g=start(313),p=g.people[0],q=M.proposal(g,p)[0].q;M.wed(g,p,q);
+  const h=clone(g),limits=[6,8,6,4,4,6];
+  for(const v of h.people)v.locks=v.visage.map((n,i)=>(n+1)%limits[i]);
+  for(const mode of ['standard','lite','reduced'])for(const v of h.people)F.svg(h,v,mode);
+  for(const game of [g,h])for(let i=0;i<12;i++)
+    game.people.push(M.makePerson(game,i%2,game.house,2,0,[p.id,q.id]));
+  for(const v of h.people)delete v.locks;
+  A.deepEqual(clone(h),clone(g));
+  const v=clone(p);v.locks=[0,0,2,-1,-1,0];
+  for(const [rank,role] of [[[3,0],6],[[0,5],7]]){
+    v.rank=rank;v.locks[5]=1;A.equal(F.layers(g,v)[7],1);
+    v.locks[5]=-1;A.deepEqual([F.layers(g,v)[4],F.layers(g,v)[7]],[2,role]);
+  }
+  const original=clone(v);
+  for(const [i,n] of [2,6,16,38,60].entries()){
+    v.outfit=1;v.outfitStage=i;v.born=g.t-4*(n-1);A(F.legacy(g,v));
+    v.born-=4;A(!F.legacy(g,v));
+    A.equal(F.layers(g,v)[1],n<6?0:n<16?1:n<60?2:3);
+    A.deepEqual(v.visage,original.visage);A.deepEqual(v.locks,original.locks);
+  }
+  for(const sex of [0,1])for(const years of [3,12,26,39,65])for(const [i,n] of limits.entries()){
+    const pictures=new Set();
+    for(let j=0;j<n;j++){
+      const locks=[0,0,0,0,1,0];locks[i]=j;
+      pictures.add(F.svg(g,{...p,sex,born:g.t-years*4,locks}));
+    }
+    A.equal(pictures.size,n,'重复部件 '+[sex,years,i]);
+  }
+}
+console.log('分层小像通过 · 512 组遗传、双亲全换装、六项逐件、收养、再婚、暗脉、改姓、幼主、退位、官服解锁、旧画跨龄');

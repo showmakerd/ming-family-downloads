@@ -1,0 +1,38 @@
+/* 掌家案头 */
+.diary:has(.desk-home){gap:clamp(9px,1.45svh,16px)}
+.desk-home{display:flex;width:100%;justify-content:space-between;gap:4px;padding:8px;border-block:1px solid #c8b995;background:#faf4dfb3;color:var(--jade);font:13px/1.45 var(--small)}
+.desk-home span{font-size:clamp(12px,1vw,14px);color:#66573e}
+.desk-home:hover,.desk-tabs button:hover{background:#efe5cb}
+.desk-home.desk-caution strong,.desk-home.desk-caution span,.desk-final strong,.desk-alert b{color:#9c3424}
+.desk-sheet,.desk-posts,.desk-final{display:grid;gap:10px}
+.desk-tabs{display:flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.desk-tabs button{font:14px/1.5 var(--small);padding:8px 3px;flex:auto;min-height:44px}
+.dashboard>.desk-home{border:1px solid #bdad87;border-radius:7px;background:#fff9eaed;min-height:44px;align-items:center;padding-inline:14px}
+.desk-tabs button.desk-picked{background:var(--jade);color:#fffbec}
+.desk-card,.desk-alert,.desk-final{padding:12px 15px;background:#fbf6e8;border:1px solid #d7c9ab;border-left:3px solid var(--jade);border-radius:4px}
+.desk-card,.desk-post{overflow-wrap:anywhere}
+.desk-card>div,.desk-post>div,.desk-actions{display:flex;justify-content:space-between;gap:9px;align-items:center}
+.desk-card strong,.desk-post b:last-child{white-space:nowrap;color:var(--jade)}
+.desk-card small,.desk-post small,.desk-posts>small{display:block;color:#655a48;font-size:13px}
+.desk-card .plainLink{min-height:44px;flex-shrink:0}
+.desk-sheet .desk-card p,.estimate .desk-alert p{margin:5px 0;line-height:1.55}
+.desk-order,.desk-alert{border-left-color:#ae442c;background:#fcf1e1}
+.desk-order strong{color:#963e2d}
+.desk-alert+.desk-alert{margin-top:7px}
+.desk-post{border-bottom:1px dashed var(--line);padding-bottom:8px}
+.desk-post>div{margin:3px 0}
+.desk-final{gap:3px;color:var(--jade);font-size:15px;background:#ecf0e1}
+.desk-actions{position:sticky;bottom:0;flex-wrap:wrap;background:#faf5e6;border-top:1px solid var(--line);padding:9px 0;z-index:1}
+.desk-actions button{min-height:44px;flex:auto;padding:6px 9px}
+.desk-target{outline:2px solid #b7823f;outline-offset:2px}
+.desk-back{position:fixed;z-index:10;right:max(4vw,env(safe-area-inset-right));bottom:calc(17px + env(safe-area-inset-bottom));border:1px solid #f8d9a5;background:var(--jade);color:#fffbee;border-radius:24px;padding:11px 17px;box-shadow:0 3px 12px #2b372b3d}
+body:has(.desk-back){padding-bottom:calc(82px + env(safe-area-inset-bottom))}
+@media(max-width:700px){
+ .desk-home,.desk-home span{font-size:14px;min-height:25px;align-items:center}
+ .desk-home span{display:flex}
+ .desk-card,.desk-alert,.desk-final{padding:9px 11px}
+ .desk-tabs button{font-size:13px}
+ .desk-actions{gap:5px}
+ .desk-actions button{font-size:14px;padding-inline:5px}
+ .desk-back{font-size:14px}
+}

@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f5efdf">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src blob:; font-src data:">
-<title>大明世家 v3.0 · 山河家谱</title>
+<title>大明世家 v3.1 · 掌家有方</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='46' height='46' x='1' y='1' rx='7' fill='%23a33827'/%3E%3Ctext x='6' y='37' font-size='35' fill='%23fff5dc'%3E明%3C/text%3E%3C/svg%3E">
 <style>
 *{box-sizing:border-box}
@@ -1032,6 +1032,7 @@ dialog .meter .forecast{display:none}
 .ft-open .ft-canvas{touch-action:pan-x pan-y pinch-zoom}
 .ft-pins span{position:absolute;transform:translateY(-50%);display:block;left:0;padding:10px 6px 10px 4px;border:1px solid #d4c097;border-left:0;border-radius:0 5px 5px 0;background:#f5eedaf5;box-shadow:1px 1px 4px #6b532518;font:600 14px/1.2 var(--serif);writing-mode:vertical-rl;letter-spacing:.15em}
 .ft-group{display:contents}
+.ft-frame{contain:layout paint}
 .ft-node,.ft-guide{width:108px;height:170px;position:absolute;display:flex;align-items:center;flex-direction:column}
 .ft-guide{height:44px;justify-content:center;margin-top:13px;color:#756b56;font:14px/1.3 var(--small);border:1px dashed #bbaa87;border-radius:5px;background:#f6f1e6}
 .ft-circle-btn{width:100%;height:122px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:1px;padding:1px 0 0;border-radius:10px;color:#353d31;background:transparent}
@@ -1190,6 +1191,14 @@ dialog .meter .forecast{display:none}
 }
 @media(max-height:520px){
 .ft-open .ft-stats,.ft-open .ft-filters,.ft-open .ft-key{display:none}
+}
+
+.ft-panel :is(.ft-config,.ft-stats,.ft-bar button,.ft-context,.ft-context .plainLink,.ft-modes button,.ft-key,.ft-tip,.ft-filters button,.ft-fold,.ft-history,.ft-pins span){font:14px/1.35 var(--small)}
+.ft-panel :is(.ft-circle-btn small,.ft-caption,.ft-avatar-wrap .ft-badge,.ft-tag){font:12px/1.2 var(--small)}
+.ft-panel .ft-circle-btn strong{font:700 15px/1.25 var(--small)}
+.ft-panel .ft-zoom button:not(.ft-pct),.ft-panel .ft-fold[aria-expanded=true]{font-size:20px}
+@media(max-width:480px){
+.ft-panel :is(.ft-stats,.ft-history,.ft-bar button,.ft-context .plainLink,.ft-modes button,.ft-key,.ft-filters button,.ft-config){font-size:13px}
 }
 
 
@@ -2132,10 +2141,16 @@ dialog.popup-new{width:min(740px,95vw);max-width:95vw;max-height:94svh}
 }
 
 .portrait.likeness{background-size:contain;background-position:center top}
+.profileTop:has(.likeness){mix-blend-mode:normal}
+.profileTop .portrait.likeness{position:relative}
 .ft-avatar .portrait.likeness{width:110%;margin-top:0}
 .ft-results .portrait.likeness,.env-person .portrait.likeness,.wm-lady-top .portrait.likeness{background-size:100% auto}
 .af-preview{display:flex;gap:14px;align-items:center;color:var(--jade);padding:8px 10px 0;border-block:1px solid #ceb889;background:var(--grain),linear-gradient(95deg,#eee0bd,#faf7e8 65%)}
-#afFigure{width:min(38%,132px);flex-shrink:0}
+#afFigure{width:min(41%,162px);flex-shrink:0}
+.af-looks{display:flex;gap:8px;margin-top:10px}
+.af-looks button{display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid #c7b692;border-radius:5px;background:#fff9e9;color:#52452f;font:600 15px var(--body);padding:2px}
+.af-looks button:hover{background:#efe3c5}
+.af-looks i{width:.8em;height:.8em;display:inline-block;transform:rotate(45deg);border:1px solid #0002;border-radius:2px}
 #afFigure .portrait{width:100%;margin:0;mask-image:linear-gradient(#000 78%,transparent)}
 .af-preview h3{font:700 22px/1.4 var(--kai);overflow-wrap:anywhere}
 .af-preview .af-age{display:block;font:14px/1.5 var(--small);color:#765025;margin:3px 0}
@@ -2337,6 +2352,45 @@ mask-image:linear-gradient(to right,#000 84%,#000c 92%,transparent 99.8%);
 .wm-panel .wm-actions small,.wm-panel .wm-army-grid small{font-size:12.5px;color:inherit;opacity:1}
 .wm-panel :is(.wm-actions,.wm-army-grid,.wm-mini-btns) button:disabled{opacity:1;background:#f2ebdc;color:#70644f;border-color:#cfc0a5;filter:none;box-shadow:none}
 .wm-panel .wm-mini-btns{flex-wrap:wrap}
+
+
+.diary:has(.desk-home){gap:clamp(9px,1.45svh,16px)}
+.desk-home{display:flex;width:100%;justify-content:space-between;gap:4px;padding:8px;border-block:1px solid #c8b995;background:#faf4dfb3;color:var(--jade);font:13px/1.45 var(--small)}
+.desk-home span{font-size:clamp(12px,1vw,14px);color:#66573e}
+.desk-home:hover,.desk-tabs button:hover{background:#efe5cb}
+.desk-home.desk-caution strong,.desk-home.desk-caution span,.desk-final strong,.desk-alert b{color:#9c3424}
+.desk-sheet,.desk-posts,.desk-final{display:grid;gap:10px}
+.desk-tabs{display:flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.desk-tabs button{font:14px/1.5 var(--small);padding:8px 3px;flex:auto;min-height:44px}
+.dashboard>.desk-home{border:1px solid #bdad87;border-radius:7px;background:#fff9eaed;min-height:44px;align-items:center;padding-inline:14px}
+.desk-tabs button.desk-picked{background:var(--jade);color:#fffbec}
+.desk-card,.desk-alert,.desk-final{padding:12px 15px;background:#fbf6e8;border:1px solid #d7c9ab;border-left:3px solid var(--jade);border-radius:4px}
+.desk-card,.desk-post{overflow-wrap:anywhere}
+.desk-card>div,.desk-post>div,.desk-actions{display:flex;justify-content:space-between;gap:9px;align-items:center}
+.desk-card strong,.desk-post b:last-child{white-space:nowrap;color:var(--jade)}
+.desk-card small,.desk-post small,.desk-posts>small{display:block;color:#655a48;font-size:13px}
+.desk-card .plainLink{min-height:44px;flex-shrink:0}
+.desk-sheet .desk-card p,.estimate .desk-alert p{margin:5px 0;line-height:1.55}
+.desk-order,.desk-alert{border-left-color:#ae442c;background:#fcf1e1}
+.desk-order strong{color:#963e2d}
+.desk-alert+.desk-alert{margin-top:7px}
+.desk-post{border-bottom:1px dashed var(--line);padding-bottom:8px}
+.desk-post>div{margin:3px 0}
+.desk-final{gap:3px;color:var(--jade);font-size:15px;background:#ecf0e1}
+.desk-actions{position:sticky;bottom:0;flex-wrap:wrap;background:#faf5e6;border-top:1px solid var(--line);padding:9px 0;z-index:1}
+.desk-actions button{min-height:44px;flex:auto;padding:6px 9px}
+.desk-target{outline:2px solid #b7823f;outline-offset:2px}
+.desk-back{position:fixed;z-index:10;right:max(4vw,env(safe-area-inset-right));bottom:calc(17px + env(safe-area-inset-bottom));border:1px solid #f8d9a5;background:var(--jade);color:#fffbee;border-radius:24px;padding:11px 17px;box-shadow:0 3px 12px #2b372b3d}
+body:has(.desk-back){padding-bottom:calc(82px + env(safe-area-inset-bottom))}
+@media(max-width:700px){
+.desk-home,.desk-home span{font-size:14px;min-height:25px;align-items:center}
+.desk-home span{display:flex}
+.desk-card,.desk-alert,.desk-final{padding:9px 11px}
+.desk-tabs button{font-size:13px}
+.desk-actions{gap:5px}
+.desk-actions button{font-size:14px;padding-inline:5px}
+.desk-back{font-size:14px}
+}
 
 </style></head>
 <body><div id="root"></div><dialog id="popup" aria-labelledby="dialogTitle"></dialog>
@@ -9242,7 +9296,7 @@ globalThis.Market=((M,E)=>{
         ${row('剩余预计净利',signed(t.net)+' 两')}
         <small>按现有货本、江南补价及风险估算。${o.delay} 天回款，${t.risk?t.risk+'% 概率折半':'保价全收'}${t.escort?'，含镖局护送':''}。${t.bonus?'掌柜加价每箱 '+t.bonus+' 两。':''}交一箱退押一两，逾期或解约扣未交押银。</small>
         ${t.missing?btn('biz:source:'+o.k+':'+t.missing,'补购 '+t.missing+' 箱 · 江南 '+E.quote(g,o.k).buy*t.missing+' 两 ›','plainLink'):''}`;
-      return `<section class="em-card">${heading}${detail}${buttons}</section>`;
+      return `<section class="em-card" data-order="${id}">${heading}${detail}${buttons}</section>`;
     }).join('');
     return (deliveries?card('在途交单','到期自动收银',deliveries):'')+
       `<div class="em-orders">${orders}</div>`+card('三房协力','管事交印或故去，解封余货并退押',
@@ -9708,11 +9762,11 @@ globalThis.Scenarios=(M=>{
       return !!g.end||Boolean(waiting)===!!pending(g);
     }catch{return false;}
   }
-  return {list,get,rules,setup,begin,note,season,settle,nextStop,pending,pull,resume,answer,validEvent,valid,auto,debtText,status};
+  return {list,get,rules,setup,begin,note,season,settle,nextStop,pending,pull,resume,answer,validEvent,valid,auto,debtText,status,owed,levy};
 })(typeof module!=='undefined'?require('./engine.js'):Ming);
 if(typeof module!=='undefined')module.exports=globalThis.Scenarios;
 
-/* 山河家谱 · 小像。编号按轮廓、眉眼、发式、发色、肤色、衣饰排列。
+/* 掌家有方 · 小像。编号按轮廓、眉眼、发式、发色、肤色、衣饰排列。
  * 传给后代的是底稿 visage。locks 仅供装扮，不参与遗传或人物数值。 */
 globalThis.Appearance=(M=>{
  'use strict';
@@ -9772,120 +9826,212 @@ globalThis.Appearance=(M=>{
    const a=v.map((x,i)=>p.locks?.[i]>=0?p.locks[i]:i===5&&clothes>=0?clothes:x);
    const pinned=p.locks?.[2]>=0;
    if(!pinned)a[2]=(a[2]+[2,1,0,3][age])%6;
-   return [p.sex,age,...a,+(p.locks?.[3]>=0),+pinned];
+   return [p.sex,age,...a,+(p.locks?.[3]>=0),+pinned,+(age===2&&M.age(g,p)>=34)];
  }
- // 画布 144 × 180。颈心 (72,111)，发髻 (72,28)，耳根 (39,78)/(105,78)，
- // 眉眼 (54,76)/(90,76)，下颌 (72,114)，交领 (72,138)。各龄以颈心为锚。
- const faces=[
-   'Q39 92 49 101Q63 114 72 114Q81 114 95 101Q105 92 105 77',
-   'Q35 96 50 106Q61 113 72 113Q83 113 94 106Q109 96 105 77',
-   'L42 96Q44 103 57 110Q63 114 72 114Q81 114 87 110Q100 103 102 96L105 77',
-   'Q42 102 55 110Q65 118 72 118Q79 118 89 110Q102 102 105 77',
-   'L45 98L61 111Q72 118 83 111L99 98L105 77',
-   'Q38 91 54 102L66 112Q72 117 78 112L90 102Q106 91 105 77'
- ];
- const hairInk=[['#181a20','#46444a'],['#372624','#704637'],['#422e29','#986045'],['#383d42','#737574']];
- const skins=[['#fff3df','#ebb697'],['#ffe7ce','#dc9e81'],['#f6d2ad','#c18563'],['#eaba8a','#ad694b']];
- const dyes=[['#245d59','#7daf99'],['#3b5369','#8faac1'],['#943e35','#d78264'],['#755177','#c3a0bd'],
-   ['#936335','#dbb476'],['#445c48','#9fa689'],['#9c2c25','#e46546'],['#223546','#59718a'],
-   ['#b37618','#ffdf6d'],['#654434','#c9894a'],['#773331','#eaa255']];
- const black='#382823',gold='#efc56f',rice='#fff1cf',jade='#6fc6aa';
- const path=(d,fill='none',stroke='none',sw=1)=>'<path d="'+d+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+sw+'"/>';
- const line=(d,c=black,w=1)=>path(d,'none',c,w);
- const oval=(x,y,rx,ry,c)=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+rx+'" ry="'+ry+'" fill="'+c+'"/>';
- const dot=(x,y,r,c)=>oval(x,y,r,r,c);
+ // 掌家有方 · 古风二次元小像。以六格试绘为比例稿，统一面向右侧制版。
+ // 坐标为 512×640，颈心 (259,350)。以整个人物为单位转向，近眼和远眼分别绘制。
+ const hairInk=[['#382a29','#241c20','#503d37'],['#51332a','#321e1b','#704434'],
+   ['#774a38','#4d3027','#935c43'],['#424349','#2c2e36','#626269']];
+ const skinTones=[['#ffe6cd','#edb696'],['#ffdab6','#e8a87d'],['#ffce9f','#db9568'],['#eeb384','#bf7754']];
+ const dyes=[['#547166','#334a42','#94b5a2'],['#475776','#2d374f','#91a6bd'],
+   ['#cf6d53','#a34a3a','#f3b07a'],['#8a708d','#624c69','#d4a8b8'],
+   ['#d79849','#ac6437','#f7c373'],['#81967c','#546d59','#bdd0a4'],
+   ['#b33e34','#822a27','#e19551'],['#394960','#222f45','#8396a2'],
+   ['#d59531','#ae561f','#ffdf6d'],['#a6724b','#714337','#dfb373'],['#973f34','#63272b','#f7c465']];
+ const ink='#3b231e',paper='#fff2d9',red='#b84730',jade='#96bca0';
+ const path=(d,c='none',s=ink,w=3.1)=>'<path d="'+d+'" fill="'+c+'" stroke="'+s+'" stroke-width="'+w+'"/>';
+ const fill=(d,c)=>path(d,c,'none',0);
+ const line=(d,c=ink,w=2.6)=>path(d,'none',c,w);
+ const oval=(x,y,rx,ry,c,s='none',w=2)=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+rx+'" ry="'+ry+'" fill="'+c+'" stroke="'+s+'" stroke-width="'+w+'"/>';
+ const dot=(x,y,r,c,s)=>oval(x,y,r,r,c,s);
  const group=(t,s)=>'<g transform="'+t+'">'+s+'</g>';
- const mirror=s=>s+group('translate(144) scale(-1 1)',s);
- const flower=(x,y,c)=>group('translate('+x+' '+y+')',
-   [0,72,144,216,288].map(a=>group('rotate('+a+')',oval(0,-3,2.2,3.1,c))).join('')+dot(0,0,1.8,gold));
- const wash=(id,a,b,radial=false)=>'<'+(radial?'radialGradient':'linearGradient')+' id="'+id+'" '+
-   (radial?'cx=".43" cy=".55" r=".62"':'x2=".82" y2=".46"')+'><stop stop-color="'+a+'"/><stop offset="1" stop-color="'+b+'"/></'+(radial?'radialGradient':'linearGradient')+'>';
- // 眉头、眉峰、眼尾、眼睑开合和瞳仁独立于年龄。坐标为左眼，另一侧镜像。
- const gaze=[[64,61,0,5,3.4],[65,64,2,6,3.8],[64,57,-2,4,3],[62,62,1,3,2.8],
-   [65,58,-3,5,3.3],[66,60,1,7,4],[63,56,-1,6,3.5],[66,64,-1,3,2.6]];
- function eyes(eye,f,age,h,lite){
-   const [b,c,t,r,u]=gaze[eye],a=75+t;
-   const lid='M44 '+a+'Q53 '+(75-r)+' 63 76';
-   const arch=age<2?b:c;
-   const brow='M42 '+(b+2)+'Q49 '+(arch-3)+' 62 '+(b+1)+'L62 '+(b+(f||age<2?3:4))+'Q47 '+(arch-1)+' 42 '+(b+2);
-   const ink=path(brow,h)+path(lid+'Q54 '+(75+r)+' 44 '+a,'#fff4e4')+
-     oval(54,75.3,u,r*.57,'#664235')+dot(54,74.9,u*.66,'#271c19')+
-     path(lid+'Q52 '+(73-r)+' 42 '+(a-1),black)+line(lid,black,1.1)+dot(55.3,74,.95,'#fff')+
-     (lite?'':line('M45 '+(a-2.9)+'Q52 '+(72-r)+' 59 72M47 78Q51 '+(76+r*.45)+' 57 '+(76+r*.33),'#995d47',.68));
-   return mirror(age<2?group('translate(54 '+(age?76:79)+') scale('+(age?'1.04 1.10':'1.09 1.23')+') translate(-54 -75)',ink):ink);
+ const move=(x,y,s)=>group('translate('+x+' '+y+')',s);
+ const tilt=(a,x,y,s)=>group('rotate('+a+' '+x+' '+y+')',s);
+ const flower=(x,y,c)=>move(x,y,[0,72,144,216,288].map(a=>tilt(a,0,0,oval(0,-11,7,10,c,'#775031',1.8))).join('')+dot(0,0,5,'#ae5b27'));
+ // 下颌六型，轮廓来自底稿。幼龄保留颌宽差异，但缩短下庭、抬高面颊。
+ const jaw=[
+  'C380 298 349 337 309 368Q298 377 284 371Q206 334 182 281',
+  'C386 312 338 362 290 365Q211 356 179 282',
+  'Q380 308 351 346L315 369Q302 377 278 369L207 329Q194 319 180 281',
+  'C374 309 344 359 312 383Q301 392 288 385Q211 340 187 282',
+  'L368 305Q365 324 327 361L303 375Q295 379 281 372L215 334L182 281',
+  'Q379 305 344 336L309 371Q299 383 287 376Q206 333 188 279'
+ ];
+ // 眉峰、眉尾、眼裂开合、上扬幅度、瞳仁、眉头，左右眼受透视单独定位。
+ const expressions=[
+  [0,-1,1,0,15,1],[3,4,1.15,1,17,-3],[8,1,.93,-4,14,-5],[1,0,.78,4,14,-1],
+  [6,-6,.91,-5,14,6],[5,3,1.08,2,16,0],[3,-4,.97,-2,15,3],[1,2,.83,0,13,0]
+ ];
+ function eyes(key,index,f,age,h,lite){
+   const [peak,tail,height,slant,iris,brow]=expressions[index];
+   const child=age===0,teen=age===1,old=age===3,soft=f||teen||child;
+   const happy=old&&(index===3||index===6||index===1);
+   const browColor=old?h:'#382622',pen=old?'#765a45':ink;
+   const eyebrow=soft?3.4:9,dy=child?12:teen?5:0;
+   const near=soft?-46:-26,far=soft?-40:-27;
+   let result=move(0,dy,
+     path('M208 '+(226+near+tail)+'Q237 '+(205+near-peak)+' 294 '+((soft?213:225)+near+brow)+'l-4 '+eyebrow+'Q236 '+(211+near-peak+eyebrow)+' 208 '+(226+near+tail)+'Z',browColor,pen,1.7)+
+     path('M328 '+((soft?211:219)+far+brow)+'Q357 '+(195+far-peak)+' 377 '+(211+far+tail)+'Q360 '+(204+far-peak)+' 330 '+((soft?211:219)+far+brow+eyebrow)+'Z',browColor,pen,1.7));
+   const open=height*(child?1.46:teen?1.22:f?1.01:old?.84:.85);
+   for(const side of [0,1]){
+     const cx=side?354:262,cy=(side?218:231)+dy,x=side?.95:1;
+     const lid=side?'M-25 8Q-12 -18 19 -16L26 -21':'M-41 -14L-33 -10Q-7 -26 28 3';
+     const shape=side?'M-25 8Q-9 -15 19 -15Q23 3 12 11Q-4 14 -25 8Z':'M-33 -10Q-3 -23 28 3Q22 15 -8 14Q-24 10 -33 -10Z';
+     const id=key+'i'+side;
+     const pupil=(side?5:8)+(index%3),k=child?1.23:teen?1.1:1;
+     let eye=happy?fill(side?'M-23 7Q1 -25 23 -7Q3 -9 -23 7':'M-35 0Q-2 -34 29 7Q-4 -11 -35 0',ink):
+       '<defs><clipPath id="'+id+'">'+fill(shape,'white')+'</clipPath></defs>'+
+       fill(shape,'#fff7e9')+
+       '<g clip-path="url(#'+id+')">'+oval(pupil,0,iris*k*(side?.77:1),iris*1.23,'#57321f')+
+       (lite?'':oval(pupil,10,iris*k*(side?.58:.82),iris*.73,'#92562b'))+
+       oval(pupil,-3,iris*k*(side?.53:.66),iris*.96,'#341f19')+
+       dot(pupil-5,-7,child||teen?3.4:2.7,'#fffaee')+'</g>'+
+       line(side?'M-19 10Q-2 14 10 11':'M-22 8Q-7 16 12 12','#9e5942',1.45)+
+       line(lid,ink,soft?2.8:3.2)+fill(side?'M-25 8Q-8 -23 27 -21L18 -14Q0 -14 -25 8':'M-42 -13Q-3 -31 29 4Q-4 -18 -30 -9Z','#35211a');
+     if(!lite)eye+=line(side?'M-20 -9Q-10 -21 9 -22':'M-23 -22Q-2 -29 14 -16','#ae674c',1.3);
+     if(f&&!old&&!child)eye+=line(side?'M18 -16l5 -9':'M-32 -12l-6 -10',ink,2);
+     // 降低远眼外眦；幼童圆睁，少年放松。只调眼白和眼睑的比例，不作左右镜像。
+     const angle=side?12-slant+(soft?3:0):slant-(soft?13:6);
+     result+=move(cx,cy,group('rotate('+angle+') scale('+(x*k)+' '+open+')',eye));
+   }
+   return result;
+ }
+ function clothes(f,age,cloth,skin,shadow,lite){
+   const [c,d,edge]=dyes[cloth],official=cloth>=6,high=(f||age===0)&&!official;
+   const collar=official?'#452d29':'#503127';
+   let body=path('M-16 640L-8 535Q7 478 62 453L180 396L200 366L317 354L343 393L455 449Q514 474 529 553L535 640Z',c,collar,4);
+   body+=fill('M38 641Q54 584 57 468Q95 527 98 640M123 427L206 583L133 513L106 440M461 455Q443 558 464 640H520L516 536Q488 508 461 455M330 386L398 424L295 558Z',d);
+   if(!lite)body+=line('M58 470Q83 512 90 542M454 458Q434 510 441 565M426 478L409 519',collar,2.4);
+   body+=path('M194 277Q213 352 180 398Q218 454 274 477L330 399Q302 346 319 298Z',skin)+
+     fill('M197 300Q211 367 185 391L250 444L213 379Q232 341 315 383L307 306Z',shadow);
+   if(high){
+     body+=path('M175 378Q220 405 280 449Q293 417 321 375L344 401L279 476L163 410Z',paper,collar,2.4)+
+       path('M163 384Q275 434 280 466Q286 433 326 383L352 411Q319 442 290 493V640H274L275 495Q244 474 153 422Z',c,collar)+
+       line('M168 396Q259 439 281 479Q293 446 333 399',edge,5)+
+       path('M278 490q-18 -15 -27 -4q-2 10 27 8h9q25 6 25 -6q-1 -8 -23 1Z',edge,collar,2.5)+dot(285,491,6,c,collar);
+   }else{
+     body+=path('M193 353L286 471L258 519L161 395Z',paper,collar)+
+       path('M169 375L271 499L245 539L141 409Z',c,collar)+
+       path('M310 354Q285 428 129 644H194L345 397Z',paper,collar)+
+       path('M335 369L153 640H217L360 407Z',c,collar)+
+       line('M344 390L179 640M162 391L227 474',edge,official?8:4);
+     if(official)body+=path('M211 640V533H386V640',d,collar,3)+line('M221 640V543H376V640',edge,4)+
+       line('M243 580Q270 573 292 590L306 568Q310 562 330 569Q313 571 312 588L355 577L336 597L309 605L283 629L286 605Z',edge,5)+
+       dot(343,561,8,cloth===8?'#ffdf6d':'#f4c27e');
+   }
+   return body;
+ }
+ function hairParts(f,age,hair,h,shade,glow,cloth,pinned,lite){
+   const old=age===3,kid=age===0,teen=age===1;
+   const bandColor=kid?['#c24836','#718d64','#df9746',f?'#9780a1':'#25353b','#418479','#972d24'][hair]:hair===5&&!f?red:dyes[cloth][2];
+   const formal=!pinned&&(cloth===8||cloth===9||cloth===10);
+   const buns=!formal&&(kid||f&&hair===0||teen&&hair===1&&!f);
+   const clothCap=!f&&hair===3&&!kid;
+   const cap=!formal&&(clothCap||(!pinned&&!f&&cloth===6&&!kid));
+   const shaft=old?'#ad7344':'#89502e';
+   const pin=(x,y)=>move(x,y,path('M-63 -8L62 4Q72 10 61 15L-64 -2Z',shaft,ink,2)+dot(-62,-6,7,jade,ink));
+   function bun(x,y,r){
+     return move(x,y,group('scale('+(r/50)+')',path('M-49 2C-50 -42 3 -55 32 -32Q67 -9 32 28Q-17 59 -49 2Z',h)+
+       fill('M-48 4Q-24 25 8 9Q28 6 46 -10Q50 10 21 32Q-21 48 -48 4',shade)+
+       (lite?'':line('M-27 22Q-50 -12 -9 -39M-21 10Q-9 -35 33 -27',glow,4))+
+       path('M-38 18Q-7 34 31 16L41 27Q6 46 -40 31Z',bandColor,ink,2)));
+   }
+   let back='',front='',acc='';
+   if(buns){
+     back=bun(126,110,47+hair%3*4)+bun(302,68,47+hair%2*7);
+   }else if(f){
+     back=bun(117,137,69)+bun(214,83,67);
+     if(hair===3)back+=bun(247,59,55);
+     if(hair===5)back+=bun(100,89,48);
+   }else if(!cap&&!formal)back=bun(224,64,57)+pin(226,65);
+   if(f&&hair!==1&&!buns)back+=path('M112 94C30 128 50 202 69 220C34 280 74 343 153 328L222 283Z',h)+
+      fill('M61 194Q76 224 128 211Q87 282 168 304Q73 340 64 261Q61 237 74 220Z',shade);
+   if(!f&&hair===2&&!kid)back+=path('M134 161Q86 277 115 337Q129 368 97 443Q172 409 182 354Q170 426 214 440L252 246Z',h);
+   if(f&&hair===1&&!buns){
+     for(const [x,k] of [[124,-1],[361,1]])for(let i=0;i<6;i++){
+       back+=oval(x+i*k*5,280+26*i,21-i,23,h,ink,3);
+       if(i===5)back+=path('M'+(x+i*k*5-10)+' 406l-8 82l18 -14l11 13l3 -82Z',bandColor,ink,2);
+     }
+   }
+   const base=path('M156 308C86 259 68 137 160 90C232 42 348 76 375 153Q392 184 371 240L280 293L172 323Z',h,ink,4);
+   back+=base;
+   const tuft=path('M114 248C59 159 130 62 234 70Q305 58 362 123Q386 152 384 199L356 168Q322 144 281 141Q224 142 188 176L163 249L150 229L128 219Z',h);
+   const split=path('M110 239C54 175 106 84 208 73Q272 48 313 91Q380 101 390 192Q372 157 325 145L312 122Q289 159 259 170L274 146Q203 213 153 210L143 253L123 219Z',h);
+   const fringe=path('M110 250C47 173 118 70 201 74Q241 56 284 80Q355 76 389 136L365 130Q397 159 396 211Q384 175 349 155L354 177L320 149L308 193L296 158L281 189Q278 133 250 122Q256 173 208 207L219 174L179 203L158 248L142 210Z',h);
+   const smooth=path('M106 251Q63 203 108 144C108 92 176 39 253 80C333 46 388 121 389 181Q373 150 316 137Q286 134 258 113Q234 175 173 185L155 264Q125 195 106 251Z',h);
+   front=kid?[fringe,split,fringe,tuft,fringe,split][hair]:[old?tuft:split,f?split:fringe,f?smooth:split,f?smooth:tuft,tuft,f?smooth:tuft][hair];
+   front+=fill('M101 176Q119 214 175 189L157 235Q137 215 111 235Q98 209 101 176',shade);
+   if(!lite){
+     front+=line('M137 164Q161 109 227 99M184 105Q214 88 263 93M296 98Q343 115 358 143',glow,4);
+     if(old)front+=line('M115 178Q126 121 178 99M139 188Q172 171 190 139M182 135Q212 111 239 110M308 113Q334 117 364 150','#fff4d9',3.4);
+     if(f&&!kid)front+=line('M185 163C130 221 226 247 163 327M353 145Q398 196 382 260',h,3);
+   }
+   if(buns){
+     acc+=path('M121 138C96 178 98 286 61 338L48 313L32 315Q72 267 99 139Z',bandColor,ink,2.4)+
+       path('M120 141Q118 216 90 276L80 255L72 249Q102 203 104 133Z',bandColor,ink,2.3)+
+       path('M92 131Q53 92 73 156L100 151Q125 171 132 113Q121 108 92 131Z',bandColor,ink,2.3)+
+       dot(100,142,10,bandColor,ink);
+     if(hair===1||hair===3)acc+=flower(106,139,'#f9d3a4');
+   }else if(f&&hair!==4){
+     acc+=line('M58 109L153 153','#6d402b',10)+line('M58 109L153 153','#dca44a',5)+
+       flower(117,137,hair===5?'#fc9182':'#ffc96e');
+     if(hair===5)acc+=line('M112 149L80 236M93 175L73 213','#ab6d35',3)+dot(80,236,7,jade,ink);
+   }
+   if(!formal&&(hair===4||hair===5&&(!f||kid)||kid&&hair===3))acc+=path('M107 165Q243 79 371 135L379 170Q261 115 108 202Z',bandColor,ink,3)+
+     path('M257 127L276 104L301 127L278 150Z',paper)+dot(278,127,9,jade,ink);
+   if(!formal&&!f&&hair===5&&!kid)acc+=path('M111 183Q53 248 70 337L84 318L106 333Q78 256 129 184Z',red,ink,3);
+   if(cap)acc+=path('M125 73L52 275L148 228L214 66Z','#4a3836')+path('M122 213L113 131L134 55Q225 15 326 25L370 89L379 155Q247 108 122 213Z',hair===3?'#25353b':'#3a3033',ink,4)+
+     fill('M134 56L178 91L153 189L122 209L114 133Z','#1c2228')+
+     line('M114 131Q198 56 354 66M134 55L154 103','#1e1518',4);
+   if(!f&&hair===3&&!kid)acc+=fill('M125 208Q186 144 269 143Q177 168 124 219Z',shade);
+   if(formal){
+     const rim=cloth===9?'#c59259':'#ffdf6d';
+     acc=path('M113 133Q95 39 152 25Q238 3 265 71L138 142Z','#352c2d')+
+       path('M111 190Q105 105 155 74Q237 24 317 57Q366 80 377 148Q252 103 111 190Z','#282732')+
+       line('M121 173Q252 90 368 135M144 161Q144 88 191 59M342 125Q340 80 304 57',rim,5)+
+       path('M232 85L291 81L297 123L239 132Z','#ad672c',ink,2)+
+       dot(265,105,17,rim,ink)+dot(265,105,10,cloth===10?jade:'#ac372b');
+   }
+   return {back,front:front+acc};
  }
  function draw(features,lite=false,key='a'){
-   const [f,age,face,eye,hair,color,skin,cloth,lockedColor,pinned]=features;
-   const [ink,shine]=hairInk[color],[light,dark]=skins[skin],[base,pale]=dyes[cloth];
-   const old=age===3,kid=age===0,teen=age===1,royal=cloth===8||cloth===9;
-   const grey=old&&!lockedColor;
-   const h=grey?['#62605b','#7b6c61','#958678','#b7b5ac'][color]:ink,glow=grey?'#e8dfcf':shine;
-   const ref=n=>'url(#'+key+n+')',inkWash=ref('h'),skinWash=ref('s'),silk=ref('c');
-   const defs=wash(key+'h',glow,h,true)+wash(key+'s',light,dark,true)+wash(key+'c',pale,base)+
-     (lite?'':wash(key+'b',kid?'#e57b674f':'#ca534439','#dc887400',true));
-   const edge=royal?'#ffe792':gold;
-   const robe=path('M55 110Q40 120 17 128Q2 135 0 164V180H144V164Q142 135 127 128Q104 120 89 110',silk,base)+
-     path('M53 113L90 154L75 169L40 119L50 113M92 112L105 119L53 180H34Z',base)+
-     path('M52 108L79 138L72 146L46 113ZM92 108L98 113L45 180H34Z','#fff8e6',base)+
-     line('M42 117L68 151M102 117L52 179',edge,2)+
-     (lite?'':mirror(line('M10 176Q17 147 13 140M18 166L24 131M41 154L28 129',base,1.3)+
-       line('M23 151q-6-5-9 2q-1 6 4 5q3-1 0-3M21 149q8-9 11-4q4 6-3 7q-3 1-2-3M24 150q-1-8 6-11',edge,.9)))+
-     (kid?path('M38 127Q72 151 106 127L106 146Q74 179 38 146Z',base,edge,2)+flower(72,148,edge):
-      royal?mirror(line('M122 156q-18-7-10-14q6-4 10 3q-8 2-6-2M119 153q10-9 13 0q-4 6-9 4q-10-3-12 7',edge,2)):'');
-   const neck=path('M55 94L56 112L72 132L88 112L89 94',dark)+path('M57 110L72 131L84 116L73 119Z',light);
-   const folds=lite?'':mirror(line('M6 177Q10 149 15 140M17 169L22 143M117 130Q124 152 123 167M110 132Q117 146 126 153','#fff6cf56',.8)+
-     line('M13 178Q15 166 20 159M28 178Q28 153 22 140M37 151Q35 139 31 132M109 175L112 159L123 167','#26171236',1.2));
-   const ear=mirror(oval(39,79,6,10,dark)+line('M37 76Q35 70 41 77L39 83','#a3654e',1.1));
-   const scalp=path('M36 75Q25 24 72 22Q119 24 108 75L103 93H41Z',inkWash,h,1.5);
-   const cheeks=kid?'Q35 94 '+(42+face)+' 101Q56 '+(113+face%2)+' 72 '+(113+face%3)+'Q88 '+(113+face%2)+' '+(102-face)+' 101Q109 94 105 77':faces[face];
-   const skinPath='M39 77'+cheeks+'Q106 35 72 34Q38 35 39 77Z';
-   const marks=old?mirror(line('M37 74l6 2-6 2m3 4l7-2M47 81q7 5 13 1M63 90q-5 1-6 10M56 56l13 1M53 53l14 1','#976854',.8)):'';
-   const beard=old&&!f?path('M49 100Q55 113 72 109Q89 113 95 100Q92 123 73 133Q52 123 49 100',inkWash)+
-     mirror(path('M71 94Q62 93 55 105L69 98',h)+line('M62 110q3 13 11 18M55 109q2 10 7 13',glow,.9)):'';
-   const facePart=path(skinPath,skinWash,'#975741',.85)+
-     (lite?'':mirror(oval(50,kid?89:86,13,7,ref('b'))))+
-     eyes(eye,f,age,old?'#63554c':ink,lite)+marks+
-     (kid?line('M70 88q2 2 5 0','#a26752'):path('M73 74Q71 85 68 88L73 90L76 89L72 87Z',dark)+line('M67 88Q71 91 75 89M77 88l1 1','#8c503c',.8))+
-     group('translate(72 98) scale('+(kid?'.74':teen?'.87':'1')+') translate(-72 -98)',
-       path('M62 97Q68 97 70 96L72 97L74 96Q76 97 82 97Q72 '+(f?'107':'104')+' 62 97',f?'#be5044':'#bb6a55')+
-       line('M62 97Q72 '+(eye%3?100:102)+' 82 97','#85392f',.9)+line('M69 100h5','#ffc5a7',.8))+beard;
-   const bun=(x,y,r)=>oval(x,y,r,r*.88,inkWash)+line('M'+(x-r*.69)+' '+y+'q4-'+Math.floor(r*.65)+' '+r+'-'+Math.floor(r*.4),glow,1.5);
-   const double=(kid&&hair%2===0)||f&&hair===0||teen&&hair===1;
-   const top=double?mirror(bun(39,33,10+hair%3*2)+line('M31 42L48 35',edge,2.4)):
-     f&&hair===3?mirror(oval(58,27,13,18,inkWash)+dot(48,29,2,rice))+bun(72,19,16):
-     f&&hair===5?bun(95,28,18):bun(72,20,(kid?9:12)+hair%3*2)+
-     path('M56 23L87 23L85 30L59 30Z',base,edge,1.5);
-   const part=hair%3;
-   const fringe=path(['M36 70Q27 23 71 26Q115 20 108 68Q92 59 69 42Q57 53 43 58L40 80Z',
-     'M35 73Q27 25 72 24Q119 25 108 72L100 56L79 58L75 49L73 58L51 57L49 51L43 59L40 78Z',
-     'M36 73Q25 25 71 23Q118 26 108 75Q101 45 87 37Q68 53 40 60L39 78Z'][part],inkWash)+
-     (lite?'':mirror(line('M38 55Q40 35 68 30M38 47Q42 36 54 33M35 66Q31 45 43 37',glow,.86)+
-       line('M42 55Q37 79 44 87M41 88Q38 96 43 100',h,.87)));
-   const pair=mirror(line('M46 46L26 26M46 43L25 32',gold,1.5)+flower(27,28,rice)+dot(25,34,2.4,jade));
-   const plait=mirror(path('M38 66Q14 110 38 149Q35 124 44 99Z',inkWash)+
-     line('M36 80Q25 109 34 132M39 99L36 125',glow,1.1));
-   const tail=hair===1&&f?mirror([0,1,2,3,4,5].map(i=>oval(35-i*1.5,88+9*i,7-i*.5,8,inkWash)).join('')+
-     path('M27 132L19 155L32 147Z',h)+line('M22 137L30 139',edge,3)):
-     hair===2||hair===5?plait:'';
-   const kerchief=path('M34 55Q37 29 40 14L69 10L104 15Q107 26 110 55Q73 34 34 55Z','#25353b','#1c282f',1.5)+
-     line('M37 47Q67 31 108 47M71 13L71 39','#627575',1.5)+dot(72,41,4,gold)+dot(72,41,2.5,jade);
-   const band=path('M34 48Q68 31 110 47L108 58Q75 42 35 57Z',hair===5?'#8b3027':base,edge,1.2)+
-     path('M66 44L72 39L78 44L72 50Z',jade,edge);
-   const pin=f?flower(39,46,[rice,jade,'#ef877c'][part])+line('M34 47v19',gold)+dot(34,67,2,jade):
-     double?mirror(line('M31 35l-3 22m7-19l-3 13','#b94332',2.2)):
-       line('M51 29L95 21',gold,2)+dot(95,21,2.5,jade);
-   const trim=hair===3&&!f?kerchief:hair===5&&f?flower(100,35,'#e6725d')+flower(110,40,rice)+
-     line('M111 45v34M115 44v27',edge)+dot(111,81,2.3,jade)+dot(115,72,2,rice):
-     hair>=4?pin+band:hair===3?pair+mirror(flower(51,36,'#e7866f')):hair===2&&f?pin+pair:pin;
-   const strands=lite?'':mirror(line('M36 56Q36 41 49 36M36 48Q41 34 56 32M42 51Q41 43 47 40M63 29Q51 30 46 32','#fff6d32c',.86)+
-     line('M40 57Q38 75 45 86M43 54Q40 64 45 73',h,.85));
-   const crown=royal?path('M53 35L49 19L61 25L72 13L83 25L95 19L91 35Z',cloth===8?'#c4862d':'#57422f',edge,1.7)+
-     dot(72,28,4,'#a73322')+line('M53 33L91 33',edge,2):'';
-   const head=top+scalp+ear+facePart+fringe+strands+(royal&&!pinned?crown:trim);
-   const scale=['1.12 .95','1 .98','1 1','1 1'][age];
-   return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144 180" stroke-linecap="round" stroke-linejoin="round"><defs>'+defs+'</defs>'+
-     group('translate(72 111) scale('+(kid?'.81':teen?'.92':'1')+' 1) translate(-72 -111)',neck+robe+folds)+tail+
-     group('translate(72 111) scale('+scale+') translate(-72 -111)',head)+'</svg>';
+   const [f,age,face,eye,hair,color,skin,cloth,lockedColor,pinned,mature]=features;
+   const old=age===3,kid=age===0,teen=age===1;
+   const [h,b,g]=old&&!lockedColor?[['#d3c1b6','#ac9488','#ede2d7'],['#b6a092','#927d70','#ddc9b7'],
+     ['#c4a690','#a7826c','#ebd4c0'],['#bcbac0','#95919a','#dfd9d6']][color]:hairInk[color];
+   const [light,dark]=skinTones[skin],outline='#683927';
+   const {back,front}=hairParts(f,age,hair,h,b,g,cloth,pinned,lite);
+   const soft=kid||teen,chin=[311,288,326,305,319,298][face],depth=[370,363,368,376,373,372][face];
+   const lower=soft?'Q'+(kid?416:395)+' 321 '+chin+' '+depth+' Q'+(kid?215:237)+' '+(depth+5)+' 175 282':jaw[face];
+   let head=path('M171 284Q119 162 211 107Q288 57 356 136Q384 167 378 250'+lower+'Z',light,outline,3.4);
+   head+=fill('M154 222Q190 197 267 139Q352 136 374 191Q341 70 212 107L137 165L151 232L173 238L192 175Z',dark);
+   head+=move(0,kid?16:teen?5:0,
+     path('M176 247C125 185 109 264 150 290Q174 308 189 293',light,outline,3)+
+     path('M146 258Q137 221 168 253Q154 268 174 280Q148 279 146 258',dark,outline,2));
+   head+=eyes(key,eye,f,age,h,lite);
+   if(kid){
+     head+=line('M318 277q9 -4 10 6',outline,3)+path('M277 310Q307 294 344 301Q346 343 312 342Q290 342 277 310Z','#874332',outline)+
+       fill('M285 320Q313 302 337 321Q317 358 285 320','#ef9071');
+   }else{
+     const smile=teen||f||old||eye===3;
+     head+=line(teen?'M320 258l7 10l-4 8':f?'M320 236Q322 259 328 267L319 278':'M317 233L335 268L325 281',outline,2.6);
+     head+=fill(smile?'M281 304Q305 329 336 307Z':'M281 311Q305 324 343 303Z','#e99876')+
+       line(smile?'M281 304Q298 317 336 307':'M280 311Q308 315 343 303',outline,3.1);
+   }
+   if(!lite&&soft)head+=line('M226 277l4 8M235 274l4 7M245 274l3 5M362 259l4 6M369 255l4 6','#e78e63',2.6);
+   if(old){
+     if(!lite)head+=line('M243 158Q280 166 314 153M255 168L285 167M218 239l-19 12M216 244l-10 12M229 251Q253 258 266 253M368 232l7 7M285 270Q241 291 245 315',dark,2.8);
+     if(!f)head+=path('M258 345L271 360L279 342L284 362L298 330L305 349L316 339L319 354L335 335Q358 385 322 486L323 438L296 523Q239 463 255 392L236 439Q235 381 258 345Z',h,'#805d49',2.6)+
+       fill('M252 385L261 364L254 415L272 387L265 458L286 494Q246 461 252 385M323 361L332 352Q343 398 329 425Z',b)+
+       path('M312 281Q368 271 361 322L349 378Q351 319 324 310L304 302L311 309L272 301Q240 302 215 394Q217 311 244 290Q255 280 312 281Z',h,'#805d49',2.5)+
+       line('M230 335Q243 296 268 294M280 375Q269 417 278 433M309 370Q311 400 295 438',g,4);
+   }else if(!f&&mature){
+     head+=path('M309 292Q342 284 352 298L336 297L340 301L309 299Q290 309 266 307L274 301L268 303Q289 290 309 292Z',h,ink,1.9)+
+       fill('M298 326L316 323L309 334ZM267 359L284 365L283 356L290 361L300 348L300 355L316 344L315 351L328 345L318 374L303 392L301 386Z',h);
+   }
+   const body=clothes(f,age,cloth,light,dark,lite)+tilt(kid?-7:teen?-3:0,263,265,back+head+front);
+   return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 640" stroke-linecap="round" stroke-linejoin="round">'+
+     ((f&&!soft||!f&&old)?group('translate(512 0) scale(-1 1)',body):body)+'</svg>';
  }
  function svg(g,p,mode='standard'){return draw(layers(g,p),mode==='lite','v'+(Number.isSafeInteger(p.id)?p.id:0));}
  // 族谱高频重绘只传短地址。等待当前整批节点插入后，再释放离屏的旧画。
@@ -9919,6 +10065,14 @@ globalThis.Appearance=(M=>{
    }
    if(blob&&cache.size>192&&trimTimer===null)trimTimer=setTimeout(trim,150);
    return cache.get(key);
+ }
+ function preload(g,p,mode){
+   if(legacy(g,p)||!legal(p.visage))return;
+   const config=layers(g,p),lite=mode==='lite',key=config.join('.')+lite;
+   if(cache.has(key))return;
+   const img=new Image();
+   img.src=source(config,lite,key);
+   img.decode?.().catch(()=>{});
  }
  function legacy(g,p){
    const a=M.age(g,p),stage=a<2?0:a<6?1:a<16?2:a<38?3:a<60?4:5;
@@ -9982,7 +10136,9 @@ globalThis.Appearance=(M=>{
    }).join('');
    dialog('绘制小像',
      '<section class="af-paint"><div class="af-preview"><div id="afFigure"></div><div><h3></h3><small class="af-age"></small><p class="af-family"></p></div></div>'+
-     '<div class="af-fields">'+controls+'</div><p class="muted">选定部件会一直保留。“随龄”跟随底稿、年龄与身份变化。装扮不改变长相数值或子女遗传。'+
+     '<div class="af-looks" aria-label="试搭发式与衣饰">'+
+       [['春游',5],['家宴',2],['书斋',0]].map(([label,i],j)=>'<button type="button" data-try="'+j+'"><i style="background:'+dyes[i][0]+'"></i>'+label+'</button>').join('')+'</div>'+
+     '<div class="af-fields">'+controls+'</div><p class="muted">试搭只更换发式和衣饰。选「随龄」可单独解锁，随年龄与身份变化。确认才保存，不影响长相数值或子女遗传。'+
        (p.outfit!=null?'确认后以小像替换旧画。':'')+'</p>'+
      '<div class="af-actions"><button type="button" class="light" id="afReset">恢复原貌</button>'+
        '<button type="button" class="solid" id="afApply">确认小像</button></div>'+
@@ -9999,6 +10155,12 @@ globalThis.Appearance=(M=>{
      boxes.forEach(box=>box.classList.toggle('af-locked',box.value!=='-1'));
    }
    root.addEventListener('change',preview);
+   for(const b of root.querySelectorAll('[data-try]'))b.onclick=()=>{
+     const i=+b.dataset.try;
+     boxes[2].value=String((age<2?[0,1,3]:p.sex?[4,2,5]:[2,0,3])[i]);
+     boxes[5].value=String([5,2,0][i]);
+     preview();
+   };
    root.querySelector('#afReset').onclick=()=>{for(const b of boxes)b.value='-1';preview();};
    root.querySelector('#afApply').onclick=()=>{
      const a=locks();
@@ -10010,7 +10172,7 @@ globalThis.Appearance=(M=>{
    root.querySelector('#afCancel').onclick=()=>details(p);
    preview();
  }
- return {valid,ensure,foreign,claim,init,layers,svg,portrait,open,legacy,exportPortrait};
+ return {valid,ensure,foreign,claim,init,layers,svg,portrait,preload,open,legacy,exportPortrait};
 })(typeof module!=='undefined'?require('./engine.js'):Ming);
 if(typeof module!=='undefined')module.exports=globalThis.Appearance;
 
@@ -10584,8 +10746,12 @@ const Pedigree=(()=>{
  const born=p=>p.born*90+(p.bornDay||0);
  const byBirth=(a,b)=>born(a)-born(b)||a.id-b.id;
  function family(g){
-   const ids=new Map(g.people.map(p=>[p.id,p]));
-   const links=new Map(g.people.map(p=>[p.id,new Set()]));
+   const ids=new Map(),links=new Map(),generations=new Set();
+   let living=0;
+   for(const p of g.people){
+     ids.set(p.id,p);links.set(p.id,new Set());generations.add(p.gen);
+     if(p.death==null)living++;
+   }
    function marry(a,b){
      if(a&&b&&a!==b&&ids.has(a)&&ids.has(b)&&ids.get(a).gen===ids.get(b).gen){
        links.get(a).add(b);links.get(b).add(a);
@@ -10601,11 +10767,16 @@ const Pedigree=(()=>{
      for(const id of queue)for(const other of links.get(id))if(!of.has(other)){
        of.set(other,group);queue.push(other);
      }
-     const todo=new Set(queue);
-     let id=queue.find(n=>links.get(n).size<=1)??p.id;
-     while(todo.size){
-       group.members.push(ids.get(id));todo.delete(id);
-       id=[...links.get(id)].find(n=>todo.has(n))??todo.values().next().value;
+     if(queue.length<=2){
+       group.members.push(p);
+       if(queue.length===2)group.members.push(ids.get(queue[1]));
+     }else{
+       const todo=new Set(queue);
+       let id=queue.find(n=>links.get(n).size<=1)??p.id;
+       while(todo.size){
+         group.members.push(ids.get(id));todo.delete(id);
+         id=[...links.get(id)].find(n=>todo.has(n))??todo.values().next().value;
+       }
      }
      group.anchor=group.members.find(q=>q.parents.length)||group.members.find(q=>q.kin)||p;
      group.count=group.members.length;
@@ -10643,7 +10814,7 @@ const Pedigree=(()=>{
      kind.set(p.id,!p.kin?3:path.has(a)||direct.has(a)?1:2);
    }
    for(const e of g.scrollBook?.entries||[])if(e.kind==='head')for(const id of e.ids)heads.add(id);
-   return {ids,families,roots,of,path,links,kind,heads};
+   return {ids,families,roots,of,path,links,kind,heads,living,generations:generations.size};
  }
  function filter(model,kind,query){
    return [...model.ids.values()].filter(p=>(!kind||model.kind.get(p.id)===kind)&&p.name.includes(query));
@@ -10745,12 +10916,39 @@ const Pedigree=(()=>{
    const lines=plan.lines.filter(l=>l.y<=bottom&&l.top>=top&&Math.min(l.x,l.dest)<=right&&Math.max(l.x,l.dest)>=left);
    return {left,right,top,bottom,nodes,lines};
  }
+ // 整房优先，连同婚配、折叠按钮和阴影一起挂载。只延后完全在谱窗以外的房。
+ function inFrame(a,x,y,w,h){
+   return a.y<=y+h+10&&a.y+ROW>=y&&a.x+a.width/2>=x-10&&a.x-a.width/2<=x+w+10;
+ }
  function create({M,btn,icon,portrait,member,dialog,close,change,persist,toast}){
    const views=new WeakMap();
    let view,model,plan,canvas,scroll,viewWidth,viewGame,paintArea,tiles;
    const tools=(kind,label,cls='',attrs='')=>btn('tree:'+kind,label,cls,attrs);
    const history=(p,b)=>btn('scroll:'+p.id,(b.pacts[0]?'<i>'+b.pacts[0]+'</i>':'')+'家史'+icon('arrow',12),'ft-history','aria-label="查看'+p.name+'的家史，谱号'+p.id+'"');
-   function prepare(g){
+   // 大谱立户或读档后，利用家宅的空闲帧建立一次索引，预解码家主近亲。
+   // 只保留一批。任意落档、切局或更新页面都使旧批次失效。
+   let warm,idle;
+   function invalidate(){
+     if(idle!=null)cancelIdleCallback(idle);
+     idle=warm=null;
+   }
+   function preload(g,mode){
+     invalidate();
+     if(!g||g.people.length<=28||typeof requestIdleCallback!=='function')return;
+     idle=requestIdleCallback(deadline=>{
+       idle=null;
+       if(deadline.timeRemaining()<6)return;
+       const index=family(g),target=index.of.get(g.head);
+       warm={game:g,index};
+       const near=[target,target.parent,...target.kids,...(target.parent?.kids||[])];
+       let budget=12;
+       for(const group of new Set(near))for(const p of group?.members||[]){
+         if(deadline.timeRemaining()<2||!budget--)return;
+         Appearance.preload(g,p,mode);
+       }
+     });
+   }
+   function prepare(g,current){
      viewGame=g;
      view=views.get(g);
      if(!view){
@@ -10761,8 +10959,9 @@ const Pedigree=(()=>{
        if(view.head!==g.head){view.target=g.head;view.scope=g.people.length>28?'near':'all';view.folded.clear();view.kind=0;view.query='';}
        view.head=g.head;view.stamp=M.stamp(g);view.center=true;
      }
-     model=family(g);
-     model.found=filter(model,view.kind,view.query);
+     model=current||(warm?.game===g?warm.index:family(g));
+     invalidate();
+     model.found=view.kind||view.query?filter(model,view.kind,view.query):g.people;
      view.matches=view.kind||view.query?new Set(model.found.map(p=>p.id)):null;
      if(view.matches?.size&&!view.matches.has(view.target)){view.target=model.found[0].id;view.center=true;}
      return view;
@@ -10810,11 +11009,27 @@ const Pedigree=(()=>{
       <div class="ft-pins" aria-hidden="true"></div>
      </div>`;
    }
+   function mount(nodes){
+     const pending=nodes.filter(a=>!tiles.has(a.id));
+     if(!pending.length)return;
+     const previous=canvas.lastElementChild;
+     canvas.insertAdjacentHTML('beforeend',pending.map(a=>'<div class="ft-group">'+familyNode(viewGame,a)+'</div>').join(''));
+     let el=previous;
+     for(const a of pending){el=el.nextElementSibling;tiles.set(a.id,el);}
+   }
+   let cancelFill;
+   function stopFill(){
+     if(cancelFill){cancelFill();cancelFill=null;}
+   }
    function paint(){
      const {dx,dy,actual:z}=view,x=(scroll.scrollLeft-dx)/z,y=(scroll.scrollTop-dy)/z;
      const w=scroll.clientWidth/z,h=scroll.clientHeight/z;
-     if(paintArea&&Math.abs(x-paintArea.x)<STEP*.6&&Math.abs(y-paintArea.y)<ROW*.3)return;
-     paintArea={x,y};
+     if(paintArea&&paintArea.w===w&&paintArea.h===h){
+       const sx=Math.abs(x-paintArea.x),sy=Math.abs(y-paintArea.y);
+       if((!sx&&!sy)||(paintArea.filled&&sx<STEP*.6&&sy<ROW*.3))return;
+     }
+     stopFill();
+     const area=paintArea={x,y,w,h,filled:false};
      const {left,top,right,bottom,nodes,lines}=clip(plan,x,y,w,h);
      const graph=canvas.querySelector('.ft-links');
      graph.style.left=left+'px';graph.style.top=top+'px';
@@ -10826,9 +11041,22 @@ const Pedigree=(()=>{
      for(const [id,el] of tiles)if(!keep.has(id)&&!el.contains(document.activeElement)){
        el.remove();tiles.delete(id);
      }
-     for(const a of nodes)if(!tiles.has(a.id)){
-       const el=document.createElement('div');
-       el.className='ft-group';el.innerHTML=familyNode(viewGame,a);canvas.append(el);tiles.set(a.id,el);
+     const visible=[],nearby=[];
+     for(const a of nodes)if(!tiles.has(a.id))(inFrame(a,x,y,w,h)?visible:nearby).push(a);
+     mount(visible);
+     if(!nearby.length)area.filled=true;
+     else{
+       // 滚动、换页、换档或换装都会取消上一轮补绘。未补齐前每次移动都重新裁剪。
+       const fill=()=>{
+         if(area!==paintArea||!scroll?.isConnected)return;
+         cancelFill=null;mount(nearby);area.filled=true;
+       };
+       if(typeof requestIdleCallback==='function'){
+         const id=requestIdleCallback(fill,{timeout:300});
+         cancelFill=()=>cancelIdleCallback(id);
+       }else{
+         const id=setTimeout(fill,80);cancelFill=()=>clearTimeout(id);
+       }
      }
      const pins=scroll.parentElement.querySelector('.ft-pins');
      const rows=new Set(nodes.map(a=>a.gen));
@@ -10851,16 +11079,16 @@ const Pedigree=(()=>{
      };
      return pager+[...groups].map(([n,people])=>`<h3 class="divider">第${M.chinese(n)}代 · ${counts.get(n)} 人</h3><div class="cards">${people.map(card).join('')}</div>`).join('')+pager;
    }
-   function panel(g){
-     prepare(g);
+   function panel(g,current){
+     prepare(g,current);
      const v=view,tree=v.mode==='tree',person=model.ids.get(v.target);
      const sub=v.scope==='branch',near=v.scope==='near',enabled=g.kinAuto!==false;
-     const gens=new Set(g.people.map(p=>p.gen)).size;
+     const gens=model.generations;
      const nav=`<div class="ft-top">
        <div class="ft-modes">${tools('tree',icon('clan',17)+'世系树',tree?'on':'',`aria-pressed="${tree}"`)}${tools('list',icon('logs',17)+'按代查看',tree?'':'on',`aria-pressed="${!tree}"`)}</div>
        ${tools('settings',`<i class="ft-lamp ${enabled?'lit':''}"></i>自主婚育 · ${enabled?'开':'关'}`,'ft-config')}
      </div>`;
-     const stats=`<div class="ft-stats"><span>家主 <b>${model.ids.get(g.head).name}</b></span><span>共 <b>${gens}</b> 代</span><span>在世 <b>${M.alive(g).length}</b> 人</span><span>入谱 <b>${g.people.length}</b> 人</span></div>`;
+     const stats=`<div class="ft-stats"><span>家主 <b>${model.ids.get(g.head).name}</b></span><span>共 <b>${gens}</b> 代</span><span>在世 <b>${model.living}</b> 人</span><span>入谱 <b>${g.people.length}</b> 人</span></div>`;
      const filters=`<div class="ft-filters" role="group" aria-label="筛选族谱">${kinds.map((s,i)=>tools('kind:'+i,s,i===v.kind?'on':'',`aria-pressed="${i===v.kind}"`)).join('')}${tree?'':tools('search',icon('search',16)+'查找','ft-list-search')}</div>`;
      const bar=`<div class="ft-bar">
        ${tools('search',icon('search',16)+'查找','ft-search','title="按姓名或分支查找"')}
@@ -10888,7 +11116,7 @@ const Pedigree=(()=>{
      }
    });
    function attach(){
-     observer?.disconnect();paintArea=null;tiles=new Map();
+     stopFill();observer?.disconnect();paintArea=null;tiles=new Map();
      scroll=document.querySelector('.ft-scroll');
      document.body.classList.toggle('ft-open',!!scroll&&!!view.wide);
      if(!scroll){
@@ -11007,9 +11235,16 @@ const Pedigree=(()=>{
        ${text?'<h4>待添丁</h4><p>'+text+'</p>':''}
        ${btn('close','回到族谱','solid block')}</div>`,'kinpolicy');
    }
+   // 只在本次已挂载的谱页中复用亲缘索引。凡从外部进入或游戏状态改变，都走完整 panel(g)。
+   function redraw(g){
+     const live=document.querySelector('.ft-panel');
+     if(!live||viewGame!==g||!model)return change(false);
+     live.outerHTML=panel(g,model);
+     attach();
+   }
    function toggleWide(v){
      if(!v.wide)v.widePageY=window.scrollY;
-     v.wide=!v.wide;v.center=true;v.overview=false;v.scale=0;change(false);
+     v.wide=!v.wide;v.center=true;v.overview=false;v.scale=0;redraw(viewGame);
      if(!v.wide)window.scrollTo({top:v.widePageY,behavior:'instant'});
      document.querySelector('.ft-wide-button')?.focus({preventScroll:true});
    }
@@ -11021,18 +11256,18 @@ const Pedigree=(()=>{
      }
      if(cmd==='search')return search(g);
      if(cmd==='page'){
-       v.page=n;change(false);
+       v.page=n;redraw(g);
        document.querySelector('.ft-panel')?.scrollIntoView({block:'start',behavior:'instant'});return;
      }
      if(cmd==='next'){
        const ids=[...v.matches];
-       v.target=ids[(ids.indexOf(v.target)+1)%ids.length];v.center=true;return change(false);
+       v.target=ids[(ids.indexOf(v.target)+1)%ids.length];v.center=true;return redraw(g);
      }
      if(cmd==='kind'||cmd==='apply'||cmd==='clear'){
        v.kind=cmd==='apply'?Number(document.querySelector('#ft-kind').value):cmd==='clear'?0:n;
        if(cmd==='apply')v.query=document.querySelector('#ft-query').value.trim();
        if(cmd==='clear'||cmd==='kind'&&!n)v.query='';
-       close();v.page=0;v.scope='all';v.center=true;v.folded.clear();v.scale=0;v.overview=false;return change(false);
+       close();v.page=0;v.scope='all';v.center=true;v.folded.clear();v.scale=0;v.overview=false;return redraw(g);
      }
      if(cmd==='in'||cmd==='out')return size(cmd==='in'?.15:-.15);
      if(cmd==='wide')return toggleWide(v);
@@ -11042,14 +11277,14 @@ const Pedigree=(()=>{
        v.anchor=[n,v.dx+a.x*v.actual-scroll.scrollLeft,v.dy+a.y*v.actual-scroll.scrollTop];
        if(v.folded.has(n))v.folded.delete(n);else v.folded.add(n);
        if(!v.scale)v.scale=v.actual;
-       return change(false);
+       return redraw(g);
      }
-     if(cmd==='list'||cmd==='tree'){v.mode=cmd;return change(false);}
+     if(cmd==='list'||cmd==='tree'){v.mode=cmd;return redraw(g);}
      close();
      const id=cmd==='head'?g.head:n||v.target;
      v.mode='tree';v.target=id;v.locate=id;v.scale=0;v.overview=false;v.folded.clear();v.kind=0;v.query='';v.page=0;
      v.scope=cmd==='branch'?'branch':cmd==='near'||cmd==='head'&&g.people.length>28?'near':'all';
-     change(false);
+     redraw(g);
      document.querySelector('.ft-panel')?.scrollIntoView({block:'nearest',behavior:'instant'});
    }
    function bookmark(g){
@@ -11070,11 +11305,197 @@ const Pedigree=(()=>{
        el.focus({preventScroll:true});break;
      }
    }
-   return {panel,attach,handle,bookmark,back};
+   return {panel,attach,handle,bookmark,back,preload,invalidate};
  }
- return {family,layout,create,filter,badges,clip};
+ return {family,layout,create,filter,badges,clip,inFrame};
 })();
 if(typeof module!=='undefined')module.exports=Pedigree;
+
+/* 掌家案头。只读当前已知的契约与承诺，绝不预跑 nextStop、init 或事件队列。 */
+globalThis.Desk=(M=>{
+  'use strict';
+  const {stamp,byId,round,sign}=M;
+  const cash='公账',crown='国库',wait='等回执',decide='要我决定';
+  const when=(g,d)=>Economy.when(g,d);
+  const left=n=>n===0?'今天':n===1?'明天':'余 '+n+' 天';
+  const final=(a,b)=>a.due-b.due||a.seq-b.seq;
+  const priority=r=>r.source==='event'?0:r.decision?1:2;
+
+  function list(g,from=stamp(g),to=from+360){
+    const now=stamp(g),rows=[],name=(id=g.head)=>byId(g,id)?.name||'家主';
+    if(M.isReal(g))to=Math.min(to,now+1);
+    function add(source,id,due,title,page,params={}){
+      const last=params.last??due;
+      if(last<now||last<from||last>to)return;
+      rows.push({source,id,due,last,day:last-now,title,page,target:id,account:cash,amount:0,seq:0,
+        nature:'如约',info:'无另付银',decision:false,risk:false,who:name(),...params});
+    }
+    if(g.event){
+      const e=g.event;
+      add('event',e.id,now,e.title,'event',{decision:true,who:name(e.id),account:e.dispatch?crown:'家事',
+        nature:'待答',info:'先答复，再安排日程'});
+    }
+    const e=g.economy;
+    for(const o of e?.orders||[]){
+      if(o.state!=='已签')continue;
+      const n=o.n-o.sent;
+      if(!n)continue;
+      const held=Economy.qty(o.hold),fee=(o.fee+Number(o.risk>0&&Houses.inOffice(g,1)))*n;
+      add('order',o.id,o.due,Economy.names[o.i]+' · 单'+o.id,'orders',{last:o.due-1,decision:true,
+        who:name(o.agent),nature:'待交',info:'余 '+n+' 箱，已留 '+held+' 箱。全交付运费 '+fee+' 两，退押 '+o.deposit+' 两，逾期扣余押。'});
+    }
+    (e?.jobs||[]).forEach((j,i)=>add('job',i,j.due,Economy.goods[j.k]+'完工','store',
+      {who:'作坊',account:'仓库',info:j.n+' 箱入库，工钱已付'}));
+    (e?.bills||[]).forEach((b,i)=>add('bill',b.ref,b.due,b.ref+' · '+Economy.goods[b.k]+'在途','receipt',
+      {batch:i,seq:50,who:name(b.agent),amount:b.expected,risk:!!b.risk,nature:b.risk?'可能折半':'保价',
+       info:b.n+' 箱，发货时已退押'+(b.risk?'，折半风险 '+b.risk+'%':'')}));
+    (g.sea?.voyages||[]).forEach((v,i)=>{
+      const estimate=v.boxes?Math.round(v.expected*(v.boxes-v.loss)/v.boxes):v.expected;
+      add('voyage',v.id,v.dueDay,v.shipName+' · 返港','sea',{seq:10,target:i,who:v.officer?name(v.officer):'船队',
+        nature:'预计',amount:estimate,risk:true,info:(v.boxes?'余货 '+(v.boxes-v.loss)+' 箱':'旧航次')+(v.action?' · '+v.action:'')+'，以靠岸实收为准'});
+    });
+    const d=g.diplomacy,t=d?.tea;
+    if(d){
+      for(const r of g.world.rivals){
+        const trade=Diplomacy.bond(g,r.id)?.trade;
+        if(trade)add('trade',r.id,trade,r.title+' · 商契交割','env',{seq:20,amount:42,info:'守约收回货银'});
+      }
+      if(Diplomacy.ongoing(t)){
+        const signed=t.state==='signed';
+        add('tea','r1',t.due,'一纸茶约 · 交割','env',{seq:21,who:name(t.signer),amount:signed?0:t.state==='delay'?48:60,
+          nature:signed?'待定':'如约',risk:signed,info:'已付 '+t.paid+' 两'+(signed?'，交期和回款可能变动':'，履约收讫')});
+      }
+      if(d.loan)add('loan','r2',d.loan.due,'晋中票号 · '+(d.loan.late?'展期':'到期')+'扣款','env',
+        {seq:22,amount:-d.loan.amount,nature:'应还',info:g.opening?.grace?'不足可凭保书免息展期一次':'到期从公账扣银'});
+    }
+    for(const x of g.expect||[])add('birth',x.parents[0],x.t*90+(x.day||0),'静候添丁','person',
+      {account:'家事',who:x.parents.map(id=>name(id)).join('、'),nature:'预计',info:'安心调养'});
+    const p=g.housebook?.pledge;
+    if(p&&!p.reply&&p.outcome<0&&!g.event?.opts.some(x=>x.houseVote!=null))
+      add('pledge',p.i,p.due*90,'闽地粮约 · 交割','houses',{decision:true,who:name(p.signer),
+        account:'分房',nature:'待议',info:'到期决定粮船去向'});
+    const c=g.council,a=c?.army?.active;
+    if(a){
+      const entry={seq:30,who:Council.member(g,a.general)?.name||'主将',account:crown};
+      if(a.stage==='road'&&g.event?.dispatch!=='supply')
+        add('supply',a.start,a.start+30,'辽东 · 粮道抉择','war',{...entry,decision:true,nature:'待议',info:'军粮 '+a.grain+'，到日定夺'});
+      add('report',a.start,a.start+90,'辽东 · 军报','war',{...entry,nature:'待报',info:'已拨 '+a.paid+' 两，战况待报'});
+    }
+    if(c?.build)add('build',c.build.k,c.build.due,Council.laws[c.build.k][0]+' · 交验','ministries',
+      {seq:31,who:'工部',account:crown,info:'工程款已拨，竣工后计养护费'});
+    const o=g.opening;
+    if(o){
+      const s=g.scenarioId,b=o.debt;
+      const note=(id,day,label,amount,info)=>add('opening',id,day,label,'opening',{seq:60,amount,info});
+      if(o.stage===1||o.stage===2){
+        const mid=o.stage===1;
+        if(!g.event?.scenario)add('letter',o.stage,mid?Scenarios.get(s).mid:330,mid?'下封家书':'年末回信','opening',
+          {decision:true,account:'家事',nature:'待拆',info:'收信后再作决定'});
+      }
+      if(s==='hongzhi'&&o.path===0&&o.stage===1&&!o.refunded)note('refund',75,'启封盘缠',18,'取回原封盘缠');
+      if(s==='jiajing'){
+        for(let k=o.settled+1;k<=2;k++)note('pay'+k,90*k,'海防补饷',3,'卫所拨入公账');
+        if(o.guard)note('guard',90,'海防交班',o.path?6:o.guard+4,o.guard+' 人归队');
+      }
+      if(s==='wanli'&&o.story&&o.path!==2&&o.turn===0&&o.settled===0)
+        note('army',90,'边镇交割',o.path===0?88:44,'含退回押银');
+      const levy=Scenarios.levy(o.level);
+      if(levy&&!o.settled)note('levy',90,'春末差徭',-levy,'立户约定');
+      if(b&&!b.paid)add('debt','ship',b.due,'广船行 · '+(b.renewed?'续契':b.extended?'改契':'原契')+'扣款','opening',
+        {seq:61,amount:-Scenarios.owed(g),nature:'应还',info:'到期先收当日船款，再从公账扣银'});
+    }
+    return rows.sort((a,b)=>priority(a)-priority(b)||a.last-b.last||final(a,b));
+  }
+  // 与 run 的业务顺序相同，同日的票号扣款早于订单收银，船行扣款晚于订单。
+  // 两条余额轨迹都从公账开始。收银只在到期日计入，缺口取逐笔最低值。
+  function forecast(g,rows,days,routine){
+    const now=stamp(g),initial=M.cash(g),end=now+days;
+    const due=rows.filter(r=>r.account===cash&&r.amount&&r.due>=now&&r.due<=end).sort(final);
+    const dates=new Set([end,...due.map(x=>x.due)]);
+    for(let d=(g.t+1)*90;d<end;d+=90)dates.add(d);
+    let total=initial,safe=initial,short=0,needDay=now,prev=0,i=0;
+    const entries=[];
+    function apply(d,value,risk=false){
+      total=round(total+value);safe=round(safe+(risk?0:value));
+      if(-safe>short){short=-safe;needDay=d;}
+    }
+    for(const d of [...dates].sort((a,b)=>a-b)){
+      const net=routine(d-now);apply(d,net-prev);prev=net;
+      while(due[i]?.due===d){
+        const row=due[i++];apply(d,row.amount,row.risk);
+        entries.push({...row,total,safe});
+      }
+    }
+    return {initial,total,safe,short,needDay,entries,rows,days};
+  }
+  function review(g,action){
+    const days=M.isReal(g)?1:g.unit,now=stamp(g),rows=list(g,now,now+days);
+    const urgent=rows.filter(r=>r.source==='order'&&r.last<now+days);
+    const estimate=M.estimate(g,action,days);
+    const outlook=forecast(g,rows,days,n=>n===days?estimate.total:M.estimate(g,action,n).total);
+    return {...outlook,urgent,estimate};
+  }
+
+  const actionName=r=>({orders:'去交货',receipt:'验看凭据',opening:'查阅家书',person:'看家人',env:'看契书',
+    sea:'看船队',war:'看军报',ministries:'看工程',store:'去仓库',houses:'看分房',event:'去答复'})[r.page];
+  const money=r=>r.amount?' · '+sign(r.amount)+' 两':'';
+  const gap=x=>x.short?'需备 '+x.short+' 两':'暂足';
+  function home(g,x,{btn,esc,short}){
+    const rows=list(g),today=rows.filter(r=>r.decision&&(r.last===stamp(g)||r.source==='order'));
+    const first=rows.slice().sort((a,b)=>a.last-b.last)[0];
+    const next=first?left(first.day)+(first.source==='order'?'交货':''):'暂无期限';
+    const summary='今日待办 '+today.length+' · 最近期限 '+next+' · 本程可能短缺 '+x.short+' 两';
+    const titles=rows.slice(0,3).map(r=>r.title+' · '+left(r.day));
+    return btn('desk:open','<b>案头</b><span>待办 '+today.length+' · '+next+'</span><strong>'+
+      (x.short?'需备 '+short(x.short)+' 两':'钱粮暂足')+' ›</strong>','desk-home'+(x.urgent.length||x.short?' desk-caution':''),
+      'aria-label="'+esc('案头 · '+summary)+'" title="'+esc([summary,...titles].join('｜'))+'"');
+  }
+  function sheet(g,rows,state,{btn,esc}){
+    const options=(group,selected,options)=>'<div class="desk-tabs">'+options.map(([k,label])=>
+      btn('desk:'+group+':'+k,label,selected===k?'desk-picked':'','aria-pressed="'+(selected===k)+'"')).join('')+'</div>';
+    const tabs=M.isReal(g)?'<p class="muted">现实模式 · 仅看今天和明天，每次只安排一天。</p>':
+      options('range',state.range,[['today','今天'],['season','本季'],['year','未来 360 天']]);
+    const filters=options('filter',state.filter,[['all','全部'],['decide',decide],['wait',wait]]);
+    const cards=rows.map((r,i)=>{
+      const order=r.source==='order';
+      const time=order?'最晚 '+when(g,r.last)+' 可交':when(g,r.due);
+      return '<section class="desk-card'+(order?' desk-order':'')+'"><div><b>'+esc(r.title)+'</b><strong>'+
+        left(r.day)+'</strong></div><small>'+time+' · '+r.nature+money(r)+'</small><p>'+esc(r.info)+'</p><div><small>'+
+        esc(r.who)+' · '+r.account+'</small>'+btn('desk:go:'+i,actionName(r)+' ›','plainLink')+'</div></section>';
+    }).join('');
+    return '<div class="desk-sheet">'+tabs+filters+(cards||'<p class="desk-empty">这里暂无待办。可去产业看看新单，或返回安排今日行程。</p>'+
+      btn('desk:orders','去接单 ›','plainLink'))+'<p class="muted">已办与过期事项请查原账簿。公账可用 '+M.cash(g)+' 两。</p>'+
+      btn('desk:preview','查看日程收支','solid block')+'</div>';
+  }
+  function visible(g,state){
+    const now=stamp(g),real=M.isReal(g);
+    const end=real?now+1:state.range==='today'?now:state.range==='season'?(g.t+1)*90:now+360;
+    // 已签订单今天就能交，不能因最后可办日在以后而从今天消失。
+    return list(g,now,!real&&end===now?now+90:end).filter(r=>
+      (r.last<=end||r.source==='order')&&(state.filter==='all'||r.decision===(state.filter==='decide')));
+  }
+  function warning(g,x,{btn,esc}){
+    return x.urgent.map(r=>{
+      const n=r.due-stamp(g),text=n===1?'明天截单，仅今天可交':n===2?'再过 2 天截单，今天或明天可交':
+        '再过 '+n+' 天截单，最晚 '+when(g,r.last)+' 可交';
+      return '<section class="desk-alert"><b>'+esc(r.title)+'</b><p>'+text+'。'+esc(r.info)+'</p>'+
+        btn('desk:order:'+r.id,'先去办理 · 去交货 ›','plainLink')+'</section>';
+    }).join('');
+  }
+  function balances(g,x,{btn,esc}){
+    const line=r=>'<section class="desk-post"><small>'+when(g,r.due)+' · '+(r.risk?'可能到账':'已知单笔')+
+      '</small><div><b>'+esc(r.title)+'</b><b>'+sign(r.amount)+' 两</b></div><small>估余 '+r.total+' 两 · '+
+      (r.safe<0?'需备 '+(-r.safe)+' 两':'稳计余 '+r.safe+' 两')+'</small></section>';
+    const undecided=x.rows.filter(r=>r.risk&&!r.amount&&r.due<=stamp(g)+x.days).map(r=>'<p class="muted">'+esc(r.title)+' · '+r.info+'，暂未计入。</p>');
+    return '<div class="desk-posts"><h4>已知单笔与可能到账</h4>'+
+      (x.entries.map(line).join('')||'<small>本程没有已定金额的单笔收付。</small>')+undecided.join('')+
+      '<div class="desk-final"><b>按现状估余 '+x.total+' 两</b><span>不计风险回款，期末余 '+x.safe+' 两</span>'+
+      (x.short?'<strong>'+when(g,x.needDay)+' 前最多'+gap(x)+'</strong>':'<span>本程公账暂未见缺口</span>')+'</div>'+
+      '<small>逐笔按到期顺序估算。稳计不含船款和可能折损的回款。房银、国库与在途货本另记，临时事件和分红按实际结算。</small></div>';
+  }
+  return {list,forecast,review,visible,home,sheet,warning,balances};
+})(typeof module!=='undefined'?require('./engine.js'):Ming);
+if(typeof module!=='undefined')module.exports=globalThis.Desk;
 
 
 (() => {
@@ -11097,8 +11518,9 @@ try{
  if(Object.hasOwn(modes,mode))displayMode=mode;
  else if(matchMedia('(prefers-reduced-motion: reduce)').matches)displayMode='reduced';
 }catch{}
-let game,tab='home',clanSub='tree',shopSub='land',chosen='study',filter='全部',historyN=30, saving=true, sound=false,autoplay=null,autoTimer,toastTimer,openType='',lock=false,previousFocus=null;
-let unreadableAuto=null,firstEntry=false;
+let game,tab='home',clanSub='tree',shopSub='land',chosen='study',filter='全部',historyN=30,sound=false,autoplay=null,autoTimer,toastTimer,openType='',lock=false,previousFocus=null;
+let firstEntry=false,recovering=false,autoBase,lastAuto='',autoIssue='',backupIssue='';
+let sessionOnly=false,returnGame=null,temporary=null,slots={};
 let autoPrefs={mode:'civil',speed:780,length:0},lastTouched=0;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>n.toLocaleString('zh-CN'), short=n=>Math.abs(n)>=1e8?M.round(n/1e8)+'亿':Math.abs(n)>=10000?M.round(n/10000)+'万':fmt(n);
@@ -11108,29 +11530,88 @@ const when=(g,t=g.t,d=t===g.t?g.day:0)=>M.date(g,t)[0]+' · '+monthDay(t,d||0), 
 const btn=(action,label,cls='',attrs='')=>`<button type="button" data-act="${action}" class="${cls}" ${attrs}>${label}</button>`;
 const roundBtn=(action,ic,text)=>btn(action,icon(ic,20),'round',`title="${text}" aria-label="${text}"`);
 const right=icon('arrow',15),rule='<i class="rule"></i>';
+const deskUI={btn,esc,short},deskFilters=new WeakMap();
+let deskTrip=null;
 function toast(msg,n=2400){
   const el=$('#toast');el.textContent=msg;el.classList.add('visible');
   clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('visible'),n);
 }
-function get(slot){
-  let data;
-  try {
-    data=localStorage.getItem(prefix+slot);if(data==null)return null;
-    const obj=JSON.parse(data),old=obj?.calendar!==2||!obj?.diplomacy||!obj?.council||!obj?.economy||!obj?.scenarioId||!obj?.scrollBook;
-    if(valid(obj)){
-      if(slot==='auto'&&old){
-        try{if(!localStorage.getItem(prefix+'previous'))localStorage.setItem(prefix+'previous',data);}catch{}
-      }
-      return obj;
-    }
-  } catch{}
-  if(slot==='auto'&&data!=null)unreadableAuto=data;
-  return null;
+// 浏览器拒绝访问时，槽位内容未知。只有明确读到 null 才可视作空槽。
+const slotStatus={empty:'尚无存档',ok:'可读取',broken:'数据损坏',version:'版本暂不支持',denied:'浏览器拒绝访问',quota:'本机存储空间不足',blocked:'浏览器拒绝写入',changed:'存档已在别处变化',temporary:'仅本次打开'};
+function rawSlot(slot){
+ try{
+  const raw=localStorage.getItem(prefix+slot);
+  return {slot,raw,kind:raw===null?'empty':'raw'};
+ }catch{return {slot,kind:'denied'};}
 }
-function save(slot='auto'){
-  if(unreadableAuto!==null)return false;
-  try{localStorage.setItem(prefix+slot,JSON.stringify(game));saving=true;return true;}
-  catch{if(saving)toast('浏览器无法写入存档，请在存档中导出备份。',4500);saving=false;return false;}
+function parseSlot(raw,slot){
+ try{
+  const data=JSON.parse(raw),undo=slot==='editorUndo',g=undo?data.before:data;
+  if(undo&&typeof data.ref!=='string')throw Error();
+  const old=g?.calendar!==2||!g?.diplomacy||!g?.council||!g?.economy||!g?.scenarioId||!g?.scrollBook;
+  return {slot,raw,old,ref:undo?data.ref:null,...valid(g)};
+ }catch{return {slot,raw,kind:'broken'};}
+}
+function get(slot){
+ const s=rawSlot(slot);
+ return s.kind==='raw'?parseSlot(s.raw,slot):s;
+}
+// 每次落笔都重读并与当时看到的原文比较，包括确认框打开期间的跨标签更换。
+function checkSlot(before){
+ const now=rawSlot(before.slot);
+ if(now.kind==='denied'||before.kind==='denied')return {slot:before.slot,kind:'denied'};
+ if(now.raw!==before.raw)return {slot:before.slot,kind:'changed'};
+ return {slot:before.slot,kind:'ok'};
+}
+function writeSlot(before,raw){
+ const result=checkSlot(before),slot=before.slot;
+ if(result.kind!=='ok')return result;
+ try{
+  if(raw===null)localStorage.removeItem(prefix+slot);
+  else localStorage.setItem(prefix+slot,raw);
+  return {slot,raw,kind:'ok'};
+ }catch(e){return {slot,kind:e.name==='QuotaExceededError'?'quota':'blocked'};}
+}
+function protectOriginal(){
+ if(!autoBase.old||autoBase.kind!=='ok')return;
+ const prior=rawSlot('previous');
+ if(prior.kind==='raw'){
+  if(prior.raw!==autoBase.raw)backupIssue='更新前原档已有内容，本次未替换。';
+  else backupIssue='';
+  return;
+ }
+ const copy=writeSlot(prior,autoBase.raw);
+ if(copy.kind!=='ok'){
+  backupIssue='更新前原档未写成，'+slotStatus[copy.kind]+'。已保护原自动档。';
+  return copy;
+ }
+ backupIssue='';
+}
+function save(slot='auto',g=game){
+ pedigree.invalidate();
+ if(slot!=='auto')return writeSlot(slots[slot],JSON.stringify(g));
+ if(sessionOnly&&g===game)return {slot,kind:'temporary'};
+ const check=checkSlot(autoBase);
+ const result=check.kind!=='ok'?check:protectOriginal()||writeSlot(autoBase,JSON.stringify(g));
+ if(result.kind==='ok'){
+  autoBase=result;
+  lastAuto=g.house+'氏 · '+when(g);
+  autoIssue='';
+ }else if(g===game||result.kind==='changed'||result.kind==='denied'){
+  autoIssue='自动保存失败，'+slotStatus[result.kind]+'。';
+ }
+ if(g===game)showSaveWarning();
+ return result;
+}
+function showSaveWarning(){
+ const msg=sessionOnly?'仅本次打开，自动保存已暂停。':autoIssue;
+ let el=root.querySelector('.warning[data-save]');
+ if(!msg){el?.remove();return;}
+ if(!el){
+  el=document.createElement('div');el.className='warning';el.dataset.save='';
+  el.setAttribute('role','status');(root.querySelector('header')||root).append(el);
+ }
+ el.textContent=msg+'请到「存档」导出备份。';
 }
 const lifeStage=p=>{const a=M.age(game,p);return a<2?0:a<6?1:a<16?2:a<38?3:a<60?4:5;};
 const looks=p=>{
@@ -11243,9 +11724,9 @@ function unitTabs(){
 function dayPlans(p){
  const raw=M.keys.map(key=>M.plan(game,p,key,null)),selected=M.keys.indexOf(chosen);
  const list=raw.map(a=>scalePlan(a));
- return {list,a:raw[selected],inc:autoplay?null:list[selected].inc};
+ return {list,a:raw[selected],inc:autoplay?null:list[selected].inc,report:autoplay?null:Desk.review(game,raw[selected])};
 }
-function schedule({list,a}){
+function schedule({list,a,report}){
  const wish=person().mind.wish;
  const plans=list.map((a,i)=>{
    const key=a.key,sel=key===(autoplay?game.lastKey:chosen);
@@ -11253,28 +11734,38 @@ function schedule({list,a}){
    return btn('choose:'+key,art(i)+`<span class="actText"><strong>${a.label}</strong><small>${a.desc}</small></span>${sel?'<i class="tick">'+icon('check',14)+'</i>':''}`,
      'action'+(i===wish?' wish-action':'')+(sel?' picked':'')+(a.why?' costly':''),`aria-pressed="${sel}" title="${a.why||extra}"`);
  }).join('');
- const net=autoplay?0:M.estimate(game,a).total;
+ const net=autoplay?0:M.round(report.total-report.initial);
  const run=autoplay?`<div class="runState"><span class="pulse"></span><span>${autoNames[autoplay.mode]} · 托管中 ${autoplay.left>=0?'余 '+autoplay.left+' 天':''}</span></div>${btn('stop',icon('pause')+'暂停托管','redBtn')}`:
   (M.isReal(game)?btn('preview',icon('coin',19)+'今日收支','outlineBtn'):btn('auto',icon('auto',20)+'开启托管','outlineBtn'))+btn('advance',(a.act==='marry'?'挑选姻缘':'度过'+M.units[game.unit])+icon('next',21),'redBtn',`title="${a.why||a.label+'，预计家银 '+M.sign(net)+' 两'}"`);
- const risk=M.cash(game)+net<0&&!a.why;
- const hint=autoplay?'管家正在安排':a.why?'家银不足':risk?(game.property.some(n=>n)?'可能变卖产业':'可能破产'):a.act==='marry'?'聘礼 32 两起':'预计净收支 '+compactSign(net)+' 两';
- return box(`${head('plan','日程安排',btn(autoplay?'stop':risk||a.why?'tab:shop':'preview',hint+(autoplay?'':icon('help',15)),'little tip'+(risk||a.why?' minus':'')))}${unitTabs()}<div class="activities">${plans}</div><div class="controls">${run}</div>`,'schedule');
+ const risk=report?.short||report?.urgent.length;
+ const hint=autoplay?'管家正在安排':a.why?'家银不足':report.urgent.length?'有 '+report.urgent.length+' 单将到期':report.short?'需备 '+short(report.short)+' 两':a.act==='marry'?'聘礼 32 两起':'预计净收支 '+compactSign(net)+' 两';
+ return box(`${head('plan','日程安排',btn(autoplay?'stop':'preview',hint+(autoplay?'':icon('help',15)),'little tip'+(risk||a.why?' minus':'')))}${unitTabs()}<div class="activities">${plans}</div><div class="controls">${run}</div>`,'schedule');
 }
 function timeline(logs,full=false){
  return `<div class="timeline ${full?'full':''}">${logs.map(l=>`<div class="record"><div class="time"><span>${when(game,l.t,l.day||0)}</span>${full?`<span class="mark">${l.kind}</span>`:''}</div>
  <p><b>${l.headline}</b>${full?'':'。'}${full?'':l.body}</p>${full?`<div>${l.body}</div>`:''}</div>`).join('')}</div>`;
 }
-function side(p){
+function side(p,report){
  const g=game,step=M.nextRank(g,p,g.route);
  const target=g.court?'皇帝 · '+M.ruler(g).name:!step?'功业已成':step.ready?step.exam+' · 可尝试':step.exam+' · '+step.lack[0][0]+' '+step.lack[0][1]+'/'+step.lack[0][2];
  const goal=btn('tab:office',`<div class="targetIcon">${icon('office',28)}</div><div><small>${g.court?'第'+M.chinese(g.court.history.length)+'任 · 朝政与传位':routeNames[g.route]}</small><strong>${target}</strong></div>${right}`,'target'+(step?.ready?' ready':''));
  return box(`${head('logs','家族纪事',btn('scroll:0','家史'+right,'plainLink tiny'))}
+ ${report?Desk.home(g,report,deskUI):''}
  ${game.opening&&M.stamp(game)<360?btn('opening',icon('logs',18)+'<span><b>'+Scenarios.get(g.scenarioId).name+'</b><small>'+esc(Scenarios.status(g)[0])+'</small></span>'+icon('arrow',16),'sc-shortcut'):''}
  <div class="recent">${timeline(g.logs.slice(0,3))}</div>${goal}`,'diary');
 }
+// 手机把案头放到日程前，横屏切回纪事栏。始终只有一个按钮和一组筛选条件。
+const compactDesk=matchMedia('(max-width:740px)');
+function placeDesk(){
+ const button=root.querySelector('.desk-home');
+ if(!button)return;
+ if(compactDesk.matches)root.querySelector('.schedule')?.before(button);
+ else root.querySelector('.diary .sc-shortcut,.diary .recent')?.before(button);
+}
+compactDesk.addEventListener?.('change',placeDesk);
 function home(p){
  const plans=dayPlans(p);
- return `${Chronicle.plaques(game,btn,displayMode)}<main class="wrap dashboard">${profile(p,plans.inc)}${schedule(plans)}${side(p)}</main>`;
+ return `${Chronicle.plaques(game,btn,displayMode)}<main class="wrap dashboard">${profile(p,plans.inc)}${schedule(plans)}${side(p,plans.report)}</main>`;
 }
 function goHome(){return btn('tab:home',icon('back',16)+'返回家宅','plainLink tiny');}
 function page(p){
@@ -11299,17 +11790,27 @@ function attachWorld(){
  }
 }
 function render(reset=false){
+ if(deskTrip&&(tab==='home'||game!==deskTrip.game||game.focus!==deskTrip.focus||M.stamp(game)!==deskTrip.day||game.event||game.end))deskTrip=null;
  const manor=Chronicle.estate(game);
  globalThis.mingArt?.('hills','activities',['estate','summer','autumn','winter'][game.t%4],
    tab==='home'&&manor!==2&&manor!==4?'manors':'',manor===4||['office','world','shop'].includes(tab)?'vistas':'');
  const p=person();document.body.className=(tab==='home'?'mainpage':'inner')+' season'+game.t%4+' display-'+displayMode+' manor-'+manor;
- root.innerHTML=navigation()+banner()+(tab==='home'?home(p):page(p))+(saving?'':'<div class="warning">浏览器未能保存进度，请使用右上角存档导出。</div>');
+ root.innerHTML=navigation()+banner()+(tab==='home'?home(p):page(p));
+ if(tab==='home'&&compactDesk.matches)placeDesk();
+ showSaveWarning();
  pedigree.attach();
+ if(tab!=='clan'||clanSub!=='tree')pedigree.preload(tab==='home'&&!firstEntry&&!recovering&&!autoplay?game:null,displayMode);
  attachWorld();
  if(tab==='logs')scrollView.attach(game);
  if(tab==='office')Palace.attach(game,render);
  if(tab==='shop')Market.attach(game,()=>persist());
- if(reset)window.scrollTo({top:0,behavior:'instant'});
+ if(deskTrip)root.insertAdjacentHTML('beforeend',deskReturn('desk-back'));
+ if(reset){
+  // 进入大谱时给当前人物及其家史留出一行。由家史返回走原位恢复，不能移动谱窗。
+  const mark=tab==='clan'&&clanSub==='tree'&&root.querySelector('.ft-node.ft-picked');
+  const bottom=mark?mark.getBoundingClientRect().bottom+window.scrollY+16:0;
+  window.scrollTo({top:Math.max(0,bottom-window.innerHeight),behavior:'instant'});
+ }
  if(!firstEntry){if(game.end)endDialog();else if(game.event)eventDialog();}
 }
 function initExtensions(g){Legacy.init(g);Seasons.init(g);World.init(g);Sea.init(g);World.syncKin(g);Houses.init(g);Diplomacy.init(g);Council.init(g);Economy.init(g);Appearance.init(g);Chronicle.init(g);}
@@ -11530,15 +12031,81 @@ function scene(index,vista=false){
  globalThis.mingArt?.(vista?'vistas':'festivals');
  return '<div aria-hidden="true" class="painting '+(vista?'vista':'seasonPrint')+'" style="--row:'+index+'"></div>';
 }
+function deskReturn(cls){
+ return btn('desk:back',icon('back',16)+(deskTrip.preview?'返回原安排':'返回案头'),cls);
+}
+function deskCommand(cmd,arg){
+ if(firstEntry||game.event||game.end||game.resume||autoplay)return;
+ const state=deskFilters.get(game)||{range:'season',filter:'all'};
+ deskFilters.set(game,state);
+ if(cmd==='preview'){preview();return;}
+ if(cmd==='back'){
+  if(!deskTrip||deskTrip.game!==game)return;
+  const trip=deskTrip;deskTrip=null;
+  closeDialog();chosen=trip.chosen;tab='home';render();
+  window.scrollTo({top:trip.top,behavior:'instant'});
+  if(trip.preview){preview();return;}
+  cmd='open';
+ }
+ if(cmd==='range'||cmd==='filter')state[cmd]=arg;
+ const rows=Desk.visible(game,state);
+ if(['open','range','filter'].includes(cmd)){
+  dialog('掌家案头',Desk.sheet(game,rows,state,deskUI),'desk');return;
+ }
+ if(cmd==='continue'){
+  if(openType==='preview')runSchedule(true);
+  return;
+ }
+ const item=cmd==='order'?Desk.list(game).find(r=>r.source==='order'&&r.id===Number(arg)):
+  cmd==='orders'?{page:'orders'}:rows[Number(arg)];
+ if(!item)return;
+ deskTrip={game,day:M.stamp(game),focus:game.focus,chosen,top:window.scrollY,preview:openType==='preview'};
+ closeDialog();
+ const {page,target}=item;
+ if(page==='opening'||page==='person'){
+  if(page==='opening')openingDialog();else details(M.byId(game,target));
+  pop.querySelector('.dialogBody').insertAdjacentHTML('beforeend',deskReturn('plainLink block'));return;
+ }
+ if(page==='war'||page==='ministries'){
+  tab='office';Palace.click(game,['pc','page',page],{render});return;
+ }
+ if(page==='houses'||page==='env'){
+  tab='clan';clanSub=page==='houses'?'houses':'intrigue';
+  if(page==='houses')houseIndex=target;else Embassy.open(game,'detail',target);
+  render(true);return;
+ }
+ tab='shop';shopSub=page==='receipt'?'book':page;render(true);
+ const anchor=page==='sea'?document.querySelectorAll('.sea-voyages .sea-v-row')[target]:
+  page==='orders'?root.querySelector('[data-order="'+target+'"]'):null;
+ if(anchor){anchor.classList.add('desk-target');anchor.scrollIntoView({block:'center'});}
+ if(page==='receipt'){
+  if(game.economy.receipts.some(x=>x.ref===target)){
+   Market.click(game,['biz','receipt',target],{dialog});
+   pop.querySelector('.dialogBody').insertAdjacentHTML('beforeend',deskReturn('plainLink block'));
+  }else toast('旧凭据已封存，请在账本核对收付。');
+ }
+}
+function runSchedule(confirmed=false){
+ if(game.event||game.end||game.resume||autoplay||firstEntry)return;
+ const raw=M.plan(game,person(),chosen,null);
+ if(raw.why){toast(raw.why);return;}
+ if(!confirmed&&Desk.review(game,raw).urgent.length){preview();return;}
+ if(raw.act==='marry')marriage();
+ else act(chosen);
+}
 function preview(){
- const p=person(),raw=M.plan(game,p,chosen,null),a=scalePlan(raw),b=M.estimate(game,raw);
+ const p=person(),raw=M.plan(game,p,chosen,null),a=scalePlan(raw),report=Desk.review(game,raw),b=report.estimate;
  const info=a.act==='marry'?'聘礼按所选人家收取，未成只扣 4 两。':a.act==='baby'?'求子成功率 '+a.odds+'%，成功后三季迎来孩子。':planDetail({...a,cost:0});
  const rows=[['产业收入',b.land],['官职俸禄',b.salary],['族人营生',b.work],...(b.territory?[['地盘与贡银',b.territory]]:[]),...(game.court?[['拨入内帑',b.grant],['宫廷开支',-b.palace]]:[]),['宅费与家用',-b.living],...(b.army?[['私兵军饷',-b.army]]:[]),[a.label,-b.cost]];
  dialog(M.units[game.unit]+'收支',`<div class="estimate"><div class="row">${art(M.keys.indexOf(chosen))}<div class="flex"><h3>${p.name} · ${a.label}</h3><p>${info}</p></div></div>
+ ${Desk.warning(game,report,deskUI)}
+ ${raw.why?'<p class="minus">'+esc(raw.why)+'</p>':''}
+ <h4>日常收支</h4>
  ${rows.map(([key,val])=>'<div class="line"><span>'+key+'</span><b class="'+(val<0?'minus':'')+'">'+M.sign(val)+' 两</b></div>').join('')}
- <div class="line total"><span>预计结余</span><strong>${fmt(M.cash(game))} 两　${M.sign(b.total)}　合 ${fmt(M.round(M.cash(game)+b.total))} 两</strong></div>
- <p class="muted">按 ${game.unit} 天和现有家人、产业估算，含换季差异。未计入订单与船队回款、分红、借据和额外事件。零头会累计。${M.support(game,p)}</p>
- ${btn('close','返回安排','solid block')}</div>`,'preview');
+ <div class="line total"><span>公账现银 ${report.initial} 两</span><strong>日常合计 ${M.sign(b.total)} 两</strong></div>
+ ${Desk.balances(game,report,deskUI)}
+ <p class="muted">按 ${report.days} 天和现有家人、产业估算，含换季差异。零头会累计。${M.support(game,p)}</p>
+ <div class="desk-actions">${btn('desk:open','看案头','plainLink')}${btn('close','返回安排','light')}${raw.why?'':btn('desk:continue',report.urgent.length?'照常推进':a.act==='marry'?'挑选姻缘':'确认安排','solid')}</div></div>`,'preview');
 }
 function editPerson(p){
  const choices=['随年龄与身份',...looks(p)];
@@ -11651,7 +12218,9 @@ function tick(){
  }catch(e){stopAuto();console.error(e);toast('托管已中止，当前进度已保留。');}
 }
 function help(){
- dialog('玩法说明 · v3.0',`<div class="help">
+ dialog('玩法说明 · v3.1',`<div class="help">
+ <h3>掌家有方</h3><p>家宅案头按期限列出要办的事与待收的款。出门前先看安排会越过哪些期限，办妥再回来。路上货款可能折损，预留还债的银子时请看公账缺口。</p>
+ <p>点人物选「绘制小像」，可试换六项。选「随龄」让部件随年岁与身份变化。子女继承父母的底稿，换衣和改眉眼不会改变遗传。换设备前，请在存档页导出 JSON 留底。</p>
  <h3>山河家谱</h3><p>点家宅下的门牌进三房，点景别选显示方式。点人物头像可绘制小像、查看此人家史或定位族谱。族谱可按姓名、房支、婚配查人。进舆图搜索省镇和船名。纪事里的家史长卷可按人和年份查阅，在「一纸茶约」中翻看每笔损益。勾选想留下的条目，再导出纪念页。</p>
  <h3>百业兴隆</h3><p>产业 → 田庄商铺可按数量安排下季自营，余下照常收租。自营水田和茶庄满一季后收获，绸缎铺用生丝加工。仓库能查看批次、焙茶、织造、赈济与供军。在行市购销，去接单预留、交货，或从远洋海贸装船。账本可核对收付和船单。</p>
  <h3>心愿与谈心</h3><p>点击人物头像可查看性情、心愿、记忆和信任。日程上的「愿」标出当下心愿。累计安排 30 天，季末兑现。长期违愿可能收到家书。点击「围炉谈心」可缓和关系。</p>
@@ -11683,6 +12252,13 @@ function help(){
  <p class="muted">本作以明代江南为背景，官阶、考期、女性入仕、年号与称帝情节均作游戏化改编。</p></div>${btn('close','知道了','solid block')}`,'help');
 }
 function valid(g){
+ if(g?.version!=null&&g.version!==1||g?.calendar>2||
+    ['diplomacy','council','economy','opening','scrollBook'].some(k=>g?.[k]?.version>1))return {kind:'version'};
+ if(!checkGame(g))return {kind:'broken'};
+ try{initExtensions(g);return {kind:'ok',game:g};}
+ catch{return {kind:'broken'};}
+}
+function checkGame(g){
  try{
   if(!g||g.version!==1||!M.validSurname(g.house))return false;
   const int=Number.isSafeInteger, arr=(x,n)=>Array.isArray(x)&&x.length===n&&x.every(int);
@@ -11705,17 +12281,11 @@ function valid(g){
 }
 // 只在核对时向副本写入允许调整的字段。游戏的时间、血缘和官位始终由引擎管理。
 let bench=null;
-const undoKey=prefix+'editorUndo';
-function readUndo(){
- if(!game.editRef)return null;
- try{
-  const u=JSON.parse(localStorage.getItem(undoKey));
-  return u?.ref===game.editRef&&valid(u.before)?u.before:null;
- }catch{return null;}
-}
 function startEditor(id){
  const p=M.byId(game,id)||person();
  if(game.end||game.event||game.resume||p.death!=null)return;
+ if(sessionOnly)return toast('仅本次打开期间无法写入修改备份。');
+ slots.editorUndo=get('editorUndo');
  bench={id:p.id,page:'person',changes:new Map(),fields:[],ready:null};
  editScreen();
 }
@@ -11793,7 +12363,7 @@ function editScreen(){
  dialog('专属修改器',`<div class="tabs">${btn('editPage:person','人物属性',isPerson?'on':'')}${btn('editPage:assets','家族资产',isPerson?'':'on')}</div>
  ${isPerson?people():assets()}
  <p class="muted tuneNote">填写整数，未改动的数值保留零头。可切换族人和家产一起修改。</p>
- ${readUndo()?btn('undoEdit','恢复修改前的进度'+right,'plainLink undoEntry'):''}
+ ${slots.editorUndo.game&&slots.editorUndo.ref===game.editRef?btn('undoEdit','恢复修改前的进度'+right,'plainLink undoEntry'):''}
  <div class="tuneFoot"><div id="tuneError" role="alert"></div><div class="row buttons">${btn('close','取消','light')}${btn('reviewEdit','核对修改','solid')}</div></div>`,'editor');
  pop.querySelector('#tuneWho')?.addEventListener('change',e=>{
   if(!collectFields()){e.target.value=bench.id;return;}
@@ -11851,58 +12421,82 @@ function reviewEdit(){
  Council.sync(g);Economy.sync(g);
  if(g.money!==game.money)Economy.post(g,'校订',g.money-game.money,'修改器 · 家银调整');
  g.editRef=Date.now()+'-'+(game.seed>>>0);
- if(!valid(g))return editError('这次改动未通过存档检查，请重新调整。');
+ if(valid(g).kind!=='ok')return editError('这次改动未通过存档检查，请重新调整。');
+ bench.undo=get('editorUndo');
  bench.ready=g;
  const list=[...sets].map(([id,lines])=>{
   const p=M.byId(game,id);
   return `<h4>${p?p.name+' · '+relation(p):game.house+'氏家业'}</h4>${lines.join('')}`;
  }).join('');
- dialog('核对修改',`${list}<p class="muted">共 ${bench.changes.size} 项。确认后会在本机保留修改前的进度，替换上一次修改备份。三个手动存档保持不变。</p>
+ dialog('核对修改',`${list}<p class="muted">共 ${bench.changes.size} 项。确认后会在本机保留修改前的进度，替换上一次修改备份（${slotStatus[bench.undo.kind]}）。三个手动存档保持不变。</p>
  <div class="tuneFoot"><div id="tuneError" role="alert"></div><div class="row buttons">${btn('backEdit','返回调整','light')}${btn('commitEdit','确认修改','redBtn')}</div></div>`,'reviewEdit');
 }
 function commitEdit(){
  if(openType!=='reviewEdit'||!bench?.ready||game.event||game.end)return;
- const g=bench.ready;
- initExtensions(g);
- let prior;
- try{
-  prior=localStorage.getItem(undoKey);
-  localStorage.setItem(undoKey,JSON.stringify({ref:g.editRef,before:game}));
-  try{localStorage.setItem(prefix+'auto',JSON.stringify(g));}
-  catch(e){
-   if(prior==null)localStorage.removeItem(undoKey);else localStorage.setItem(undoKey,prior);
-   throw e;
-  }
- }catch{return editError('无法保存备份，修改尚未生效。请检查本机存储空间。');}
- game=g;saving=true;closeDialog();render();
+ const g=bench.ready,prior=bench.undo,check=checkSlot(autoBase);
+ if(sessionOnly||check.kind!=='ok')return editError('修改尚未生效，'+slotStatus[sessionOnly?'temporary':check.kind]+'。请先导出备份。');
+ const backup=writeSlot(prior,JSON.stringify({ref:g.editRef,before:game}));
+ if(backup.kind!=='ok')return editError('无法保存修改前的备份，'+slotStatus[backup.kind]+'。修改尚未生效。');
+ const result=save('auto',g);
+ if(result.kind!=='ok'){
+  // 回滚仅限本次写入的副本，不碰确认后被其他标签页换掉的备份。
+  const rollback=writeSlot(backup,prior.raw);
+  showSaveWarning();
+  return editError('修改尚未生效，自动保存失败，'+slotStatus[result.kind]+'。'+(rollback.kind==='ok'?'原修改备份未变。':'未能还原上次修改备份，请检查本机存储。'));
+ }
+ game=g;closeDialog();render();
  toast('修改已生效，可在「存档」中恢复修改前的进度。');
 }
 function undoEdit(){
- const g=readUndo();
- if(!g)return;
+ const g=slots.editorUndo.game;
+ if(!g||slots.editorUndo.ref!==game.editRef)return;
  confirmDialog('恢复修改前的进度','将回到'+when(g)+'修改前的状态。上次修改及其后的游戏进度会一并撤销。三个手动存档保持不变。','restoreEdit','确认恢复','save');
 }
-function restoreEdit(){
- const g=readUndo();
- if(!g)return;
- try{localStorage.setItem(prefix+'auto',JSON.stringify(g));}
- catch{return dialog('未能恢复','<p>存储空间不足，当前进度保持不变。</p>','confirm');}
- loadGame(g,false);toast('已恢复修改前的进度。');
+function slotText(s){
+ if(!s.game)return '<span class="'+(s.kind==='empty'?'muted':'minus')+'">'+slotStatus[s.kind]+'</span>';
+ const g=s.game;
+ return `<strong>${g.house}氏 · ${Scenarios.get(g.scenarioId).name} · ${when(g)}${g.end?'　已结局':g.endless?'　无尽':''}</strong><small>${M.date(g)[2]} 年 · ${M.rule(g).name}${g.editRef?' · 已修改':''}　${M.byId(g,g.head).name}　家银 ${short(M.cash(g))} 两　家声 ${g.fame}</small>`;
 }
-function slotText(g){
- return g?`<strong>${g.house}氏 · ${Scenarios.get(g.scenarioId).name} · ${when(g)}${g.end?'　已结局':g.endless?'　无尽':''}</strong><small>${M.date(g)[2]} 年 · ${M.rule(g).name}${g.editRef?' · 已修改':''}　${M.byId(g,g.head).name}　家银 ${short(M.cash(g))} 两　家声 ${g.fame}</small>`:'<span class="muted">尚无存档</span>';
+function rawButton(s){
+ return s.raw==null?'':btn('raw:'+s.slot,'下载原文','plainLink');
 }
-function saveDialog(){
- const recovering=unreadableAuto!==null;
- const notice=firstEntry?'选择已有进度，或从 JSON 备份接续家业。':recovering?'原存档已保留。请先导出原文件，再读取手动存档、导入备份或重新开局。确认后才会替换自动存档。':saving?'本局进度已自动保存。也可单独留存三个进度。':'无法写入本地存档，请导出备份。';
- dialog(firstEntry?'读取或导入存档':recovering?'自动存档无法读取':'存档与重开',`<p>${notice}</p>${recovering||firstEntry?'':'<div class="sc-slot">'+Scenarios.get(game.scenarioId).name+' · '+M.date(game)[2]+' 年 · '+when(game)+'</div>'}
- ${recovering||firstEntry||game.end||game.event?'':'<div class="row buttons tunePair">'+btn('difficulty','难度 · '+M.rule(game).name,'light')+btn('editor',icon('tune',17)+'专属修改器','light')+'</div>'}
- ${readUndo()?btn('undoEdit','恢复修改前的进度'+right,'plainLink undoEntry'):''}
- ${recovering||firstEntry?'':btn('display','显示方式 · '+modes[displayMode]+' ›','house-link')}
- <div class="slots">${[1,2,3].map(n=>{const s=get(n);return `<div class="slot"><b>${M.chinese(n)}</b><div class="flex">${slotText(s)}</div>
- ${recovering||firstEntry?'':btn('write:'+n,'存入','light')}${btn('read:'+n,'读取','solid',!s?'disabled':'')}</div>`;}).join('')}</div>
- ${get('previous')?'<div class="row spread"><p class="muted">已在本机保留更新前的自动存档。</p>'+btn('previous','恢复旧进度','plainLink')+'</div>':''}
+function replacementNote(){
+ if(sessionOnly)return '成功后将替换本机自动档，结束临时游玩。';
+ return recovering?'确认后会替换原自动档（'+slotStatus[autoBase.kind]+'），请先下载原文。':'确认后将替换当前自动进度，三个手动存档保留。';
+}
+function saveDialog(report=''){
+ temporary=null;
+ slots=Object.fromEntries(['auto',1,2,3,'previous','editorUndo'].map(slot=>[slot,get(slot)]));
+ const {auto,previous,editorUndo:undo}=slots,playing=!recovering&&!firstEntry;
+ const stale=auto.kind!=='denied'&&auto.raw!==autoBase.raw;
+ const issue=sessionOnly?'仅本次打开，自动保存已暂停。关闭前请导出备份。':
+  auto.kind==='denied'?'浏览器拒绝访问，无法确认本机存档。可继续游玩并导出备份。':
+  stale?'本机自动档已在别处变化，已暂停写入。请先导出当前进度。':
+  recovering?slotStatus[auto.kind]+'，原自动档已保留。请下载原文后再读档或立户。':
+  firstEntry?'选择已有进度，或从 JSON 备份接续家业。':
+  autoIssue?autoIssue+'当前进度尚未保存，请导出备份。':'可另存三个手动进度。';
+ const autoNote=lastAuto?'<small>上次自动保存至 '+lastAuto+'</small>':'';
+ const backups=[
+  stale||recovering||autoBase.old?['本机自动档',auto,stale&&auto.game?btn('readAuto','切到本机进度','plainLink'):'']:null,
+  previous.kind!=='empty'?['更新前的自动档',previous,previous.game?btn('previous','恢复旧进度','plainLink'):'']:null,
+  undo.kind!=='empty'?['修改前的撤销备份',undo,playing&&undo.game&&game.editRef===undo.ref?btn('undoEdit','恢复修改前的进度'+right,'plainLink undoEntry'):'']:null
+ ].filter(Boolean).map(([label,s,action])=>`<div class="slot"><div class="flex"><b>${label}</b>${slotText(s)}${rawButton(s)}</div>${action}</div>`).join('');
+ dialog(firstEntry?'读取或导入存档':recovering?'自动存档无法读取':'存档与重开',`
+ ${report?'<p role="status"><b>'+report+'</b></p>':''}
+ <p class="${autoIssue||sessionOnly||recovering||stale||auto.kind==='denied'?'minus':''}">${issue}</p>${autoNote}
+ ${backupIssue?'<p class="minus">'+backupIssue+'</p>':''}
+ ${playing?'<div class="sc-slot">当前 · '+game.house+'氏 · '+Scenarios.get(game.scenarioId).name+' · '+M.date(game)[2]+' 年 · '+when(game)+'</div>':''}
+ ${returnGame?btn('returnGame','返回原局 · '+returnGame.house+'氏 · '+when(returnGame),'house-link'):''}
+ ${!playing||game.end||game.event?'':'<div class="row buttons tunePair">'+btn('difficulty','难度 · '+M.rule(game).name,'light')+btn('editor',icon('tune',17)+'专属修改器','light',sessionOnly?'disabled':'')+'</div>'}
+ ${playing?btn('display','显示方式 · '+modes[displayMode]+' ›','house-link'):''}
+ <div class="slots">${[1,2,3].map(n=>{const s=slots[n];return `<div class="slot"><b>${M.chinese(n)}</b><div class="flex">${slotText(s)}${s.game?'':rawButton(s)}</div>
+ ${playing?btn('write:'+n,'存入','light',s.kind==='denied'?'disabled':''):''}${btn('read:'+n,'读取','solid',s.game?'':'disabled')}</div>`;}).join('')}</div>
+ ${backups}
  <div class="row buttons">${firstEntry?'':btn('export',recovering?'导出原文件':'导出备份','light')}${btn('import','导入备份','light')}${firstEntry?btn('close','返回立户','solid'):btn('new','重新开局','solid')}</div>`,'save',recovering);
+}
+function writeManual(n){
+ const result=save(n);
+ return saveDialog('手动档'+M.chinese(n)+(result.kind==='ok'?'已存入。':'写入失败，'+slotStatus[result.kind]+'。请核对后重试。'));
 }
 function confirmDialog(title,desc,action,text='确定',cancel='save'){
  dialog(title,`<p>${desc}</p><div class="row buttons">${btn(cancel,'取消','light')}${btn(action,text,'redBtn')}</div>`,'confirm');
@@ -11973,7 +12567,7 @@ function reviewStart(sn,gn,sex){
  dialog('核对户帖',`<div class="sc-art sc-${d.id}"><div><small>${s.year} 年　·　${s.place}</small><h2>${d.sn+d.gn}</h2><span>${d.sex?'女':'男'}家主 · 十八岁</span></div></div>
  <p><b>${s.name} · ${M.difficulties[d.level].name}</b>　${d.story?'首年家书开启':'自行经营'}</p>
  <p>祖银 ${M.difficulties[d.level].start} 两，${s.gift}。${s.load}。${Scenarios.rules(d.level)}</p>
- <div class="levelNote">确认立户会替换当前自动进度，三个手动存档保留。</div>
+ <div class="levelNote">${autoBase.kind==='denied'?'浏览器拒绝访问，立户后请手动导出备份。':replacementNote()}</div>
  <div class="row buttons">${btn('amend','返回修改','light')}${btn('found','确认立户','redBtn')}</div>`,'found');
 }
 function readLevel(){
@@ -11990,26 +12584,76 @@ function talents(p){
  }).join('')}</div><p class="muted aptNote">习文、习武、行商、游历依次培养四项资质，每季增加 2 点。每满 40 点提升一阶，日常加成从下季起更新。</p>`;
 }
 // 入口只接收已校验的存档或引擎新建的进度。
-function loadGame(g,write=true){
- if(!g)return toast('存档无法读取，请选择本游戏导出的备份。');
+function activate(g,once=false){
  closeDialog();stopAuto(false);
- unreadableAuto=null;firstEntry=false;game=g;chosen='study';tab='home';clanSub='tree';shopSub='land';initExtensions(g);
- if(write)save();else saving=true;
+ if(once){if(!firstEntry&&!recovering&&!sessionOnly)returnGame=game;}
+ else returnGame=null;
+ temporary=null;sessionOnly=once;recovering=false;firstEntry=false;draft=null;
+ game=g;chosen='study';tab='home';clanSub='tree';shopSub='land';
  render(true);autoPrefs.mode=g.route?'military':'civil';
 }
-function download(){
- const u=URL.createObjectURL(new Blob([unreadableAuto??JSON.stringify(game)],{type:'application/json'}));
- const link=document.createElement('a');link.download=unreadableAuto!==null?'大明世家_未能读取的自动存档.json':'大明世家_'+game.house+'氏_'+Scenarios.get(game.scenarioId).name+'_'+M.date(game)[2]+'年_'+when(game).replace(' · ','')+'.json';
+function loadGame(source){
+ // 读档和写回均成功后才切换当前局。导入或开局的候选不来自本机槽位。
+ if(!source?.game)return saveDialog('候选进度无法读取，当前进度未变。');
+ const fromSlot=source.slot!=null;
+ if(fromSlot&&checkSlot(source).kind!=='ok')return saveDialog('所选存档已变化或无法访问，请重新核对。当前进度未变。');
+ const g=source.game;
+ if(source.slot==='auto'){
+  autoBase=source;
+  lastAuto='';autoIssue='';backupIssue='';
+  activate(g);save();return;
+ }
+ const result=save('auto',g);
+ if(result.kind==='ok'){
+  activate(g);
+  if(source.slot==='editorUndo')toast('已恢复修改前的进度。');
+  return result;
+ }
+ // 第一次立户时没有已玩的原局，可直接继续游玩，并持续显示未写入提示。
+ if(firstEntry&&source.found&&result.kind!=='changed'){
+  autoIssue='自动保存失败，'+slotStatus[result.kind]+'。';
+  activate(g);toast(autoIssue+'请导出备份。',4500);return result;
+ }
+ temporary=source;
+ showSaveWarning();
+ dialog('自动保存失败',`<p>${slotStatus[result.kind]}。没有替换自动档或手动档。${backupIssue}</p>
+ <p>仅本次打开「${g.house}氏 · ${when(g)}」会暂停自动保存。关闭前请导出备份。${firstEntry||recovering?'':'可在存档页返回原局。'}</p>
+ <div class="row buttons">${btn('save',firstEntry?'返回立户前':recovering?'返回存档':'留在原局','light')}${btn('openOnce','仅本次打开','solid')}</div>`,'switchFailure');
+ return result;
+}
+function openOnce(){
+ if(!temporary)return;
+ if(temporary.slot!=null&&checkSlot(temporary).kind!=='ok')return saveDialog('所选存档已变化或无法访问，请重新核对。');
+ activate(temporary.game,true);
+}
+function download(raw,name){
+ const u=URL.createObjectURL(new Blob([raw],{type:'application/json'}));
+ const link=document.createElement('a');link.download='大明世家_'+name+'.json';
  link.href=u;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);
+}
+function exportSlot(s){
+ if(s?.raw==null)return;
+ const label={auto:'自动存档',previous:'更新前原档',editorUndo:'修改前备份'}[s.slot]||'手动档'+M.chinese(s.slot);
+ download(s.raw,label+'_原文');
 }
 let imported=null;
 $('#import').addEventListener('change',async e=>{
- const f=e.target.files[0];e.target.value='';if(!f)return;
- try{if(f.size>8000000)throw Error();const g=JSON.parse(await f.text());if(!valid(g))throw Error();
- imported=g;confirmDialog('导入备份','将载入 '+g.house+'氏 · '+Scenarios.get(g.scenarioId).name+' · '+when(g)+' 的进度，替换当前自动存档。','acceptImport','确认导入');}
- catch{dialog('无法导入','<p>文件无效，请选择由《大明世家》导出的 JSON 存档。</p>'+btn('save','返回存档','light'));}
+ const f=e.target.files[0],view=pop.firstElementChild;e.target.value='';if(!f)return;
+ imported=null;
+ let source;
+ try{
+  if(f.size<=8000000)source=parseSlot(await f.text());
+ }catch{}
+ if(!pop.open||view!==pop.firstElementChild)return;
+ if(!source?.game){
+  const msg=source?.kind==='version'?'版本暂不支持':f.size>8000000?'文件过大':'文件无效';
+  dialog('无法导入','<p>'+msg+'，请选择由《大明世家》导出的 JSON 存档。</p>'+btn('save','返回存档','light'));
+  return;
+ }
+ const g=source.game;
+ imported=source;
+ confirmDialog('导入备份','将载入 '+g.house+'氏 · '+Scenarios.get(g.scenarioId).name+' · '+when(g)+' 的进度。'+replacementNote(),'acceptImport','确认导入');
 });
-
 
 let audio,beat,measure=0;
 function note(hz,volume=.038,time=1.8,delay=0){
@@ -12049,7 +12693,7 @@ function act(key,index=0){
 function dismiss(){
  if(lock)return;
  closeDialog();
- if(firstEntry)newDialog(true);else if(unreadableAuto!==null)saveDialog();else if(game.end)endDialog();else if(game.event)eventDialog();
+ if(firstEntry)newDialog(true);else if(recovering)saveDialog();else if(game.end)endDialog();else if(game.event)eventDialog();
 }
 pop.addEventListener('cancel',e=>{e.preventDefault();dismiss();});
 pop.addEventListener('click',e=>{if(e.target===pop){
@@ -12063,7 +12707,7 @@ document.addEventListener('keydown',e=>{
 });
 document.addEventListener('click',e=>{
  const el=e.target.closest('button[data-act]');
- if(!el||el.disabled||(!pop.contains(el)&&pop.open))return;
+ if(!el||!el.isConnected||el.disabled||pop.contains(el)!==pop.open)return;
  const parts=el.dataset.act.split(':'),[k,v,w,x]=parts,n=Number(v);
  if(autoplay&&k!=='sound'&&k!=='stop'){
    stopAuto(false);render();
@@ -12187,7 +12831,7 @@ document.addEventListener('click',e=>{
  case 'backEdit':editScreen();break;
  case 'commitEdit':commitEdit();break;
  case 'undoEdit':undoEdit();break;
- case 'restoreEdit':restoreEdit();break;
+ case 'restoreEdit':loadGame(slots.editorUndo);break;
  case 'difficulty':difficultyDialog();break;
  case 'setLevel':{
    const level=readLevel();
@@ -12203,6 +12847,7 @@ document.addEventListener('click',e=>{
  case 'abdicate':if(M.royal(game,'abdicate',n)){closeDialog();persist();toast(M.ruler(game).name+'即位。');}break;
  case 'edict':if(M.decree(game,n)){persist();toast(game.logs[0].headline+' · '+game.logs[0].body);}break;
  case 'preview':preview();break;
+ case 'desk':deskCommand(v,w);break;
  case 'edit':editPerson(M.byId(game,n));break;
  case 'identity':applyIdentity(M.byId(game,n));break;
  case 'festival':beats=null;festival();break;
@@ -12224,17 +12869,14 @@ document.addEventListener('click',e=>{
  case 'choose':{
    chosen=v;const plans=dayPlans(person());
    $('.schedule').outerHTML=schedule(plans);
+   $('.desk-home').outerHTML=Desk.home(game,plans.report,deskUI);
    $('.profile .meters').outerHTML=meters(person(),plans.inc);
    if(plans.a.why)toast(plans.a.why);break;
  }
  case 'advance':{
    if(Date.now()-lastTouched<280)break;
    lastTouched=Date.now();
-   if(chosen==='love'&&M.familyPlan(game,person()).act==='marry'){
-     const a=M.plan(game,person(),chosen,null);
-     if(a.why)toast(a.why);else marriage();
-   }
-   else act(chosen);break;
+   runSchedule();break;
  }
  case 'marry':act('love',n);break;
  case 'filter':filter=v;historyN=30;render();break;
@@ -12275,8 +12917,8 @@ document.addEventListener('click',e=>{
  case 'era':draft.id=v;drawEra();break;
  case 'amend':newDialog(true);break;
  case 'found':{
-   const d=draft;draft=null;
-   loadGame(M.create(Date.now(),d.sex,d.sn,d.level,d.gn,d.id,d.story));break;
+   const d=draft;
+   if(d)loadGame({...valid(M.create(Date.now(),d.sex,d.sn,d.level,d.gn,d.id,d.story)),found:true});break;
  }
  case 'start':{
    const sn=($('#newSurname')?.value||'').trim(),gn=($('#newGiven')?.value||'').trim();
@@ -12285,27 +12927,33 @@ document.addEventListener('click',e=>{
    reviewStart(sn,gn,n);break;
  }
  case 'write':{
-   let occupied=true;
-   try{occupied=localStorage.getItem(prefix+n)!==null;}catch{}
-   if(occupied)confirmDialog('覆盖存档','会替换第'+M.chinese(n)+'个手动存档。','overwrite:'+n,'确认存入');
-   else {save(n);saveDialog();}
+   const s=slots[n];
+   if(s.kind==='empty')writeManual(n);
+   else confirmDialog('覆盖存档','会替换第'+M.chinese(n)+'个手动存档（'+slotStatus[s.kind]+'）。'+(s.game?when(s.game):'建议先下载原文。'),'overwrite:'+n,'确认存入');
    break;
  }
- case 'overwrite':save(n);saveDialog();break;
- case 'read':confirmDialog('读取存档','会用第'+M.chinese(n)+'个存档替换当前自动进度。','load:'+n,'确认读取');break;
- case 'load':loadGame(get(n));break;
- case 'previous':confirmDialog('恢复旧进度','将用首次更新前的自动存档替换当前进度，并按新规则整理帝系。手动存档保持不变。','restore','确认恢复');break;
- case 'restore':loadGame(get('previous'));break;
- case 'export':download();break;
+ case 'overwrite':writeManual(n);break;
+ case 'read':confirmDialog('读取存档','将读取第'+M.chinese(n)+'个手动存档。'+replacementNote(),'load:'+n,'确认读取');break;
+ case 'load':loadGame(slots[n]);break;
+ case 'previous':confirmDialog('恢复旧进度','将读取更新前原档，并按新规则整理帝系。'+replacementNote(),'restore','确认恢复');break;
+ case 'restore':loadGame(slots.previous);break;
+ case 'readAuto':confirmDialog('切到本机进度','当前未保存的进度会丢失，建议先导出备份。','confirmAuto','确认切换');break;
+ case 'confirmAuto':loadGame(slots.auto);break;
+ case 'openOnce':openOnce();break;
+ case 'returnGame':confirmDialog('返回原局','将放弃仅本次打开的进度。需要留存时，请先导出备份。','confirmReturn','返回原局');break;
+ case 'confirmReturn':if(returnGame)activate(returnGame);break;
+ case 'raw':exportSlot(slots[v]);break;
+ case 'export':if(recovering)exportSlot(autoBase);else download(JSON.stringify(game),game.house+'氏_'+Scenarios.get(game.scenarioId).name+'_'+M.date(game)[2]+'年_'+when(game).replace(' · ',''));break;
  case 'import':$('#import').click();break;
  case 'acceptImport':loadGame(imported);imported=null;break;
  }
 });
-game=get('auto');
-firstEntry=!game&&unreadableAuto===null;
-game??=M.create();
+autoBase=get('auto');
+recovering=['version','broken'].includes(autoBase.kind);
+firstEntry=['empty','denied'].includes(autoBase.kind);
+game=autoBase.game??M.create();
 autoPrefs.mode=game.route?'military':'civil';
-if(unreadableAuto!==null){initExtensions(game);render();saveDialog();}
+if(recovering){initExtensions(game);render();saveDialog();}
 else if(firstEntry){initExtensions(game);render();newDialog();}
 else persist();
 })();

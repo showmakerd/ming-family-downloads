@@ -1,8 +1,14 @@
 .portrait.likeness{background-size:contain;background-position:center top}
+.profileTop:has(.likeness){mix-blend-mode:normal}
+.profileTop .portrait.likeness{position:relative}
 .ft-avatar .portrait.likeness{width:110%;margin-top:0}
 .ft-results .portrait.likeness,.env-person .portrait.likeness,.wm-lady-top .portrait.likeness{background-size:100% auto}
 .af-preview{display:flex;gap:14px;align-items:center;color:var(--jade);padding:8px 10px 0;border-block:1px solid #ceb889;background:var(--grain),linear-gradient(95deg,#eee0bd,#faf7e8 65%)}
-#afFigure{width:min(38%,132px);flex-shrink:0}
+#afFigure{width:min(41%,162px);flex-shrink:0}
+.af-looks{display:flex;gap:8px;margin-top:10px}
+.af-looks button{display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid #c7b692;border-radius:5px;background:#fff9e9;color:#52452f;font:600 15px var(--body);padding:2px}
+.af-looks button:hover{background:#efe3c5}
+.af-looks i{width:.8em;height:.8em;display:inline-block;transform:rotate(45deg);border:1px solid #0002;border-radius:2px}
 #afFigure .portrait{width:100%;margin:0;mask-image:linear-gradient(#000 78%,transparent)}
 .af-preview h3{font:700 22px/1.4 var(--kai);overflow-wrap:anywhere}
 .af-preview .af-age{display:block;font:14px/1.5 var(--small);color:#765025;margin:3px 0}

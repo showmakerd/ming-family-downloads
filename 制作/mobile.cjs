@@ -33,19 +33,19 @@ async function main(art){
   put('index.html',`<!doctype html>
 <html lang="zh-CN"><head>
 <meta charset="utf-8">
-<title>大明世家 v3.0 · 山河家谱</title>
+<title>大明世家 v3.1 · 掌家有方</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f6efdf">
 <meta name="apple-mobile-web-app-title" content="大明世家">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="description" content="五个年代任选立户，绘制亲缘小像，追踪商船与军情，在家史长卷回看世代兴衰。">
+<meta name="description" content="五个年代任选立户，在家宅案头查交货与收支，给三代家人绘制古风小像，在家史长卷回看世代兴衰。">
 <meta name="robots" content="noindex,nofollow">
 <link rel="manifest" href="/app.webmanifest" crossorigin="use-credentials">
 <link rel="apple-touch-icon" href="/ming-180.png">
 <link rel="icon" type="image/png" href="/ming-192.png">
-<link rel="stylesheet" href="/game.css?v=300">
-${[...scripts,'app.js'].map(file=>'<script src="/'+file+'?v=300" defer></script>').join('\n')}
+<link rel="stylesheet" href="/game.css?v=310">
+${[...scripts,'app.js'].map(file=>'<script src="/'+file+'?v=310" defer></script>').join('\n')}
 </head><body>
 <div id="root"></div><dialog id="popup" aria-labelledby="dialogTitle"></dialog>
 <div id="toast" role="status" aria-live="polite"></div>

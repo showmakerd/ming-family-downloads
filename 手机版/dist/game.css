@@ -1024,6 +1024,7 @@ dialog .meter .forecast{display:none}
 .ft-open .ft-canvas{touch-action:pan-x pan-y pinch-zoom}
 .ft-pins span{position:absolute;transform:translateY(-50%);display:block;left:0;padding:10px 6px 10px 4px;border:1px solid #d4c097;border-left:0;border-radius:0 5px 5px 0;background:#f5eedaf5;box-shadow:1px 1px 4px #6b532518;font:600 14px/1.2 var(--serif);writing-mode:vertical-rl;letter-spacing:.15em}
 .ft-group{display:contents}
+.ft-frame{contain:layout paint}
 .ft-node,.ft-guide{width:108px;height:170px;position:absolute;display:flex;align-items:center;flex-direction:column}
 .ft-guide{height:44px;justify-content:center;margin-top:13px;color:#756b56;font:14px/1.3 var(--small);border:1px dashed #bbaa87;border-radius:5px;background:#f6f1e6}
 .ft-circle-btn{width:100%;height:122px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:1px;padding:1px 0 0;border-radius:10px;color:#353d31;background:transparent}
@@ -1182,6 +1183,14 @@ dialog .meter .forecast{display:none}
 }
 @media(max-height:520px){
  .ft-open .ft-stats,.ft-open .ft-filters,.ft-open .ft-key{display:none}
+}
+/* 族谱中相同层级共享字型和字号，减少首次布局重复匹配字体。 */
+.ft-panel :is(.ft-config,.ft-stats,.ft-bar button,.ft-context,.ft-context .plainLink,.ft-modes button,.ft-key,.ft-tip,.ft-filters button,.ft-fold,.ft-history,.ft-pins span){font:14px/1.35 var(--small)}
+.ft-panel :is(.ft-circle-btn small,.ft-caption,.ft-avatar-wrap .ft-badge,.ft-tag){font:12px/1.2 var(--small)}
+.ft-panel .ft-circle-btn strong{font:700 15px/1.25 var(--small)}
+.ft-panel .ft-zoom button:not(.ft-pct),.ft-panel .ft-fold[aria-expanded=true]{font-size:20px}
+@media(max-width:480px){
+ .ft-panel :is(.ft-stats,.ft-history,.ft-bar button,.ft-context .plainLink,.ft-modes button,.ft-key,.ft-filters button,.ft-config){font-size:13px}
 }
 
 /* 难度、资质与游戏内修改器 */
@@ -2124,10 +2133,16 @@ dialog.popup-new{width:min(740px,95vw);max-width:95vw;max-height:94svh}
 }
 
 .portrait.likeness{background-size:contain;background-position:center top}
+.profileTop:has(.likeness){mix-blend-mode:normal}
+.profileTop .portrait.likeness{position:relative}
 .ft-avatar .portrait.likeness{width:110%;margin-top:0}
 .ft-results .portrait.likeness,.env-person .portrait.likeness,.wm-lady-top .portrait.likeness{background-size:100% auto}
 .af-preview{display:flex;gap:14px;align-items:center;color:var(--jade);padding:8px 10px 0;border-block:1px solid #ceb889;background:var(--grain),linear-gradient(95deg,#eee0bd,#faf7e8 65%)}
-#afFigure{width:min(38%,132px);flex-shrink:0}
+#afFigure{width:min(41%,162px);flex-shrink:0}
+.af-looks{display:flex;gap:8px;margin-top:10px}
+.af-looks button{display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid #c7b692;border-radius:5px;background:#fff9e9;color:#52452f;font:600 15px var(--body);padding:2px}
+.af-looks button:hover{background:#efe3c5}
+.af-looks i{width:.8em;height:.8em;display:inline-block;transform:rotate(45deg);border:1px solid #0002;border-radius:2px}
 #afFigure .portrait{width:100%;margin:0;mask-image:linear-gradient(#000 78%,transparent)}
 .af-preview h3{font:700 22px/1.4 var(--kai);overflow-wrap:anywhere}
 .af-preview .af-age{display:block;font:14px/1.5 var(--small);color:#765025;margin:3px 0}
@@ -2329,6 +2344,45 @@ dialog.popup-new{width:min(740px,95vw);max-width:95vw;max-height:94svh}
 .wm-panel .wm-actions small,.wm-panel .wm-army-grid small{font-size:12.5px;color:inherit;opacity:1}
 .wm-panel :is(.wm-actions,.wm-army-grid,.wm-mini-btns) button:disabled{opacity:1;background:#f2ebdc;color:#70644f;border-color:#cfc0a5;filter:none;box-shadow:none}
 .wm-panel .wm-mini-btns{flex-wrap:wrap}
+
+/* 掌家案头 */
+.diary:has(.desk-home){gap:clamp(9px,1.45svh,16px)}
+.desk-home{display:flex;width:100%;justify-content:space-between;gap:4px;padding:8px;border-block:1px solid #c8b995;background:#faf4dfb3;color:var(--jade);font:13px/1.45 var(--small)}
+.desk-home span{font-size:clamp(12px,1vw,14px);color:#66573e}
+.desk-home:hover,.desk-tabs button:hover{background:#efe5cb}
+.desk-home.desk-caution strong,.desk-home.desk-caution span,.desk-final strong,.desk-alert b{color:#9c3424}
+.desk-sheet,.desk-posts,.desk-final{display:grid;gap:10px}
+.desk-tabs{display:flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.desk-tabs button{font:14px/1.5 var(--small);padding:8px 3px;flex:auto;min-height:44px}
+.dashboard>.desk-home{border:1px solid #bdad87;border-radius:7px;background:#fff9eaed;min-height:44px;align-items:center;padding-inline:14px}
+.desk-tabs button.desk-picked{background:var(--jade);color:#fffbec}
+.desk-card,.desk-alert,.desk-final{padding:12px 15px;background:#fbf6e8;border:1px solid #d7c9ab;border-left:3px solid var(--jade);border-radius:4px}
+.desk-card,.desk-post{overflow-wrap:anywhere}
+.desk-card>div,.desk-post>div,.desk-actions{display:flex;justify-content:space-between;gap:9px;align-items:center}
+.desk-card strong,.desk-post b:last-child{white-space:nowrap;color:var(--jade)}
+.desk-card small,.desk-post small,.desk-posts>small{display:block;color:#655a48;font-size:13px}
+.desk-card .plainLink{min-height:44px;flex-shrink:0}
+.desk-sheet .desk-card p,.estimate .desk-alert p{margin:5px 0;line-height:1.55}
+.desk-order,.desk-alert{border-left-color:#ae442c;background:#fcf1e1}
+.desk-order strong{color:#963e2d}
+.desk-alert+.desk-alert{margin-top:7px}
+.desk-post{border-bottom:1px dashed var(--line);padding-bottom:8px}
+.desk-post>div{margin:3px 0}
+.desk-final{gap:3px;color:var(--jade);font-size:15px;background:#ecf0e1}
+.desk-actions{position:sticky;bottom:0;flex-wrap:wrap;background:#faf5e6;border-top:1px solid var(--line);padding:9px 0;z-index:1}
+.desk-actions button{min-height:44px;flex:auto;padding:6px 9px}
+.desk-target{outline:2px solid #b7823f;outline-offset:2px}
+.desk-back{position:fixed;z-index:10;right:max(4vw,env(safe-area-inset-right));bottom:calc(17px + env(safe-area-inset-bottom));border:1px solid #f8d9a5;background:var(--jade);color:#fffbee;border-radius:24px;padding:11px 17px;box-shadow:0 3px 12px #2b372b3d}
+body:has(.desk-back){padding-bottom:calc(82px + env(safe-area-inset-bottom))}
+@media(max-width:700px){
+ .desk-home,.desk-home span{font-size:14px;min-height:25px;align-items:center}
+ .desk-home span{display:flex}
+ .desk-card,.desk-alert,.desk-final{padding:9px 11px}
+ .desk-tabs button{font-size:13px}
+ .desk-actions{gap:5px}
+ .desk-actions button{font-size:14px;padding-inline:5px}
+ .desk-back{font-size:14px}
+}
 
 /* 独立网址与手机主屏幕入口共用 */
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}

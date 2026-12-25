@@ -8,8 +8,12 @@ const Pedigree=(()=>{
  const born=p=>p.born*90+(p.bornDay||0);
  const byBirth=(a,b)=>born(a)-born(b)||a.id-b.id;
  function family(g){
-   const ids=new Map(g.people.map(p=>[p.id,p]));
-   const links=new Map(g.people.map(p=>[p.id,new Set()]));
+   const ids=new Map(),links=new Map(),generations=new Set();
+   let living=0;
+   for(const p of g.people){
+     ids.set(p.id,p);links.set(p.id,new Set());generations.add(p.gen);
+     if(p.death==null)living++;
+   }
    function marry(a,b){
      if(a&&b&&a!==b&&ids.has(a)&&ids.has(b)&&ids.get(a).gen===ids.get(b).gen){
        links.get(a).add(b);links.get(b).add(a);
@@ -25,11 +29,16 @@ const Pedigree=(()=>{
      for(const id of queue)for(const other of links.get(id))if(!of.has(other)){
        of.set(other,group);queue.push(other);
      }
-     const todo=new Set(queue);
-     let id=queue.find(n=>links.get(n).size<=1)??p.id;
-     while(todo.size){
-       group.members.push(ids.get(id));todo.delete(id);
-       id=[...links.get(id)].find(n=>todo.has(n))??todo.values().next().value;
+     if(queue.length<=2){
+       group.members.push(p);
+       if(queue.length===2)group.members.push(ids.get(queue[1]));
+     }else{
+       const todo=new Set(queue);
+       let id=queue.find(n=>links.get(n).size<=1)??p.id;
+       while(todo.size){
+         group.members.push(ids.get(id));todo.delete(id);
+         id=[...links.get(id)].find(n=>todo.has(n))??todo.values().next().value;
+       }
      }
      group.anchor=group.members.find(q=>q.parents.length)||group.members.find(q=>q.kin)||p;
      group.count=group.members.length;
@@ -67,7 +76,7 @@ const Pedigree=(()=>{
      kind.set(p.id,!p.kin?3:path.has(a)||direct.has(a)?1:2);
    }
    for(const e of g.scrollBook?.entries||[])if(e.kind==='head')for(const id of e.ids)heads.add(id);
-   return {ids,families,roots,of,path,links,kind,heads};
+   return {ids,families,roots,of,path,links,kind,heads,living,generations:generations.size};
  }
  function filter(model,kind,query){
    return [...model.ids.values()].filter(p=>(!kind||model.kind.get(p.id)===kind)&&p.name.includes(query));
@@ -169,12 +178,39 @@ const Pedigree=(()=>{
    const lines=plan.lines.filter(l=>l.y<=bottom&&l.top>=top&&Math.min(l.x,l.dest)<=right&&Math.max(l.x,l.dest)>=left);
    return {left,right,top,bottom,nodes,lines};
  }
+ // 整房优先，连同婚配、折叠按钮和阴影一起挂载。只延后完全在谱窗以外的房。
+ function inFrame(a,x,y,w,h){
+   return a.y<=y+h+10&&a.y+ROW>=y&&a.x+a.width/2>=x-10&&a.x-a.width/2<=x+w+10;
+ }
  function create({M,btn,icon,portrait,member,dialog,close,change,persist,toast}){
    const views=new WeakMap();
    let view,model,plan,canvas,scroll,viewWidth,viewGame,paintArea,tiles;
    const tools=(kind,label,cls='',attrs='')=>btn('tree:'+kind,label,cls,attrs);
    const history=(p,b)=>btn('scroll:'+p.id,(b.pacts[0]?'<i>'+b.pacts[0]+'</i>':'')+'家史'+icon('arrow',12),'ft-history','aria-label="查看'+p.name+'的家史，谱号'+p.id+'"');
-   function prepare(g){
+   // 大谱立户或读档后，利用家宅的空闲帧建立一次索引，预解码家主近亲。
+   // 只保留一批。任意落档、切局或更新页面都使旧批次失效。
+   let warm,idle;
+   function invalidate(){
+     if(idle!=null)cancelIdleCallback(idle);
+     idle=warm=null;
+   }
+   function preload(g,mode){
+     invalidate();
+     if(!g||g.people.length<=28||typeof requestIdleCallback!=='function')return;
+     idle=requestIdleCallback(deadline=>{
+       idle=null;
+       if(deadline.timeRemaining()<6)return;
+       const index=family(g),target=index.of.get(g.head);
+       warm={game:g,index};
+       const near=[target,target.parent,...target.kids,...(target.parent?.kids||[])];
+       let budget=12;
+       for(const group of new Set(near))for(const p of group?.members||[]){
+         if(deadline.timeRemaining()<2||!budget--)return;
+         Appearance.preload(g,p,mode);
+       }
+     });
+   }
+   function prepare(g,current){
      viewGame=g;
      view=views.get(g);
      if(!view){
@@ -185,8 +221,9 @@ const Pedigree=(()=>{
        if(view.head!==g.head){view.target=g.head;view.scope=g.people.length>28?'near':'all';view.folded.clear();view.kind=0;view.query='';}
        view.head=g.head;view.stamp=M.stamp(g);view.center=true;
      }
-     model=family(g);
-     model.found=filter(model,view.kind,view.query);
+     model=current||(warm?.game===g?warm.index:family(g));
+     invalidate();
+     model.found=view.kind||view.query?filter(model,view.kind,view.query):g.people;
      view.matches=view.kind||view.query?new Set(model.found.map(p=>p.id)):null;
      if(view.matches?.size&&!view.matches.has(view.target)){view.target=model.found[0].id;view.center=true;}
      return view;
@@ -234,11 +271,27 @@ const Pedigree=(()=>{
       <div class="ft-pins" aria-hidden="true"></div>
      </div>`;
    }
+   function mount(nodes){
+     const pending=nodes.filter(a=>!tiles.has(a.id));
+     if(!pending.length)return;
+     const previous=canvas.lastElementChild;
+     canvas.insertAdjacentHTML('beforeend',pending.map(a=>'<div class="ft-group">'+familyNode(viewGame,a)+'</div>').join(''));
+     let el=previous;
+     for(const a of pending){el=el.nextElementSibling;tiles.set(a.id,el);}
+   }
+   let cancelFill;
+   function stopFill(){
+     if(cancelFill){cancelFill();cancelFill=null;}
+   }
    function paint(){
      const {dx,dy,actual:z}=view,x=(scroll.scrollLeft-dx)/z,y=(scroll.scrollTop-dy)/z;
      const w=scroll.clientWidth/z,h=scroll.clientHeight/z;
-     if(paintArea&&Math.abs(x-paintArea.x)<STEP*.6&&Math.abs(y-paintArea.y)<ROW*.3)return;
-     paintArea={x,y};
+     if(paintArea&&paintArea.w===w&&paintArea.h===h){
+       const sx=Math.abs(x-paintArea.x),sy=Math.abs(y-paintArea.y);
+       if((!sx&&!sy)||(paintArea.filled&&sx<STEP*.6&&sy<ROW*.3))return;
+     }
+     stopFill();
+     const area=paintArea={x,y,w,h,filled:false};
      const {left,top,right,bottom,nodes,lines}=clip(plan,x,y,w,h);
      const graph=canvas.querySelector('.ft-links');
      graph.style.left=left+'px';graph.style.top=top+'px';
@@ -250,9 +303,22 @@ const Pedigree=(()=>{
      for(const [id,el] of tiles)if(!keep.has(id)&&!el.contains(document.activeElement)){
        el.remove();tiles.delete(id);
      }
-     for(const a of nodes)if(!tiles.has(a.id)){
-       const el=document.createElement('div');
-       el.className='ft-group';el.innerHTML=familyNode(viewGame,a);canvas.append(el);tiles.set(a.id,el);
+     const visible=[],nearby=[];
+     for(const a of nodes)if(!tiles.has(a.id))(inFrame(a,x,y,w,h)?visible:nearby).push(a);
+     mount(visible);
+     if(!nearby.length)area.filled=true;
+     else{
+       // 滚动、换页、换档或换装都会取消上一轮补绘。未补齐前每次移动都重新裁剪。
+       const fill=()=>{
+         if(area!==paintArea||!scroll?.isConnected)return;
+         cancelFill=null;mount(nearby);area.filled=true;
+       };
+       if(typeof requestIdleCallback==='function'){
+         const id=requestIdleCallback(fill,{timeout:300});
+         cancelFill=()=>cancelIdleCallback(id);
+       }else{
+         const id=setTimeout(fill,80);cancelFill=()=>clearTimeout(id);
+       }
      }
      const pins=scroll.parentElement.querySelector('.ft-pins');
      const rows=new Set(nodes.map(a=>a.gen));
@@ -275,16 +341,16 @@ const Pedigree=(()=>{
      };
      return pager+[...groups].map(([n,people])=>`<h3 class="divider">第${M.chinese(n)}代 · ${counts.get(n)} 人</h3><div class="cards">${people.map(card).join('')}</div>`).join('')+pager;
    }
-   function panel(g){
-     prepare(g);
+   function panel(g,current){
+     prepare(g,current);
      const v=view,tree=v.mode==='tree',person=model.ids.get(v.target);
      const sub=v.scope==='branch',near=v.scope==='near',enabled=g.kinAuto!==false;
-     const gens=new Set(g.people.map(p=>p.gen)).size;
+     const gens=model.generations;
      const nav=`<div class="ft-top">
        <div class="ft-modes">${tools('tree',icon('clan',17)+'世系树',tree?'on':'',`aria-pressed="${tree}"`)}${tools('list',icon('logs',17)+'按代查看',tree?'':'on',`aria-pressed="${!tree}"`)}</div>
        ${tools('settings',`<i class="ft-lamp ${enabled?'lit':''}"></i>自主婚育 · ${enabled?'开':'关'}`,'ft-config')}
      </div>`;
-     const stats=`<div class="ft-stats"><span>家主 <b>${model.ids.get(g.head).name}</b></span><span>共 <b>${gens}</b> 代</span><span>在世 <b>${M.alive(g).length}</b> 人</span><span>入谱 <b>${g.people.length}</b> 人</span></div>`;
+     const stats=`<div class="ft-stats"><span>家主 <b>${model.ids.get(g.head).name}</b></span><span>共 <b>${gens}</b> 代</span><span>在世 <b>${model.living}</b> 人</span><span>入谱 <b>${g.people.length}</b> 人</span></div>`;
      const filters=`<div class="ft-filters" role="group" aria-label="筛选族谱">${kinds.map((s,i)=>tools('kind:'+i,s,i===v.kind?'on':'',`aria-pressed="${i===v.kind}"`)).join('')}${tree?'':tools('search',icon('search',16)+'查找','ft-list-search')}</div>`;
      const bar=`<div class="ft-bar">
        ${tools('search',icon('search',16)+'查找','ft-search','title="按姓名或分支查找"')}
@@ -312,7 +378,7 @@ const Pedigree=(()=>{
      }
    });
    function attach(){
-     observer?.disconnect();paintArea=null;tiles=new Map();
+     stopFill();observer?.disconnect();paintArea=null;tiles=new Map();
      scroll=document.querySelector('.ft-scroll');
      document.body.classList.toggle('ft-open',!!scroll&&!!view.wide);
      if(!scroll){
@@ -431,9 +497,16 @@ const Pedigree=(()=>{
        ${text?'<h4>待添丁</h4><p>'+text+'</p>':''}
        ${btn('close','回到族谱','solid block')}</div>`,'kinpolicy');
    }
+   // 只在本次已挂载的谱页中复用亲缘索引。凡从外部进入或游戏状态改变，都走完整 panel(g)。
+   function redraw(g){
+     const live=document.querySelector('.ft-panel');
+     if(!live||viewGame!==g||!model)return change(false);
+     live.outerHTML=panel(g,model);
+     attach();
+   }
    function toggleWide(v){
      if(!v.wide)v.widePageY=window.scrollY;
-     v.wide=!v.wide;v.center=true;v.overview=false;v.scale=0;change(false);
+     v.wide=!v.wide;v.center=true;v.overview=false;v.scale=0;redraw(viewGame);
      if(!v.wide)window.scrollTo({top:v.widePageY,behavior:'instant'});
      document.querySelector('.ft-wide-button')?.focus({preventScroll:true});
    }
@@ -445,18 +518,18 @@ const Pedigree=(()=>{
      }
      if(cmd==='search')return search(g);
      if(cmd==='page'){
-       v.page=n;change(false);
+       v.page=n;redraw(g);
        document.querySelector('.ft-panel')?.scrollIntoView({block:'start',behavior:'instant'});return;
      }
      if(cmd==='next'){
        const ids=[...v.matches];
-       v.target=ids[(ids.indexOf(v.target)+1)%ids.length];v.center=true;return change(false);
+       v.target=ids[(ids.indexOf(v.target)+1)%ids.length];v.center=true;return redraw(g);
      }
      if(cmd==='kind'||cmd==='apply'||cmd==='clear'){
        v.kind=cmd==='apply'?Number(document.querySelector('#ft-kind').value):cmd==='clear'?0:n;
        if(cmd==='apply')v.query=document.querySelector('#ft-query').value.trim();
        if(cmd==='clear'||cmd==='kind'&&!n)v.query='';
-       close();v.page=0;v.scope='all';v.center=true;v.folded.clear();v.scale=0;v.overview=false;return change(false);
+       close();v.page=0;v.scope='all';v.center=true;v.folded.clear();v.scale=0;v.overview=false;return redraw(g);
      }
      if(cmd==='in'||cmd==='out')return size(cmd==='in'?.15:-.15);
      if(cmd==='wide')return toggleWide(v);
@@ -466,14 +539,14 @@ const Pedigree=(()=>{
        v.anchor=[n,v.dx+a.x*v.actual-scroll.scrollLeft,v.dy+a.y*v.actual-scroll.scrollTop];
        if(v.folded.has(n))v.folded.delete(n);else v.folded.add(n);
        if(!v.scale)v.scale=v.actual;
-       return change(false);
+       return redraw(g);
      }
-     if(cmd==='list'||cmd==='tree'){v.mode=cmd;return change(false);}
+     if(cmd==='list'||cmd==='tree'){v.mode=cmd;return redraw(g);}
      close();
      const id=cmd==='head'?g.head:n||v.target;
      v.mode='tree';v.target=id;v.locate=id;v.scale=0;v.overview=false;v.folded.clear();v.kind=0;v.query='';v.page=0;
      v.scope=cmd==='branch'?'branch':cmd==='near'||cmd==='head'&&g.people.length>28?'near':'all';
-     change(false);
+     redraw(g);
      document.querySelector('.ft-panel')?.scrollIntoView({block:'nearest',behavior:'instant'});
    }
    function bookmark(g){
@@ -494,8 +567,8 @@ const Pedigree=(()=>{
        el.focus({preventScroll:true});break;
      }
    }
-   return {panel,attach,handle,bookmark,back};
+   return {panel,attach,handle,bookmark,back,preload,invalidate};
  }
- return {family,layout,create,filter,badges,clip};
+ return {family,layout,create,filter,badges,clip,inFrame};
 })();
 if(typeof module!=='undefined')module.exports=Pedigree;
