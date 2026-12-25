@@ -8,6 +8,7 @@
 - [下载手机版单文件](https://github.com/showmakerd/ming-family-downloads/releases/download/v3.0.0/Ming-Family-Mobile.html)
 - [下载完整配套包，含双端、源码、素材和工具](https://github.com/showmakerd/ming-family-downloads/releases/download/v3.0.0/Ming-Family-Complete-v3.0.0.zip)
 - [查看完整更新说明](优化与更新说明.md)
+- [查看 v3.1 至 v4.0 更新计划与十份独立执行单](更新计划/v3.1至v4.0/00-大明世家-v3.1至v4.0-更新与执行总纲.md)（规划稿）
 
 单文件版无需安装，也不需要扫码。下载对应的 HTML 文件，用浏览器打开即可离线游玩。手机请使用支持本地 HTML 和 JavaScript 的浏览器（部分系统自带文件预览无法运行脚本）。
 
