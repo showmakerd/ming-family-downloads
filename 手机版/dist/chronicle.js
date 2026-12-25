@@ -107,7 +107,7 @@ globalThis.Chronicle=(M=>{
      }).join('')}</div></div>`;
  }
 
- function viewer({btn,portrait,dialog,closeDialog,render,toast,oldPortrait}){
+ function viewer({btn,portrait,dialog,closeDialog,render,toast}){
    const views=new WeakMap();
    function state(g){
      if(!views.has(g))views.set(g,{who:0,year:0,count:8,picked:new Set(),tea:false});
@@ -185,7 +185,7 @@ globalThis.Chronicle=(M=>{
      if(op==='download'){
        const ids=[...document.querySelectorAll('[name="includeFace"]:checked')].map(x=>+x.value);
        const button=document.querySelector('#bk-download');button.disabled=true;
-       souvenir(g,v.picked,ids,p=>Appearance.exportPortrait(g,p,oldPortrait,'standard')).then(html=>{
+       souvenir(g,v.picked,ids,p=>Appearance.exportPortrait(g,p,'standard')).then(html=>{
          if(!button.isConnected)return;
          const link=document.createElement('a'),url=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));
          link.download='山河家谱_纪念页.html';link.href=url;document.body.append(link);link.click();link.remove();

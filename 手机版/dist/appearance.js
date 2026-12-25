@@ -298,43 +298,88 @@ globalThis.Appearance=(M=>{
    if(blob&&cache.size>192&&trimTimer===null)trimTimer=setTimeout(trim,150);
    return cache.get(key);
  }
+ // 画风是浏览器的显示偏好。切换时保留原整画编号、六项部件锁定和生亲底稿。
+ let style='classic';
+ function setStyle(value){
+   if(value!=='layered'&&value!=='classic')return false;
+   style=value;return true;
+ }
+ const lifeStage=(g,p)=>{const a=M.age(g,p);return a<2?0:a<6?1:a<16?2:a<38?3:a<60?4:5;};
+ const looks=(g,p)=>{
+  const female=p.sex;
+  return [
+    [],[],['青衫','栗发','乌发'],
+    ['素衣','文士','商贾','戎装','闲居',...(female?['双髻 · 圆脸','栗辫 · 瓜子脸','银髻 · 长脸','黛发 · 方脸']:['乌髻 · 方脸','栗发 · 圆脸','银发 · 长脸','巾帽 · 棱角'])],
+    ['常服',female?'花髻 · 圆脸':'乌髻 · 方脸',female?'栗发 · 长脸':'栗发 · 圆脸'],
+    ['常服','银发 · 长脸','花白 · 圆脸']
+  ][lifeStage(g,p)];
+ };
+ const legalOutfit=(stage,n)=>stage>=2&&Number.isInteger(n)&&n>=0&&n<(stage===3?9:3);
+ function legacy(g,p,stage=lifeStage(g,p)){
+   return (p.outfitStage??3)===stage&&legalOutfit(stage,p.outfit);
+ }
+ const usePaint=(g,p)=>style==='classic'||legacy(g,p)||p.visage!==undefined&&!legal(p.visage);
+ // 复用 v2.5 的选画顺序，预览、家宅、名帖、族谱和单人导出都按同一格取图。
+ function classicTile(g,p){
+   const stage=lifeStage(g,p),f=p.sex,face=Number.isInteger(p.face)&&p.face>=0&&p.face<9?p.face:0;
+   const custom=legacy(g,p,stage),n=custom?p.outfit:face;
+   let sheet='people',x=f;
+   if(stage<2){sheet='stages';x=stage*2+f;}
+   else if(stage===2){
+     const child=custom?n:face===6?1:face%3;
+     if(child){sheet='royals';x=(child-1)*2+f;}else x=2+f;
+   }else if(!custom&&((p.id&&p.id===g.court?.ruler)||p.retired)){
+     sheet=stage===4?'stages':'royals';x=(stage===3?4:6)+f;
+   }else if(stage>=4){
+     const kind=custom?n:face===6?2:face===7?1:face%3;
+     if(kind){sheet='mature';x=(stage===5?2:0)+kind-1+4*f;}
+     else x=(stage===5?6:4)+f;
+   }else if(!custom&&p.rank?.[0]>=5){sheet='stages';x=4+f;}
+   else if(n>=5){sheet='faces';x=n-5+4*f;}
+   else if(n>0){sheet='young';x=n-1+4*f;}
+   return {sheet,x};
+ }
+ function paint(g,p,cls){
+   const {sheet,x}=classicTile(g,p);
+   globalThis.mingArt?.(sheet);
+   return `<span aria-hidden="true" class="portrait classic ${cls}" data-tile="${sheet}:${x}" style="background-image:var(--${sheet});background-position:${(x%4)*100/3}% ${x>=4?100:0}%"></span>`;
+ }
  function preload(g,p,mode){
-   if(legacy(g,p)||!legal(p.visage))return;
+   if(usePaint(g,p)){
+     globalThis.mingArt?.(classicTile(g,p).sheet);
+     return;
+   }
+   if(!legal(p.visage))return;
    const config=layers(g,p),lite=mode==='lite',key=config.join('.')+lite;
    if(cache.has(key))return;
    const img=new Image();
    img.src=source(config,lite,key);
    img.decode?.().catch(()=>{});
  }
- function legacy(g,p){
-   const a=M.age(g,p),stage=a<2?0:a<6?1:a<16?2:a<38?3:a<60?4:5;
-   return Number.isInteger(p.outfit)&&(p.outfitStage??3)===stage;
- }
- function portrait(g,p,cls='',oldPortrait,mode='standard'){
-   if(legacy(g,p)||p.visage!==undefined&&!legal(p.visage))return oldPortrait(p,cls);
+ function portrait(g,p,cls='',mode='standard'){
+   if(usePaint(g,p))return paint(g,p,cls);
    const config=layers(g,p),lite=mode==='lite',key=config.join('.')+lite;
    return '<span aria-hidden="true" class="portrait likeness '+cls+'" data-af="'+key+'" style="background-image:url(\''+source(config,lite,key)+'\')"></span>';
  }
- // 纪念页仅带人物所选的画格。手动旧画若未能解码则保留本人的底稿小像。
- async function exportPortrait(g,p,oldPortrait,mode='standard'){
-   if(!legacy(g,p)||typeof document==='undefined')return svg(g,p,mode);
-   try{
-     const match=/background-image:var\(--(people|young|stages|faces|mature|royals)\);background-position:([\d.]+)% ([\d.]+)%/.exec(oldPortrait(p));
-     if(!match)return svg(g,p,mode);
-     const [,sheet,x,y]=match,col=Math.round(+x*3/100),row=Math.round(+y/100);
-     const value=getComputedStyle(document.documentElement).getPropertyValue('--'+sheet).trim();
-     const raw=/^url\(["']?([^"')]+)["']?\)$/.exec(value)?.[1];
-     if(!raw||col<0||col>3||row<0||row>1)return svg(g,p,mode);
-     const url=new URL(raw,document.baseURI);
-     if(url.protocol!=='blob:'&&url.href!==new URL(sheet+'.webp',document.baseURI).href)return svg(g,p,mode);
-     const img=new Image();img.src=url.href;
-     await img.decode();
-     const canvas=document.createElement('canvas');
-     canvas.width=216;canvas.height=270;
-     const w=img.naturalWidth/4,h=img.naturalHeight/2;
-     canvas.getContext('2d').drawImage(img,col*w,row*h,w,h,0,0,216,270);
-     return '<img alt="" width="144" height="180" src="'+canvas.toDataURL('image/png')+'">';
-   }catch{return svg(g,p,mode);}
+ // 单文件按需解包，静态版读取同源 WebP。纪念页只能嵌入所选画格。
+ async function exportPortrait(g,p,mode='standard'){
+   if(!usePaint(g,p)||typeof document==='undefined')return svg(g,p,mode);
+   const {sheet,x}=classicTile(g,p);
+   globalThis.mingArt?.(sheet);
+   const value=getComputedStyle(document.documentElement).getPropertyValue('--'+sheet).trim();
+   const raw=/^url\(["']?([^"')]+)["']?\)$/.exec(value)?.[1];
+   if(!raw)throw Error('人物图集未就绪');
+   const url=new URL(raw,document.baseURI);
+   if(url.protocol!=='blob:'&&url.href!==new URL(sheet+'.webp',document.baseURI).href)throw Error('人物图集地址不符');
+   const img=new Image();img.src=url.href;
+   await img.decode();
+   const canvas=document.createElement('canvas');
+   canvas.width=288;canvas.height=360;
+   const w=img.naturalWidth/4,h=img.naturalHeight/2;
+   const left=Math.ceil((x%4)*w),top=Math.ceil((x>>2)*h);
+   const right=Math.floor((x%4+1)*w),bottom=Math.floor(((x>>2)+1)*h);
+   canvas.getContext('2d').drawImage(img,left,top,right-left,bottom-top,0,0,288,360);
+   return '<img alt="" width="144" height="180" src="'+canvas.toDataURL('image/png')+'">';
  }
  const fields=['轮廓','眉眼','发式','发色','肤色','衣饰'];
  function titles(f,age){
@@ -358,8 +403,53 @@ globalThis.Appearance=(M=>{
      return '轮廓和眉眼'+note(near[0])+'。';
    return '轮廓'+note(near[0])+'，眉眼'+note(near[1])+'。';
  }
- function open(g,p,{dialog,persist,details,oldPortrait,mode='standard'}){
+ // 整画与六项装扮各自保留。试装全程使用副本，只有确认才动人物。
+ function wearing(g,p,n){
+   const q={...p};applyOutfit(g,q,n);return q;
+ }
+ function applyOutfit(g,p,n){
+   const stage=lifeStage(g,p);
+   if(n===-1){delete p.outfit;delete p.outfitStage;}
+   else if(legalOutfit(stage,n)){p.outfit=n;p.outfitStage=stage;}
+ }
+ function outfitGrid(g,p,mode){
+   const options=looks(g,p);
+   if(!options.length)return '<p class="muted">幼童按年龄取画，满六岁后可自选整幅立绘。</p>';
+   const current=legacy(g,p)?p.outfit:-1;
+   return '<div class="outfits">'+['随年龄与身份',...options].map((label,i)=>
+     '<label><input name="look" type="radio" value="'+(i-1)+'" '+(current===i-1?'checked':'')+'><span>'+
+     portrait(g,wearing(g,p,i-1),'',mode)+'<small>'+label+'</small></span></label>').join('')+'</div>';
+ }
+ function openClassic(g,p,{dialog,persist,details,mode}){
+   const options=looks(g,p),stage=lifeStage(g,p);
+   const intro='<div class="af-preview"><div id="afFigure"></div><div><h3></h3><small class="af-age" aria-live="polite"></small><p class="af-family"></p></div></div>';
+   const controls=options.length?'<div class="af-actions"><button class="light" id="afReset">恢复随龄</button><button class="solid" id="afApply">确认换装</button></div>':'';
+   dialog('传承立绘 · 换装','<section class="af-paint af-classic">'+intro+outfitGrid(g,p,mode)+
+     '<p class="muted">整画随年龄换段，手选只在当前年龄段生效。换装不改变遗传。家宅的「画境」里可切回六项分层。</p>'+
+     controls+'<button class="plainLink" id="afCancel">返回人物</button></section>','atelier');
+   const root=document.querySelector('.af-classic'),selected=()=>Number(root.querySelector('[name="look"]:checked')?.value??-1);
+   root.querySelector('h3').textContent=p.name;
+   root.querySelector('.af-family').textContent='先天底稿 · '+familyNote(g,p);
+   function preview(){
+     const n=selected();
+     root.querySelector('#afFigure').innerHTML=portrait(g,wearing(g,p,n),'',mode);
+     root.querySelector('.af-age').textContent=M.age(g,p)+' 岁 · '+(options[n]||'随年龄与身份');
+   }
+   root.addEventListener('change',preview);
+   if(options.length){
+     root.querySelector('#afReset').onclick=()=>{root.querySelector('[name="look"][value="-1"]').checked=true;preview();};
+     root.querySelector('#afApply').onclick=()=>{
+       if(lifeStage(g,p)!==stage)return details(p);
+       applyOutfit(g,p,selected());persist();details(p);
+     };
+   }
+   root.querySelector('#afCancel').onclick=()=>details(p);
+   preview();
+ }
+ function open(g,p,ui){
    if(!p||p.death!=null)return;
+   if(style==='classic')return openClassic(g,p,ui);
+   const {dialog,persist,details,mode='standard'}=ui;
    const auto=layers(g,{...p,locks:null}).slice(2,8),age=years(g,p),names=titles(p.sex,age);
    const controls=fields.map((label,i)=>{
      const opts=['随龄 · '+names[i][auto[i]],...names[i].slice(0,limits[i])];
@@ -382,7 +472,7 @@ globalThis.Appearance=(M=>{
    const locks=()=>boxes.map(b=>Number(b.value));
    function preview(){
      const a=locks(),candidate={...p,locks:a,outfit:null};
-     root.querySelector('#afFigure').innerHTML=portrait(g,candidate,'',oldPortrait,mode);
+     root.querySelector('#afFigure').innerHTML=portrait(g,candidate,'',mode);
      root.querySelector('.af-age').textContent=['幼年','少年','成年','老年'][age]+' · '+M.age(g,p)+' 岁 · 锁定 '+a.filter(x=>x>=0).length+' 项';
      boxes.forEach(box=>box.classList.toggle('af-locked',box.value!=='-1'));
    }
@@ -404,6 +494,7 @@ globalThis.Appearance=(M=>{
    root.querySelector('#afCancel').onclick=()=>details(p);
    preview();
  }
- return {valid,ensure,foreign,claim,init,layers,svg,portrait,preload,open,legacy,exportPortrait};
+ return {valid,ensure,foreign,claim,init,layers,svg,portrait,preload,open,legacy,exportPortrait,
+   classicTile,outfitGrid,applyOutfit,setStyle,get style(){return style;}};
 })(typeof module!=='undefined'?require('./engine.js'):Ming);
 if(typeof module!=='undefined')module.exports=globalThis.Appearance;

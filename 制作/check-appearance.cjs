@@ -95,9 +95,11 @@ for(const sex of [0,1]){
   p.outfit=7;p.outfitStage=3;delete p.visage;
   const old=reload(g),q=old.people[0];
   A.equal(q.face,original);A.equal(q.outfit,7);
-  A.equal(F.portrait(old,q,'',()=>'旧画'),'旧画');
-  A.match(F.portrait(old,{...q,born:-280},'',()=>'旧画'),/likeness/);
-  A.equal(F.portrait(old,{...q,outfit:null,visage:[0]},'',()=>'旧画'),'旧画');
+  A(F.setStyle('layered'));
+  A.match(F.portrait(old,q),/data-tile="faces:2"/);
+  A.match(F.portrait(old,{...q,born:-280}),/likeness/);
+  A.match(F.portrait(old,{...q,outfit:null,visage:[0]}),/portrait classic/);
+  A(F.setStyle('classic'));
   const bad=clone(old);
   bad.people[0].visage[2]=6;A(!F.valid(bad));A(!M.validCalendar(bad));
   for(const locks of [[-2,1,1,1,1,1],[],[0,0,0,0,0,6],[0,0,0,0,0,'0'],null]){
@@ -147,8 +149,11 @@ for(const sex of [0,1]){
   }
   const original=clone(v);
   for(const [i,n] of [2,6,16,38,60].entries()){
-    v.outfit=1;v.outfitStage=i;v.born=g.t-4*(n-1);A(F.legacy(g,v));
+    v.outfit=1;v.outfitStage=i;v.born=g.t-4*(n-1);
+    A.equal(F.legacy(g,v),i>=2);
+    const beforeTile=F.classicTile(g,v);
     v.born-=4;A(!F.legacy(g,v));
+    if(n===2||n===6)A.notDeepEqual(F.classicTile(g,v),beforeTile);
     A.equal(F.layers(g,v)[1],n<6?0:n<16?1:n<60?2:3);
     A.deepEqual(v.visage,original.visage);A.deepEqual(v.locks,original.locks);
   }
@@ -162,3 +167,33 @@ for(const sex of [0,1]){
   }
 }
 console.log('分层小像通过 · 512 组遗传、双亲全换装、六项逐件、收养、再婚、暗脉、改姓、幼主、退位、官服解锁、旧画跨龄');
+{
+  const g=start(),p=g.people[0],snapshot=clone(g),seen=new Set();
+  const key=q=>{const {sheet,x}=F.classicTile(g,q);A(x>=0&&x<8);return sheet+':'+x;};
+  A.equal(F.style,'classic');A(!F.setStyle('bogus'));
+  for(const sex of [0,1])for(const age of [1,2,5,6,15,16,37,38,59,60,76]){
+    for(let face=0;face<9;face++){
+      const q={...p,sex,born:g.t-age*4,face};
+      const tile=key(q);seen.add(tile);
+      for(const mode of ['standard','lite','reduced']){
+        A(F.portrait(g,{...q,locks:[5,4,3,2,1,0]},'',mode).includes('data-tile="'+tile+'"'));
+      }
+      const custom=clone(q);F.applyOutfit(g,custom,0);
+      A.deepEqual(custom.visage,q.visage);
+      A.equal(F.legacy(g,custom),age>=6);
+      if(age>=6)A.equal(key(custom),key({...q,face:0}));
+      F.applyOutfit(g,custom,-1);A.deepEqual(custom,clone(q));
+      if(age>=38||age>=6&&age<16)A.equal(key({...q,outfit:8,outfitStage:age<16?2:age<60?4:5}),tile);
+    }
+    for(const [rank,retired] of [[[5,0],false],[[0,0],true]]){
+      seen.add(key({...p,sex,born:g.t-age*4,rank,retired}));
+    }
+  }
+  A.equal(seen.size,48);
+  const q={...p,born:g.t-39*4,face:1,locks:[5,4,3,2,1,0]};
+  A.equal(key(q),'mature:0');
+  A(F.setStyle('layered'));A.match(F.portrait(g,q),/likeness/);
+  A(F.setStyle('classic'));A.match(F.portrait(g,q),/mature:0/);
+  A.deepEqual(clone(g),snapshot);
+  console.log('传承立绘通过 · 48 幅、年龄和身份、跨模式保留底稿与锁定、异常画格回退');
+}

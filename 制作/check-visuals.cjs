@@ -81,13 +81,15 @@ async function check(){
   const dressed=clone(h),who=dressed.people[1];
   who.locks=[3,5,3,0,1,0];
   const exact=JSON.stringify(dressed);
+  A(F.setStyle('layered'));
   for(const mode of ['standard','lite','reduced']){
-    const screen=await C.souvenir(dressed,new Set(['tea']),[2],q=>F.exportPortrait(dressed,q,null,mode));
+    const screen=await C.souvenir(dressed,new Set(['tea']),[2],q=>F.exportPortrait(dressed,q,mode));
     A(screen.includes(F.svg(dressed,who,mode)));
     A.equal((screen.match(/<svg /g)||[]).length,1);
     A.doesNotMatch(screen,/<image|data:image|blob:|file:|<script|scrollBook|visage|locks|欧阳知远/);
     A.equal(JSON.stringify(dressed),exact);
   }
+  A(F.setStyle('classic'));
   const play=(mode,d)=>{
     const a=clone(h);
     for(let i=0;M.stamp(a)<481&&i<880;i++){

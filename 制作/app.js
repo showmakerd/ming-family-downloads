@@ -15,6 +15,7 @@ const routeNames=['文官拜相','武将称帝'], autoNames={civil:'文官拜相
 let houseIndex=0,displayMode='standard';
 const modes={standard:'标准',lite:'精简',reduced:'减少动态'};
 try{
+ Appearance.setStyle(localStorage.getItem(prefix+'portrait-style'));
  const mode=localStorage.getItem(prefix+'display');
  if(Object.hasOwn(modes,mode))displayMode=mode;
  else if(matchMedia('(prefers-reduced-motion: reduce)').matches)displayMode='reduced';
@@ -114,38 +115,7 @@ function showSaveWarning(){
  }
  el.textContent=msg+'请到「存档」导出备份。';
 }
-const lifeStage=p=>{const a=M.age(game,p);return a<2?0:a<6?1:a<16?2:a<38?3:a<60?4:5;};
-const looks=p=>{
- const female=p.sex;
- return [
-   [],[],['青衫','栗发','乌发'],
-   ['素衣','文士','商贾','戎装','闲居',...(female?['双髻 · 圆脸','栗辫 · 瓜子脸','银髻 · 长脸','黛发 · 方脸']:['乌髻 · 方脸','栗发 · 圆脸','银发 · 长脸','巾帽 · 棱角'])],
-   ['常服',female?'花髻 · 圆脸':'乌髻 · 方脸',female?'栗发 · 长脸':'栗发 · 圆脸'],
-   ['常服','银发 · 长脸','花白 · 圆脸']
- ][lifeStage(p)];
-};
-const oldPortrait=(p,cls='')=>{
-  const stage=lifeStage(p),f=p.sex,face=p.face??0;
-  const custom=Number.isInteger(p.outfit)&&(p.outfitStage??3)===stage;
-  const n=custom?p.outfit:face;
-  let sheet='people',x=f;
-  if(stage<2){sheet='stages';x=stage*2+f;}
-  else if(stage===2){
-    const child=custom?n:face===6?1:face%3;
-    if(child){sheet='royals';x=(child-1)*2+f;}else x=2+f;
-  }else if(!custom&&(p.id===game.court?.ruler||p.retired)){
-    sheet=stage===4?'stages':'royals';x=(stage===3?4:6)+f;
-  }else if(stage>=4){
-    const kind=custom?n:face===6?2:face===7?1:face%3;
-    if(kind){sheet='mature';x=(stage===5?2:0)+kind-1+4*f;}
-    else x=(stage===5?6:4)+f;
-  }else if(!custom&&p.rank[0]>=5){sheet='stages';x=4+f;}
-  else if(n>=5){sheet='faces';x=n-5+4*f;}
-  else if(n>0){sheet='young';x=n-1+4*f;}
-  globalThis.mingArt?.(sheet);
-  return `<span aria-hidden="true" class="portrait ${cls}" style="background-image:var(--${sheet});background-position:${(x%4)*100/3}% ${x>=4?100:0}%"></span>`;
-};
-const portrait=(p,cls='')=>Appearance.portrait(game,p,cls,oldPortrait,displayMode);
+const portrait=(p,cls='')=>Appearance.portrait(game,p,cls,displayMode);
 const art=i=>`<span aria-hidden="true" class="art" style="background-position:${(i%3)*50}% ${i>=3?100:0}%"></span>`;
 const geneTags=p=>(p.genes||[]).map(g=>{const gi=M.geneInfo(g);return gi?`<span class="gene-tag tier-${gi.tier}" title="${gi.family}血脉 · ${['','一','二','三'][gi.tier]}阶（第${M.chinese(gi.chain)}代遗传）：${gi.desc}">${gi.name}</span>`:'';}).join('');
 const ribbons=p=>`<div class="tags">${p.traits.map(tr=>`<span title="${M.traits[tr]}">${tr}</span>`).join('')}${geneTags(p)}</div>`;
@@ -447,7 +417,7 @@ function openingDialog(){
   <p class="muted">立户条款 · ${Scenarios.rules(g.opening?.level||g.difficulty)}${g.opening?.rescued?'急援已用。':''}</p>
   <div class="row buttons">${btn('archive','查看史册','light')}${btn('openingGo',({hongzhi:'前往仕途',jiajing:'前往舆图',longqing:'核对账本',wanli:'前往行市',chongzhen:'查看仓库'})[s.id],'solid')}</div>`,'opening');
 }
-const scrollView=Chronicle.viewer({btn,portrait,dialog,closeDialog,render,toast,oldPortrait});
+const scrollView=Chronicle.viewer({btn,portrait,dialog,closeDialog,render,toast});
 function records(){
  const logs=game.logs.filter(l=>filter==='全部'||l.kind===filter);
  return `${scrollView.panel(game)}${chronicle()}<div class="tabs pad">${['全部','大事','日常','宗族','家业','仕途','奇遇','节令'].map(k=>btn('filter:'+k,k,k===filter?'on':'')).join('')}</div>
@@ -510,7 +480,7 @@ function details(p){
  const familyLine=kinLines(p);
  const honorTags=(p.honors||[]).map(x=>`<span class="honor-seal">${x}</span>`).join('');
  dialog('人物详情',`<div class="detailTop">${portrait(p)}<div><h3>${p.name} · ${relation(p)}${p.bastard?' <span class="mark">暗脉私生</span>':''}${honorTags}</h3>${identity(p)}<p>第${M.chinese(p.gen)}代　${p.sex?'女':'男'}　${p.id===game.court?.ruler?'御用从内帑支出':p.retired?'退位尊养':'季俸 '+M.income(game,p)+' 两'}</p></div></div>${meters(p)}
- <div class="scroll-tools">${alive?btn('atelier:'+p.id,'绘制小像','light'):''}${btn('scroll:'+p.id,'查阅家史','solid')}</div>
+ <div class="scroll-tools">${alive?btn('atelier:'+p.id,Appearance.style==='classic'?'立绘换装':'绘制小像','light'):''}${btn('scroll:'+p.id,'查阅家史','solid')}</div>
  ${p.origin?btn('env:detail:'+p.origin.rival,'联姻出身 · '+Diplomacy.house(game,p.origin.rival).title+'　查看本家 ›','house-link'):''}
  ${Houses.note(game,p,btn)}${genePanel(p)}${talents(p)}<div class="traits">${p.traits.map(tr=>`<p><b>${tr}</b>　${M.traits[tr]}</p>`).join('')}${support?'<p><b>家人</b>　'+support+'</p>':''}</div>
  ${Legacy.note(game,p)}${alive?'<div class="tunePair">'+btn('edit:'+p.id,'更名改姓与相貌','plainLink customize')+btn('editor:'+p.id,icon('tune',16)+'修改数值','plainLink customize')+'</div>':''}
@@ -609,8 +579,6 @@ function preview(){
  <div class="desk-actions">${btn('desk:open','看案头','plainLink')}${btn('close','返回安排','light')}${raw.why?'':btn('desk:continue',report.urgent.length?'照常推进':a.act==='marry'?'挑选姻缘':'确认安排','solid')}</div></div>`,'preview');
 }
 function editPerson(p){
- const choices=['随年龄与身份',...looks(p)];
- const outfits=choices.length>1,currentLook=(p.outfitStage??3)===lifeStage(p)?p.outfit??-1:-1;
  const {surname,given}=M.splitName(p,game.house);
  dialog('更名改姓与相貌',`<p>可自由修改${p.name}的姓氏与名字，或点随机重掷；原有纪事保留旧名。</p>
  <div class="name-row">
@@ -620,8 +588,8 @@ function editPerson(p){
  </div>
  ${p.kin?`<label class="sync-house"><input id="syncHouse" type="checkbox" ${p.id===game.head?'checked':''}>同步变更家族堂号（当前「${game.house}氏」）</label>`:''}
  <small id="nameNote">姓氏 1–2 个汉字（支持复姓），名字 1–3 个汉字。</small>
- ${outfits?'<div class="outfits">'+choices.map((label,i)=>`<label><input name="look" type="radio" value="${i-1}" ${currentLook===i-1?'checked':''}><span>${portrait({...p,outfitStage:lifeStage(p),outfit:i===0?null:i-1})}<small>${label}</small></span></label>`).join('')+'</div>':'<p>孩童满六岁后可自选相貌。</p>'}
- <p class="muted">这里可沿用整幅旧画，换龄后恢复小像。选「随年龄与身份」可重新显示已设定的部件。装扮不改变长相数值。</p>
+ ${Appearance.outfitGrid(game,p,displayMode)}
+ <p class="muted">手选立绘只在当前年龄段显示。选「随年龄与身份」恢复${Appearance.style==='classic'?'自动选画':'原有分层装扮'}，不改变遗传。</p>
  ${btn('identity:'+p.id,'确认修改','solid block')}`,'edit');
 }
 function applyIdentity(p){
@@ -632,7 +600,7 @@ function applyIdentity(p){
   $('#nameNote').textContent=res.error;$('#nameNote').className='minus';return;
  }
  const outfit=$('input[name="look"]:checked');
- if(outfit){if(+outfit.value<0)delete p.outfit;else {p.outfit=+outfit.value;p.outfitStage=lifeStage(p);}}
+ if(outfit)Appearance.applyOutfit(game,p,+outfit.value);
  persist();details(p);
 }
 let beats=null;
@@ -719,10 +687,10 @@ function tick(){
  }catch(e){stopAuto();console.error(e);toast('托管已中止，当前进度已保留。');}
 }
 function help(){
- dialog('玩法说明 · v3.1',`<div class="help">
+ dialog('玩法说明 · v3.1.1',`<div class="help">
  <h3>掌家有方</h3><p>家宅案头按期限列出要办的事与待收的款。出门前先看安排会越过哪些期限，办妥再回来。路上货款可能折损，预留还债的银子时请看公账缺口。</p>
- <p>点人物选「绘制小像」，可试换六项。选「随龄」让部件随年岁与身份变化。子女继承父母的底稿，换衣和改眉眼不会改变遗传。换设备前，请在存档页导出 JSON 留底。</p>
- <h3>山河家谱</h3><p>点家宅下的门牌进三房，点景别选显示方式。点人物头像可绘制小像、查看此人家史或定位族谱。族谱可按姓名、房支、婚配查人。进舆图搜索省镇和船名。纪事里的家史长卷可按人和年份查阅，在「一纸茶约」中翻看每笔损益。勾选想留下的条目，再导出纪念页。</p>
+ <p>点人物 → 立绘换装，可试穿当前年龄段的传承立绘。六岁以下按年龄自动选画。家宅左侧点宅名 → 人物画风，可切到六项分层，自选轮廓、眉眼、发式、发色、肤色与衣饰。两种画风共用亲缘与先天底稿，装扮不改变遗传。换设备前请导出 JSON 备份。</p>
+ <h3>山河家谱</h3><p>点家宅下的门牌进三房，点景别选显示方式。点人物头像可更换装扮、查看此人家史或定位族谱。族谱可按姓名、房支、婚配查人。进舆图搜索省镇和船名。纪事里的家史长卷可按人和年份查阅，在「一纸茶约」中翻看每笔损益。勾选想留下的条目，再导出纪念页。</p>
  <h3>百业兴隆</h3><p>产业 → 田庄商铺可按数量安排下季自营，余下照常收租。自营水田和茶庄满一季后收获，绸缎铺用生丝加工。仓库能查看批次、焙茶、织造、赈济与供军。在行市购销，去接单预留、交货，或从远洋海贸装船。账本可核对收付和船单。</p>
  <h3>心愿与谈心</h3><p>点击人物头像可查看性情、心愿、记忆和信任。日程上的「愿」标出当下心愿。累计安排 30 天，季末兑现。长期违愿可能收到家书。点击「围炉谈心」可缓和关系。</p>
  <h3>分房经营</h3><p>在「族谱 → 分房经营」选一名成年族人授印。每房拨银 40 两，满一季结账。先开商号可求稳，镖局能为海船派将，书院能栽培晚辈。三房独立记账，分红在季末另结，不计入日常预估。遇到周转困难可调回房银。</p>
@@ -1220,13 +1188,21 @@ document.addEventListener('click',e=>{
    const house=Chronicle.homes[Chronicle.estate(game)];
    dialog('宅院与显示',`<p>当前为「${house}」。家产决定私宅大小，家银不足六十两时回到小院。亲自安排在任高官或当朝天子，可进入官邸或宫苑。</p>
     <div class="scroll-tools">${Object.entries(modes).map(([id,s])=>btn('showMode:'+id,s,displayMode===id?'solid':'light','aria-pressed="'+(displayMode===id)+'"')).join('')}</div>
-    <p>标准保留四季飘落效果。减少动态保留完整小像，精简还会省去部分纹样。三种模式均可查看航程、战报和事件结果。</p><p class="muted">选项仅保存在本浏览器中，不影响日程和存档。</p>`,'display');break;
+    <h3>人物画风</h3>
+    <div class="scroll-tools af-switch">${[['classic','传承立绘'],['layered','六项分层']].map(([id,label])=>btn('portraitStyle:'+id,label,Appearance.style===id?'solid':'light','aria-pressed="'+(Appearance.style===id)+'"')).join('')}</div>
+    <p>传承立绘沿用 48 幅国风原画，按年龄和身份选画。六项分层可单独调整眉眼和衣饰。手选的整幅立绘优先，选回「随年龄与身份」即可解除。</p>
+    <p class="muted">画风与动态效果仅保存在本浏览器。切换不改变存档、亲缘或已选的装扮。</p>`,'display');break;
+ }
+ case 'portraitStyle':{
+   if(!Appearance.setStyle(v))break;
+   try{localStorage.setItem(prefix+'portrait-style',v);}catch{toast('画风仅在本次打开期间有效');}
+   closeDialog();render();break;
  }
  case 'showMode':if(Object.hasOwn(modes,v)){
    displayMode=v;try{localStorage.setItem(prefix+'display',v);}catch{toast('仅在本次打开期间有效');}
    closeDialog();render();
  }break;
- case 'atelier':Appearance.open(game,M.byId(game,n),{btn,dialog,persist,details,oldPortrait,mode:displayMode});break;
+ case 'atelier':Appearance.open(game,M.byId(game,n),{btn,dialog,persist,details,mode:displayMode});break;
  case 'scroll':
    if(tab==='clan'&&clanSub==='tree')pedigree.bookmark(game);
    closeDialog();scrollView.open(game,v);changeTab('logs');break;

@@ -2,11 +2,11 @@
 
 从弘治到崇祯，任选一个年代立户。可以读书拜相、练武登基，也可以经营家业，让后人接手一张尚未交割的茶约。小像、舆图和家史会留下这一路的选择。
 
-## 最新版（v3.1 · 掌家有方）离线下载
+## 最新版 v3.1.1 · 掌家有方 · 传承立绘
 
-- [下载电脑版单文件](https://github.com/showmakerd/ming-family-downloads/releases/download/v3.1.0/Ming-Family-Desktop.html)
-- [下载手机版单文件](https://github.com/showmakerd/ming-family-downloads/releases/download/v3.1.0/Ming-Family-Mobile.html)
-- [下载完整配套包，含双端、源码、素材和工具](https://github.com/showmakerd/ming-family-downloads/releases/download/v3.1.0/Ming-Family-Complete-v3.1.0.zip)
+- [下载电脑版单文件](https://github.com/showmakerd/ming-family-downloads/releases/download/v3.1.1/Ming-Family-Desktop.html)
+- [下载手机版单文件](https://github.com/showmakerd/ming-family-downloads/releases/download/v3.1.1/Ming-Family-Mobile.html)
+- [下载完整配套包，含双端、源码、素材、预览和扫码工具](https://github.com/showmakerd/ming-family-downloads/releases/download/v3.1.1/Ming-Family-Complete-v3.1.1.zip)
 - [查看完整更新说明](优化与更新说明.md)
 - [查看 v3.1 至 v4.0 更新计划与十份独立执行单](更新计划/v3.1至v4.0/00-大明世家-v3.1至v4.0-更新与执行总纲.md)（v3.1 已完成，下一版为「少年问志」）
 
@@ -14,7 +14,15 @@
 
 > 进度保存在当前浏览器本地。更新文件、更换浏览器或设备前，请先在游戏右上角「存档与重开」里导出 JSON 备份，再到新版本导入（旧版存档支持自动迁移）。
 
-## v3.1 · 掌家有方
+## 给家人换一幅传承立绘
+
+默认使用 B 版的 48 幅传承立绘。点家宅中的人物头像，选「立绘换装」，可试穿当前年龄段的整幅画。六岁前随年龄自动选画。想单独换眉眼或衣饰，点家宅上方的「画境」→「人物画风」→「六项分层」。手选整画优先显示，选回「随年龄与身份」可恢复原有的分层搭配。
+
+![传承立绘家宅](制作/传承立绘家宅预览.png)
+
+[立绘换装](制作/传承立绘换装预览.png) · [三代族谱](制作/传承立绘族谱预览.png) · [纪念页](制作/传承立绘纪念页预览.png) · [发行与校验值](https://github.com/showmakerd/ming-family-downloads/releases/tag/v3.1.1) · [开发交接和回归](制作/v3.1.1-交接.md)
+
+## v3.1.0 · 掌家有方（原发布版记录）
 
 先点家主的头像，进「绘制小像」试试书斋装。再去族谱找两个孩子，看谁的眉眼像母亲。临出门前看一眼案头，若有茶单将要截单，可以先去交货，再回到刚才的安排。
 

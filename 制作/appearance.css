@@ -1,3 +1,9 @@
+.portrait.classic{background-size:400% 200%}
+.af-classic #afFigure .portrait{display:block;aspect-ratio:4/5;mix-blend-mode:multiply}
+.af-classic .outfits .portrait{mix-blend-mode:multiply}
+.af-classic .af-actions{margin-top:12px}
+.af-classic .af-preview h3{margin:2px 0}
+.af-switch button{min-height:44px}
 .portrait.likeness{background-size:contain;background-position:center top}
 .profileTop:has(.likeness){mix-blend-mode:normal}
 .profileTop .portrait.likeness{position:relative}

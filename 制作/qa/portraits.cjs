@@ -35,6 +35,46 @@ async function inspect(b,width){const web=width===390;
  const url=web?'http://127.0.0.1:'+server.address().port+'/':pathToFileURL(path.resolve('..',pc?'大明世家.html':'大明世家手机版.html')).href;
  const at=a=>p.locator('[data-atlas="'+a+'"]').first().click();
  const camera=()=>p.locator('#wm-viewport').evaluate(el=>[el.scrollLeft,el.scrollTop,el.scrollWidth]);
+ const changeStyle=async style=>{
+  const before=await state();
+  await hit('display');await hit('portraitStyle:'+style);
+  A.equal(await p.evaluate(()=>localStorage.getItem('ming-household-1-portrait-style')),style);
+  A.deepEqual(await state(),before,'切换画风不改进度');
+ };
+ // 核实实际加载的图集和画格，不能只看 data-tile 标签。
+ const classic=async(parent,tile)=>{
+  const el=p.locator(parent+' .portrait.classic');
+  A.equal(await el.getAttribute('data-tile'),tile,parent);
+  const result=await el.evaluate(async(node,tile)=>{
+   const [sheet,slot]=tile.split(':'),style=getComputedStyle(node);
+   const extract=css=>/^url\(["']?([^"')]+)["']?\)$/.exec(css.trim())?.[1];
+   const source=extract(style.backgroundImage),raw=extract(getComputedStyle(document.documentElement).getPropertyValue('--'+sheet));
+   if(!source||!raw||new URL(raw,document.baseURI).href!==source)return false;
+   const img=new Image();img.src=source;await img.decode();
+   const x=Math.round(parseFloat(style.backgroundPositionX)*3/100),y=Math.round(parseFloat(style.backgroundPositionY)/100);
+   return x+4*y===Number(slot)&&style.backgroundSize==='400% 200%'&&img.naturalWidth>0;
+  },tile);
+  A(result,parent+' 图集或画格异常 '+tile);
+ };
+ const classicExport=async()=>{
+  await hit('scroll:0');await hit('book:tea');await hit('book:saveTea');await hit('book:export');
+  await p.check('[name="includeFace"][value="2"]');
+  const download=p.waitForEvent('download');await hit('book:download');
+  const data=await fs.promises.readFile(await (await download).path(),'utf8');
+  A.equal((data.match(/<figure>/g)||[]).length,1);
+  A.equal((data.match(/data:image\/png;base64,/g)||[]).length,1);
+  A.doesNotMatch(data,/file:|blob:|<svg|<script|image\/webp|scrollBook|visage|editRef|欧阳知微/);
+  const page=await ctx.newPage();
+  try{
+   await page.setContent(data);
+   A.equal(await page.locator('img').count(),1);
+   const size=await page.locator('figure img').evaluate(async img=>{await img.decode();return [img.naturalWidth,img.naturalHeight]});
+   A(size[0]>0&&size[0]*5===size[1]*4,'仅导出 4:5 单格');
+   A.match(await page.innerText('figcaption'),/欧阳景明/);
+   await page.screenshot({path:path.join(qa,'classicSouvenir'+width+'.png')});
+  }finally{await page.close()}
+  await hit('book:clear');await hit('tab:home');
+ };
  try{
  if(web)await ctx.route('**/*',r=>r.request().url().startsWith(url)||r.request().url().startsWith('blob:')?r.continue():r.abort());
  else await ctx.setOffline(true);
@@ -42,7 +82,20 @@ async function inspect(b,width){const web=width===390;
  await shot('court');await hit('unit:1');await hit('choose:rest');await p.waitForTimeout(300);await hit('advance');
  A.equal((await state()).day,1);await hit('tab:logs');A(await p.locator('.bk-item').count()>0);
  await hit('save');await hit('write:1');const save=await state();await hit('read:1');await hit('load:1');await p.reload();A.deepEqual(await state(),save);
- await upload(fixture);let g=await state();A.equal(g.people.length,5);A.equal(g.sea.voyages.length,2);await shot('home');
+ await upload(fixture);let g=await state();A.equal(g.people.length,5);A.equal(g.sea.voyages.length,2);
+ await classic('.profile','mature:0');await shot('classicHome');
+ await hit('details:2');await classic('.detailTop','mature:0');await shot('classicPerson');
+ await hit('atelier:2');
+ const paint='.af-classic #afFigure',choosePlain=()=>p.locator('.af-classic input[name="look"][value="0"] + span').click();
+ await classic(paint,'mature:0');await shot('classicPaint');
+ await choosePlain();await classic(paint,'people:4');await shot('classicTry');
+ await p.click('#afCancel');A.deepEqual(await state(),g);await classic('.detailTop','mature:0');
+ await hit('tree:find:2');await hit('tree:wide');await shot('classicWide','.ft-panel');
+ const tiles=['people:6','mature:0','young:5','royals:3','stages:2'];
+ for(const [i,tile] of tiles.entries())await classic('.ft-node[data-person="'+(i+1)+'"] .ft-avatar',tile);
+ await hit('tree:wide');await hit('tab:home');
+ await classicExport();A.deepEqual(await state(),g);
+ await changeStyle('layered');A.equal(await p.locator('.profile .portrait.likeness').count(),1);await shot('home');
  for(let i=0;i<3;i++){await hit('house:open:'+i);A((await p.locator('.house-title h3').first().innerText()).includes(['清溪商号','龙江镖局','问津书院'][i]));await hit('tab:home')}
  await hit('details:2');await shot('person');await hit('atelier:2');await shot('paint');
  const part=(i,v)=>p.selectOption('[name=part'+i+']',String(v));
@@ -61,7 +114,17 @@ async function inspect(b,width){const web=width===390;
  }
  await p.click('#afApply');const locked=await state();const expected=structuredClone(g);expected.people[1].locks=look;
  A.deepEqual(locked,expected);
- await p.reload();A.deepEqual(await state(),locked);await hit('details:2');await hit('atelier:2');
+ await p.reload();A.deepEqual(await state(),locked);
+ // 既有的六项选择仍可切回。换整画、跨刷新和恢复随龄都不能重写遗传底稿。
+ await changeStyle('classic');await p.reload();await classic('.profile','mature:0');A.deepEqual(await state(),locked);
+ await hit('details:2');await hit('atelier:2');await choosePlain();await p.click('#afApply');
+ const dressed=structuredClone(locked);Object.assign(dressed.people[1],{outfit:0,outfitStage:4});
+ A.deepEqual(await state(),dressed);await p.reload();await classic('.profile','people:4');A.deepEqual(await state(),dressed);
+ await hit('details:2');await hit('atelier:2');await p.click('#afReset');await classic(paint,'mature:0');
+ await p.click('#afCancel');A.deepEqual(await state(),dressed);await classic('.detailTop','people:4');
+ await hit('atelier:2');await p.click('#afReset');await p.click('#afApply');await hit('close');
+ await classic('.profile','mature:0');A.deepEqual(await state(),locked);
+ await changeStyle('layered');await p.reload();A.deepEqual(await state(),locked);await hit('details:2');await hit('atelier:2');
  await p.click('#afReset');A.equal(await preview(),original);await p.click('#afCancel');A.deepEqual(await state(),locked);
  await hit('edit:2');await p.locator('input[name=look][value="1"] + span').click();await hit('identity:2');
  A.equal((await state()).people[1].outfit,1);await shot('legacy');
