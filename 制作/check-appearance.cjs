@@ -125,7 +125,7 @@ for(const sex of [0,1]){
       const q={...p,sex,born:-4*age,locks:[1,0,hair,1,1,2]};
       const ink=F.svg(g,q),lite=F.svg(g,q,'lite');
       A.doesNotMatch(ink,/NaN|undefined|<script|<image|href=|onload|file:/i);
-      A(ink.length>lite.length);A.equal(ink,F.svg(g,q,'reduced'));
+      A(ink.includes('data-portrait="E"')&&lite.includes('data-portrait="E"'));A(ink.length>lite.length);A.equal(ink,F.svg(g,q,'reduced'));
       portraits.add(ink);
     }
     A.equal(portraits.size,6);
@@ -168,6 +168,31 @@ for(const sex of [0,1]){
 }
 console.log('分层小像通过 · 512 组遗传、双亲全换装、六项逐件、收养、再婚、暗脉、改姓、幼主、退位、官服解锁、旧画跨龄');
 {
+  // 改轮廓时保留眉眼位置，改发式时保留整张脸。下巴上的短须可随轮廓移动。
+  const g=start(),base=g.people[0];
+  let count=0;
+  for(const mode of ['standard','lite'])for(const sex of [0,1])for(const age of [4,12,27,42,68]){
+    for(let eye=0;eye<8;eye++){
+      let referenceEyes;
+      for(let jaw=0;jaw<6;jaw++){
+        let face;
+        for(let hair=0;hair<6;hair++){
+          const svg=F.svg(g,{...base,sex,born:g.t-age*4,locks:[jaw,eye,hair,-1,1,0]},mode);
+          A.match(svg,/data-view="front"/);
+          const parts=svg.split(/<g data-layer="\w+">/);
+          A.equal(parts.length,7);
+          const [, , ,shape,eyes,features]=parts;
+          referenceEyes??=eyes;face??=shape+eyes+features;
+          A.equal(eyes,referenceEyes,'换轮廓后眉眼不动');
+          A.equal(shape+eyes+features,face,'换发式后脸不动');
+          count++;
+        }
+      }
+    }
+  }
+  console.log('正面小像通过 ·',count,'组轮廓、眉眼、发式与年龄搭配');
+}
+{
   const g=start(),p=g.people[0],snapshot=clone(g),seen=new Set();
   const key=q=>{const {sheet,x}=F.classicTile(g,q);A(x>=0&&x<8);return sheet+':'+x;};
   A.equal(F.style,'classic');A(!F.setStyle('bogus'));
@@ -195,5 +220,5 @@ console.log('分层小像通过 · 512 组遗传、双亲全换装、六项逐�
   A(F.setStyle('layered'));A.match(F.portrait(g,q),/likeness/);
   A(F.setStyle('classic'));A.match(F.portrait(g,q),/mature:0/);
   A.deepEqual(clone(g),snapshot);
-  console.log('传承立绘通过 · 48 幅、年龄和身份、跨模式保留底稿与锁定、异常画格回退');
+  console.log('传承立绘 B 与古风小像 E 通过 · 48 幅、年龄和身份、跨模式保留底稿与锁定、异常画格回退');
 }

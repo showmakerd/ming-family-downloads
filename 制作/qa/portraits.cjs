@@ -56,6 +56,22 @@ async function inspect(b,width){const web=width===390;
   },tile);
   A(result,parent+' 图集或画格异常 '+tile);
  };
+ // 检查真正显示的 SVG 与当前成员的正面小像像素相同，兼顾离线与静态资源。
+ const checkFront=async(selector,id)=>{
+  const ok=await p.locator(selector).first().evaluate(async(el,[slot,id])=>{
+   const state=JSON.parse(localStorage.getItem(slot)),member=state.people.find(q=>q.id===id);
+   const svg=Appearance.svg(state,member);
+   if(!svg.includes('data-view="front"'))return false;
+   const raster=async src=>{
+    const img=new Image();img.src=src;await img.decode();
+    const cv=document.createElement('canvas');cv.width=160;cv.height=200;
+    cv.getContext('2d').drawImage(img,0,0,160,200);return cv.toDataURL();
+   };
+   const expected=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));
+   try{return (await raster(getComputedStyle(el).backgroundImage.slice(5,-2)))===(await raster(expected))}
+   finally{URL.revokeObjectURL(expected)}
+  },[key,id]);A(ok,selector+' 正面小像不一致');
+ };
  const classicExport=async()=>{
   await hit('scroll:0');await hit('book:tea');await hit('book:saveTea');await hit('book:export');
   await p.check('[name="includeFace"][value="2"]');
@@ -95,12 +111,15 @@ async function inspect(b,width){const web=width===390;
  for(const [i,tile] of tiles.entries())await classic('.ft-node[data-person="'+(i+1)+'"] .ft-avatar',tile);
  await hit('tree:wide');await hit('tab:home');
  await classicExport();A.deepEqual(await state(),g);
- await changeStyle('layered');A.equal(await p.locator('.profile .portrait.likeness').count(),1);await shot('home');
+ await changeStyle('layered');A.equal(await p.locator('.profile .portrait.likeness[data-portrait="E"]').count(),1);await checkFront('.profile .likeness',2);await shot('home');
+ await p.reload();A.deepEqual(await state(),g);A.equal(await p.locator('.profile [data-portrait="E"]').count(),1);
  for(let i=0;i<3;i++){await hit('house:open:'+i);A((await p.locator('.house-title h3').first().innerText()).includes(['清溪商号','龙江镖局','问津书院'][i]));await hit('tab:home')}
- await hit('details:2');await shot('person');await hit('atelier:2');await shot('paint');
+ await hit('details:2');await checkFront('.detailTop .likeness',2);await shot('person');await hit('atelier:2');await shot('paint');
  const part=(i,v)=>p.selectOption('[name=part'+i+']',String(v));
  const preview=()=>p.locator('#afFigure .likeness').getAttribute('data-af');
+ await checkFront('#afFigure .likeness',2);
  const original=await preview();
+ A.equal(await p.locator('[name=part2] option:checked').innerText(),'随龄 · 方巾');
  await part(5,0);A.notEqual(await preview(),original);await p.click('#afCancel');A.deepEqual(await state(),g);
  await hit('atelier:2');await p.click('[data-try="2"]');
  A.equal(await p.inputValue('[name=part2]'),'3');A.equal(await p.inputValue('[name=part5]'),'0');
@@ -136,6 +155,8 @@ async function inspect(b,width){const web=width===390;
  A((await state()).editRef);await hit('save');await hit('undoEdit');await hit('restoreEdit');A.deepEqual(await state(),locked);
  await hit('details:2');await hit('atelier:2');await p.click('#afReset');await p.click('#afApply');A.deepEqual(await state(),g);
  await hit('tree:find:2');await shot('tree','.ft-panel');await hit('tree:wide');await shot('wide','.ft-panel');
+ for(let i=1;i<=5;i++)A.equal(await p.locator('.ft-node[data-person="'+i+'"] .ft-avatar .likeness[data-portrait="E"]').count(),1);
+ for(let i=1;i<=5;i++)await checkFront('.ft-node[data-person="'+i+'"] .ft-avatar .likeness',i);
  if(width===320)await hit('tree:in');
  const spot=()=>p.locator('.ft-scroll').evaluate(el=>[el.scrollLeft,el.scrollTop]);
  await p.locator('.ft-node [data-act="scroll:2"]').scrollIntoViewIfNeeded();const saved=await spot();
@@ -149,7 +170,7 @@ async function inspect(b,width){const web=width===390;
  await upload(locked);await hit('scroll:0');await shot('book','.bk');await hit('book:tea');await shot('tea');A.match(await p.innerText('.bk-contract'),/净得 18 两/);
  await hit('book:saveTea');await hit('book:export');await p.check('[name="includeFace"][value="2"]');await shot('export');
  const d=p.waitForEvent('download');await hit('book:download');const f=await d,html=await fs.promises.readFile(await f.path(),'utf8');
- A(html.includes('另收 24 两'));A(html.includes('#25353b')&&html.includes('#547166'));A.equal((html.match(/<figure>/g)||[]).length,1);A(!/file:|blob:|editRef|scrollBook|visage|<script|问津书院|龙虎|欧阳知微/.test(html));
+ A(html.includes('另收 24 两'));A(html.includes('data-portrait="E"'));A(html.includes('data-view="front"'));A.equal((html.match(/data-layer=/g)||[]).length,6);A(html.includes('#25353b')&&html.includes('#547166'));A.equal((html.match(/<figure>/g)||[]).length,1);A(!/file:|blob:|editRef|scrollBook|visage|<script|问津书院|龙虎|欧阳知微/.test(html));
  const off=await ctx.newPage();await off.setContent(html);A.equal(await off.locator('svg').count(),1);await off.screenshot({path:path.join(qa,'new'+width+'souvenir.png')});await off.close();
  await p.selectOption('#bk-year','1488');await p.selectOption('#bk-who','2');await hit('book:reset');
  await hit('tab:home');await upload(g);await hit('display');await hit('showMode:lite');A.deepEqual(await state(),g);

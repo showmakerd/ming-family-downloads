@@ -687,9 +687,9 @@ function tick(){
  }catch(e){stopAuto();console.error(e);toast('托管已中止，当前进度已保留。');}
 }
 function help(){
- dialog('玩法说明 · v3.1.1',`<div class="help">
+ dialog('玩法说明 · v3.1.2',`<div class="help">
  <h3>掌家有方</h3><p>家宅案头按期限列出要办的事与待收的款。出门前先看安排会越过哪些期限，办妥再回来。路上货款可能折损，预留还债的银子时请看公账缺口。</p>
- <p>点人物 → 立绘换装，可试穿当前年龄段的传承立绘。六岁以下按年龄自动选画。家宅左侧点宅名 → 人物画风，可切到六项分层，自选轮廓、眉眼、发式、发色、肤色与衣饰。两种画风共用亲缘与先天底稿，装扮不改变遗传。换设备前请导出 JSON 备份。</p>
+ <p>点人物 → 立绘换装，可试穿当前年龄段的传承立绘。六岁以下按年龄自动选画。点家宅的「画境」→「人物画风」→「E 古风小像」，切到正面画风，自选轮廓、眉眼、发式、发色、肤色与衣饰。两种画风共用亲缘与先天底稿，装扮不改变遗传。换设备前请导出 JSON 备份。</p>
  <h3>山河家谱</h3><p>点家宅下的门牌进三房，点景别选显示方式。点人物头像可更换装扮、查看此人家史或定位族谱。族谱可按姓名、房支、婚配查人。进舆图搜索省镇和船名。纪事里的家史长卷可按人和年份查阅，在「一纸茶约」中翻看每笔损益。勾选想留下的条目，再导出纪念页。</p>
  <h3>百业兴隆</h3><p>产业 → 田庄商铺可按数量安排下季自营，余下照常收租。自营水田和茶庄满一季后收获，绸缎铺用生丝加工。仓库能查看批次、焙茶、织造、赈济与供军。在行市购销，去接单预留、交货，或从远洋海贸装船。账本可核对收付和船单。</p>
  <h3>心愿与谈心</h3><p>点击人物头像可查看性情、心愿、记忆和信任。日程上的「愿」标出当下心愿。累计安排 30 天，季末兑现。长期违愿可能收到家书。点击「围炉谈心」可缓和关系。</p>
@@ -1189,8 +1189,8 @@ document.addEventListener('click',e=>{
    dialog('宅院与显示',`<p>当前为「${house}」。家产决定私宅大小，家银不足六十两时回到小院。亲自安排在任高官或当朝天子，可进入官邸或宫苑。</p>
     <div class="scroll-tools">${Object.entries(modes).map(([id,s])=>btn('showMode:'+id,s,displayMode===id?'solid':'light','aria-pressed="'+(displayMode===id)+'"')).join('')}</div>
     <h3>人物画风</h3>
-    <div class="scroll-tools af-switch">${[['classic','传承立绘'],['layered','六项分层']].map(([id,label])=>btn('portraitStyle:'+id,label,Appearance.style===id?'solid':'light','aria-pressed="'+(Appearance.style===id)+'"')).join('')}</div>
-    <p>传承立绘沿用 48 幅国风原画，按年龄和身份选画。六项分层可单独调整眉眼和衣饰。手选的整幅立绘优先，选回「随年龄与身份」即可解除。</p>
+    <div class="scroll-tools af-switch">${[['classic','B 传承立绘'],['layered','E 古风小像']].map(([id,label])=>btn('portraitStyle:'+id,label,Appearance.style===id?'solid':'light','aria-pressed="'+(Appearance.style===id)+'"')).join('')}</div>
+    <p>B 按年龄和身份从 48 幅立绘中选画。E 显示正面小像，轮廓、眉眼、发式、发色、肤色与衣饰都可单独调整。手选的整幅立绘优先，选回「随年龄与身份」即可解除。</p>
     <p class="muted">画风与动态效果仅保存在本浏览器。切换不改变存档、亲缘或已选的装扮。</p>`,'display');break;
  }
  case 'portraitStyle':{

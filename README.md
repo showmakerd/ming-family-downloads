@@ -2,25 +2,27 @@
 
 从弘治到崇祯，任选一个年代立户。可以读书拜相、练武登基，也可以经营家业，让后人接手一张尚未交割的茶约。小像、舆图和家史会留下这一路的选择。
 
-## 最新版 v3.1.1 · 掌家有方 · 传承立绘
+## v3.1.2 · 掌家有方 · 正面小像
 
-- [下载电脑版单文件](https://github.com/showmakerd/ming-family-downloads/releases/download/v3.1.1/Ming-Family-Desktop.html)
-- [下载手机版单文件](https://github.com/showmakerd/ming-family-downloads/releases/download/v3.1.1/Ming-Family-Mobile.html)
-- [下载完整配套包，含双端、源码、素材、预览和扫码工具](https://github.com/showmakerd/ming-family-downloads/releases/download/v3.1.1/Ming-Family-Complete-v3.1.1.zip)
-- [查看完整更新说明](优化与更新说明.md)
-- [查看 v3.1 至 v4.0 更新计划与十份独立执行单](更新计划/v3.1至v4.0/00-大明世家-v3.1至v4.0-更新与执行总纲.md)（v3.1 已完成，下一版为「少年问志」）
+[下载电脑版](https://github.com/showmakerd/ming-family-downloads/releases/download/v3.1.2/Ming-Family-Desktop.html) · [下载手机版](https://github.com/showmakerd/ming-family-downloads/releases/download/v3.1.2/Ming-Family-Mobile.html) · [下载完整配套包](https://github.com/showmakerd/ming-family-downloads/releases/download/v3.1.2/Ming-Family-Complete-v3.1.2.zip)
 
-单文件版无需安装，也不需要扫码。下载对应的 HTML 文件，用浏览器打开即可离线游玩。手机请使用支持本地 HTML 和 JavaScript 的浏览器（部分系统自带文件预览无法运行脚本）。
+[正式发布与校验值](https://github.com/showmakerd/ming-family-downloads/releases/tag/v3.1.2) · [更新说明](优化与更新说明.md) · [测试与交接](制作/v3.1.2-交接.md) · [后续版本计划](更新计划/v3.1至v4.0/00-大明世家-v3.1至v4.0-更新与执行总纲.md)
 
-> 进度保存在当前浏览器本地。更新文件、更换浏览器或设备前，请先在游戏右上角「存档与重开」里导出 JSON 备份，再到新版本导入（旧版存档支持自动迁移）。
+**先在旧版「存档与重开」中导出 JSON 备份。** 下载对应的 HTML 文件，用浏览器打开即可离线游玩。若打开新文件后没有显示原有进度，导入备份即可。请保留升级前的文件和备份。
+
+[打开电脑版](大明世家.html) · [打开手机版](大明世家手机版.html) · [古风换装](制作/正面小像/paint390.png) · [四龄对照](制作/正面小像/四龄对照.png) · [换装与身份](制作/正面小像/换装与身份.png) · [族谱](制作/正面小像/fitWide390.png) · [纪念页](制作/正面小像/纪念页.png)
+
+家宅 → 画境 → 人物画风，选择「B 传承立绘」或「E 古风小像」。新浏览器默认 B。E 版的幼年、少年、成年、老年小像均采用平视正面特写。更换轮廓时眉眼位置保持不变，调整发式时保留原有面容。原先的六项搭配、亲缘和先天底稿继续生效。手选整幅立绘的角色仍优先使用原画，进入「古风小像」换装并确认即可显示分层小像。
+
+![欧阳家三代的正面小像](制作/正面小像/三代同堂.png)
 
 ## 给家人换一幅传承立绘
 
-默认使用 B 版的 48 幅传承立绘。点家宅中的人物头像，选「立绘换装」，可试穿当前年龄段的整幅画。六岁前随年龄自动选画。想单独换眉眼或衣饰，点家宅上方的「画境」→「人物画风」→「六项分层」。手选整画优先显示，选回「随年龄与身份」可恢复原有的分层搭配。
+默认使用 B 版的 48 幅传承立绘。点家宅中的人物头像，选「立绘换装」，可试穿当前年龄段的整幅画。六岁前随年龄自动选画。想单独换眉眼或衣饰，点家宅上方的「画境」→「人物画风」→「E 古风小像」。手选整画优先显示，选回「随年龄与身份」可恢复原有的分层搭配。
 
 ![传承立绘家宅](制作/传承立绘家宅预览.png)
 
-[立绘换装](制作/传承立绘换装预览.png) · [三代族谱](制作/传承立绘族谱预览.png) · [纪念页](制作/传承立绘纪念页预览.png) · [发行与校验值](https://github.com/showmakerd/ming-family-downloads/releases/tag/v3.1.1) · [开发交接和回归](制作/v3.1.1-交接.md)
+[立绘换装](制作/传承立绘换装预览.png) · [三代族谱](制作/传承立绘族谱预览.png) · [纪念页](制作/传承立绘纪念页预览.png) · [v3.1.1 历史发行](https://github.com/showmakerd/ming-family-downloads/releases/tag/v3.1.1) · [v3.1.1 交接](制作/v3.1.1-交接.md)
 
 ## v3.1.0 · 掌家有方（原发布版记录）
 

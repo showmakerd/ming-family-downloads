@@ -7,8 +7,12 @@
 .portrait.likeness{background-size:contain;background-position:center top}
 .profileTop:has(.likeness){mix-blend-mode:normal}
 .profileTop .portrait.likeness{position:relative}
-.ft-avatar .portrait.likeness{width:110%;margin-top:0}
+.ft-avatar .portrait.likeness{width:105%;margin-top:0;transform:translateY(-10%)}
 .ft-results .portrait.likeness,.env-person .portrait.likeness,.wm-lady-top .portrait.likeness{background-size:100% auto}
+.ft-results .portrait.likeness{background-position:center}
+@media(max-width:740px){
+ .profileBtn .likeness+.mobile-wish{position:relative;top:auto;left:auto;transform:none;width:max-content;margin:-12px auto 0;padding:1px 6px;line-height:1.15}
+}
 .af-preview{display:flex;gap:14px;align-items:center;color:var(--jade);padding:8px 10px 0;border-block:1px solid #ceb889;background:var(--grain),linear-gradient(95deg,#eee0bd,#faf7e8 65%)}
 #afFigure{width:min(41%,162px);flex-shrink:0}
 .af-looks{display:flex;gap:8px;margin-top:10px}

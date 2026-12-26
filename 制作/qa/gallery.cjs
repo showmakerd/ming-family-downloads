@@ -18,15 +18,13 @@ section{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:22px;margin-
 article{position:relative;border:1px solid #c9bb99;background:linear-gradient(145deg,#fffaf0,#f9f2df 60%,#e7dfc2)}
 svg{width:100%;display:block;height:auto}b{height:50px;display:grid;place-items:center;border-top:1px solid #d4c6a7;font-weight:500;letter-spacing:2px;font-size:19px;background:#fffaf0}
 footer{border-top:1px solid #c5ae7d;margin-top:26px;padding-top:18px;font-size:18px;color:#605537}footer i{width:9px;height:9px;background:#9e4936;transform:rotate(45deg)}`;
-let id=0;
 function cell(person,label,game=g){
- // 在同一张对照页中给每张小像独立的眼部裁剪路径。
- const prefix='c'+(++id)+'i',art=F.svg(game,person).replace(/v\d+i(?=[01])/g,prefix);
+ const art=F.svg(game,person);
  return '<article>'+art+'<b>'+label+'</b></article>';
 }
 function row(cells){return '<section style="--n:'+cells.length+'">'+cells.join('')+'</section>'}
 function sheet(title,subtitle,rows,note){
- return '<!doctype html><html lang="zh-CN"><meta charset="utf-8"><style>'+css+'</style><header><span>大明世家</span><h1>'+title+'</h1><small>'+subtitle+'</small></header>'+rows+'<footer><i></i>'+note+'<small>掌家有方　·　3.1</small></footer></html>';
+ return '<!doctype html><html lang="zh-CN"><meta charset="utf-8"><style>'+css+'</style><header><span>大明世家</span><h1>'+title+'</h1><small>'+subtitle+'</small></header>'+rows+'<footer><i></i>'+note+'<small>古风小像 E　·　3.1.2</small></footer></html>';
 }
 const portraits=sheet('岁岁留影','同一底稿　·　四龄对照',
  [dad,mum].map(p=>row(years.map((n,i)=>cell(age(p,n),p.name+'　'+n+' 岁')))).join(''),
@@ -37,12 +35,15 @@ const looks=sheet('衣冠小记','试搭与身份衣装',
  row([cell({...dad,rank:[5,0]},'文官绯袍'),cell({...dad,rank:[0,5]},'武官青袍'),
  cell(age(dad,4),'幼主 · 御用衮服',{...g,court:{ruler:dad.id}}),cell({...grand,retired:true},'退位 · 退居常服')]),
  '只换发式和衣饰，轮廓与眉眼保持不变。单独解锁衣饰，即可随身份换袍。');
+const family=sheet('三代同堂','欧阳家　·　传承与换装',
+ row([dad,mum,grand,g.people[3],g.people[4]].map(p=>cell(p,p.name+'　'+require('../engine.js').age(g,p)+' 岁'))),
+ '同一份三代存档，使用随龄发式和原有衣色。');
 (async()=>{
  const browser=await chromium.launch({channel:'chrome'});
  try{
-  const page=await browser.newPage({offline:true,viewport:{width:1120,height:680}});
-  for(const [name,html] of [['四龄对照',portraits],['换装与身份',looks]]){
-   await page.setContent(html);A.equal(await page.locator('svg').count(),8);
+  const page=await browser.newPage({offline:true,viewport:{width:1120,height:400}});
+  for(const [name,html] of [['四龄对照',portraits],['换装与身份',looks],['三代同堂',family]]){
+   await page.setContent(html);A.equal(await page.locator('svg[data-portrait="E"]').count(),html===family?5:8);
    await page.screenshot({path:path.join(folder,name+'.png'),fullPage:true});
   }
   console.log('四龄、换装、幼主与退位者对照通过');
